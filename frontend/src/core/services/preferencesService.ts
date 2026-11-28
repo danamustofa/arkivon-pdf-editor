@@ -41,6 +41,13 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
 
 const STORAGE_KEY = 'stirlingpdf_preferences';
 
+// MUC: removed and unavailable tools are always hidden, never shown greyed out. This wins over
+// localStorage and over the server's ui.defaultHideUnavailable* settings.
+const MUC_LOCKED_PREFERENCES: Partial<UserPreferences> = {
+  hideUnavailableTools: true,
+  hideUnavailableConversions: true,
+};
+
 class PreferencesService {
   private serverDefaults: Partial<UserPreferences> = {};
 
@@ -51,6 +58,9 @@ class PreferencesService {
   getPreference<K extends keyof UserPreferences>(
     key: K
   ): UserPreferences[K] {
+    if (key in MUC_LOCKED_PREFERENCES) {
+      return MUC_LOCKED_PREFERENCES[key] as UserPreferences[K];
+    }
     // Explicitly re-read every time in case preferences have changed in another tab etc.
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
@@ -94,13 +104,14 @@ class PreferencesService {
           ...DEFAULT_PREFERENCES,
           ...this.serverDefaults,
           ...preferences,
+          ...MUC_LOCKED_PREFERENCES,
         };
       }
     } catch (error) {
       console.error('Error reading preferences', error);
     }
     // Merge server defaults with hardcoded defaults
-    return { ...DEFAULT_PREFERENCES, ...this.serverDefaults };
+    return { ...DEFAULT_PREFERENCES, ...this.serverDefaults, ...MUC_LOCKED_PREFERENCES };
   }
 
   clearAllPreferences(): void {
