@@ -68,6 +68,12 @@ export default defineConfig(({ mode }) => {
           secure: false,
           xfwd: true,
         },
+        // MUC: Settings > About reads the backend's third-party licence list
+        '/3rdPartyLicenses.json': {
+          target: 'http://localhost:8080',
+          changeOrigin: true,
+          secure: false,
+        },
         '/oauth2': {
           target: 'http://localhost:8080',
           changeOrigin: true,

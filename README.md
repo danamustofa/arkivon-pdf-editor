@@ -1,71 +1,79 @@
-> **MUC PDF (internal build PT Multi Utama Consultindo).** Fork ini hanya memuat bagian Stirling-PDF yang berlisensi MIT, berjalan lokal di laptop tanpa login dan tanpa koneksi keluar. Perubahan, cara simulasi lokal, build, dan distribusi ada di [MUC-HARDENING.md](MUC-HARDENING.md). README di bawah ini adalah README upstream.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/docs/stirling.png" width="80" alt="Stirling PDF logo">
+<p align="left">
+  <img src="docs/muc/logo-muc-consulting.png" width="220" alt="MUC Consulting">
 </p>
 
-<h1 align="center">Stirling PDF - The Open-Source PDF Platform</h1>
+# MUC PDF
 
-Stirling PDF is a powerful, open-source PDF editing platform. Run it as a personal desktop app, in the browser, or deploy it on your own servers with a private API. Edit, sign, redact, convert, and automate PDFs without sending documents to external services.
+**Alat PDF internal MUC Consulting (PT Multi Utama Consultindo).** Berjalan sepenuhnya di laptop karyawan: tanpa login, tanpa akun, dan tanpa mengirim berkas ke mana pun.
 
-<p align="center">
-  <a href="https://hub.docker.com/r/stirlingtools/stirling-pdf">
-    <img src="https://img.shields.io/docker/pulls/frooodle/s-pdf" alt="Docker Pulls">
-  </a>
-  <a href="https://discord.gg/HYmhKj45pU">
-    <img src="https://img.shields.io/discord/1068636748814483718?label=Discord" alt="Discord">
-  </a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/Stirling-Tools/Stirling-PDF">
-    <img src="https://api.scorecard.dev/projects/github.com/Stirling-Tools/Stirling-PDF/badge" alt="OpenSSF Scorecard">
-  </a>
-  <a href="https://github.com/Stirling-Tools/stirling-pdf">
-    <img src="https://img.shields.io/github/stars/stirling-tools/stirling-pdf?style=social" alt="GitHub Repo stars">
-  </a>
-</p>
+> **Khusus internal MUC Consulting.** MUC PDF adalah build internal dari [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) (lisensi MIT) dan tidak untuk diedarkan ke luar perusahaan. Proyek ini tidak berafiliasi dengan maupun didukung oleh Stirling PDF Inc.
 
-![Stirling PDF - Dashboard](images/home-light.png)
+![Halaman utama MUC PDF: daftar alat dan area unggah](docs/muc/screenshot-tools.png)
 
-## Key Capabilities
+## Fitur
 
-- **Everywhere you work** - Desktop client, browser UI, and self-hosted server with a private API.
-- **50+ PDF tools** - Edit, merge, split, sign, redact, convert, OCR, compress, and more.
-- **Automation & workflows** - No-code pipelines direct in UI with APIs to process millions of PDFs.
-- **Enterprise‑grade** - SSO, auditing, and flexible on‑prem deployments.
-- **Developer platform** - REST APIs available for nearly all tools to integrate into your existing systems.
-- **Global UI** - Interface available in 40+ languages.
+| Kelompok | Alat |
+|---|---|
+| Halaman | Merge, split, rotate, hapus dan susun ulang halaman, crop, nomor halaman, booklet, PDF Multi Tool |
+| Keamanan | Password, izin, watermark, stempel, redact, sanitize, flatten, tanda tangan dan sertifikat, validasi tanda tangan |
+| Konversi | PDF ke dan dari gambar, PDF ke teks, CSV, Markdown, JSON, CBZ |
+| OCR | PDF hasil scan menjadi bisa dicari dan disalin, bahasa **Indonesia dan Inggris** (Tesseract bawaan) |
+| Lainnya | Compare, edit metadata, lampiran, isi formulir, daftar isi, editor teks (alpha), otomasi (Automate) |
 
-For a full feature list, see the docs: **https://docs.stirlingpdf.com**
+Bahasa aplikasi: **Bahasa Indonesia** dan **English**. Tampilan mengikuti panduan warna dan tipografi MUC Consulting (Submarine Blue, District Pro).
 
-## Quick Start
+Yang sengaja tidak disertakan: konversi Office (Word/Excel/PowerPoint), HTML/URL/EPUB ke PDF, Timestamp PDF (menghubungi server luar), dan alat developer.
 
-```bash
-docker run -p 8080:8080 docker.stirlingpdf.com/stirlingtools/stirling-pdf
+## Privasi dan keamanan
+
+- Aplikasi hanya mendengarkan `127.0.0.1` dan tidak bisa diakses dari komputer lain.
+- Tidak ada analitik, pelacak, maupun cek pembaruan. Semuanya dimatikan di kode, bukan sekadar di pengaturan.
+- Content Security Policy membuat browser menolak koneksi ke host selain aplikasi itu sendiri.
+- Request dari situs lain yang terbuka di browser (DNS rebinding, cross-site) ditolak.
+- Aturan Windows Firewall memblokir semua lalu lintas jaringan `MUC PDF.exe` dan `tesseract.exe`.
+- Diuji otomatis di setiap build: 21 pemeriksaan runtime, termasuk "tidak ada koneksi keluar".
+
+Rincian lengkap tiap perubahan ada di [MUC-HARDENING.md](MUC-HARDENING.md).
+
+## Unduh dan pasang (Windows 10/11)
+
+1. Buka tab **Actions** repo ini → run **Build MUC PDF (Windows)** terbaru yang berhasil → unduh artifact `muc-pdf-windows-<commit>`.
+2. Cocokkan SHA-256 ZIP dengan `SHA256SUMS.txt`:
+   ```powershell
+   Get-FileHash .\MUC-PDF-*-windows-x64.zip -Algorithm SHA256
+   ```
+3. Ekstrak folder `MUC PDF\` ke `C:\Program Files\MUC PDF\`. Java dan Tesseract sudah ada di dalamnya.
+4. Jalankan sekali sebagai Administrator:
+   ```powershell
+   .\scripts\muc\firewall.ps1 -AppExe "C:\Program Files\MUC PDF\MUC PDF.exe"
+   ```
+5. Buat shortcut `MUC PDF.exe` di Start Menu atau Desktop. Saat dibuka, browser menampilkan aplikasi di `http://127.0.0.1:8766`.
+
+## Untuk pengembang
+
+Prasyarat: JDK 25, Node.js 22+, Git, 7-Zip.
+
+```powershell
+# simulasi lokal (seperti npm start): buka http://127.0.0.1:5173
+.\scripts\muc\dev.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+
+# build versi laptop, lalu uji
+.\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+.\scripts\muc\runtime-test.ps1 -AppExe "build\muc\MUC PDF\MUC PDF.exe"
 ```
 
-Then open: http://localhost:8080
+Setiap push ke `muc-hardening` dibangun dan diuji di GitHub Actions (`.github/workflows/build-windows.yml`).
 
-For full installation options (including desktop and Kubernetes), see our [Documentation Guide](https://docs.stirlingpdf.com/#documentation-guide).
+## Tentang dan lisensi
 
-## Resources
+![Settings, About & licences di MUC PDF](docs/muc/screenshot-about.png)
 
-- [**Documentation**](https://docs.stirlingpdf.com)
-- [**Homepage**](https://stirling.com)
-- [**API Docs**](https://registry.scalar.com/@stirlingpdf/apis/stirling-pdf-processing-api/)
-- [**Server Plan & Enterprise**](https://docs.stirlingpdf.com/Paid-Offerings)
+- **Berbasis Stirling-PDF 2.9.2** © 2025 Stirling PDF Inc., dirilis dengan [MIT License](LICENSE). Hak cipta dan teks lisensinya dipertahankan, dan juga ditampilkan di aplikasi (**Settings → About & licences**).
+- Fork ini **hanya memuat bagian MIT**. Folder Stirling-PDF yang berlisensi komersial (`app/proprietary`, `engine`, `frontend/src/proprietary`, `frontend/src/desktop`, `frontend/src/saas`) telah dihapus.
+- **Tesseract OCR** 5.4.0 dan data bahasanya: Apache License 2.0 (lisensinya ikut di `MUC PDF\tesseract\licenses\`).
+- Komponen pihak ketiga lainnya beserta lisensinya tercantum di halaman About aplikasi.
+- Logo dan identitas visual MUC Consulting adalah milik PT Multi Utama Consultindo.
 
-## Support
+## Pemelihara
 
-- **Community** [Discord](https://discord.gg/HYmhKj45pU)
-- **Bug Reports**: [Github issues](https://github.com/Stirling-Tools/Stirling-PDF/issues)
-
-## Contributing
-
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-For development setup, see the [Developer Guide](DeveloperGuide.md).
-
-For adding translations, see the [Translation Guide](devGuide/HowToAddNewLanguage.md).
-
-## License
-
-Stirling PDF is open-core. See [LICENSE](LICENSE) for details.
+MUC PDF dipelihara sebagai *downstream fork* Stirling-PDF untuk MUC Consulting oleh **Dana Mustofa Alhasyimi** (IT Support, PT Multi Utama Consultindo). Laporan masalah dan permintaan perubahan: [IT Support MUC](https://it-support.mucsystem.net/).

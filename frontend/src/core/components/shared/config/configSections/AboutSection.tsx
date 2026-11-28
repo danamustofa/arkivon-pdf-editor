@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Accordion, Anchor, Badge, Code, Divider, Group, ScrollArea, Stack, Table, Text, Title } from '@mantine/core';
+import { Accordion, Anchor, Badge, Code, Divider, Group, ScrollArea, Stack, Table, Text, Title, useMantineColorScheme } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { useAppConfig } from '@app/contexts/AppConfigContext';
+import { useLogoAssets } from '@app/hooks/useLogoAssets';
 import frontendLicenses from '../../../../../assets/3rdPartyLicenses.json'; // eslint-disable-line no-restricted-imports -- Outside app paths
 
 // MUC: Settings > About. Identity of the internal build plus the attribution, licence and
@@ -20,9 +21,14 @@ const LINKS = {
 const COPY = {
   en: {
     title: 'About MUC PDF',
-    subtitle: 'Internal PDF tools of PT Multi Utama Consultindo.',
+    subtitle:
+      'PDF tools for internal use at MUC Consulting (PT Multi Utama Consultindo). For MUC staff only, not for distribution outside the company.',
     version: 'Version',
+    internal: 'Internal use only',
     offline: 'Runs offline',
+    maintainerTitle: 'Maintainer',
+    maintainer:
+      'MUC PDF is the internal build of Stirling-PDF for MUC Consulting, maintained by Dana Mustofa Alhasyimi (IT Support). Report problems or request changes through IT Support.',
     privacyTitle: 'Privacy',
     privacy:
       'MUC PDF runs only on this laptop. Your files are processed locally and are never sent to another computer or service. There is no account, no analytics and no update check. New versions are distributed by IT Support.',
@@ -44,9 +50,14 @@ const COPY = {
   },
   id: {
     title: 'Tentang MUC PDF',
-    subtitle: 'Alat PDF internal PT Multi Utama Consultindo.',
+    subtitle:
+      'Alat PDF untuk penggunaan internal MUC Consulting (PT Multi Utama Consultindo). Khusus karyawan MUC, tidak untuk diedarkan ke luar perusahaan.',
     version: 'Versi',
+    internal: 'Khusus internal',
     offline: 'Berjalan offline',
+    maintainerTitle: 'Pemelihara',
+    maintainer:
+      'MUC PDF adalah build internal Stirling-PDF untuk MUC Consulting yang dipelihara oleh Dana Mustofa Alhasyimi (IT Support). Laporkan masalah atau ajukan perubahan melalui IT Support.',
     privacyTitle: 'Privasi',
     privacy:
       'MUC PDF hanya berjalan di laptop ini. Berkas Anda diproses secara lokal dan tidak pernah dikirim ke komputer atau layanan lain. Tidak ada akun, analitik, maupun pengecekan pembaruan. Versi baru dibagikan oleh IT Support.',
@@ -136,6 +147,8 @@ const AboutSection: React.FC = () => {
   const { config } = useAppConfig();
   const { i18n } = useTranslation();
   const c = i18n.language?.startsWith('id') ? COPY.id : COPY.en;
+  const { colorScheme } = useMantineColorScheme();
+  const { wordmark } = useLogoAssets();
   const frontend = useMemo(() => listOf(frontendLicenses), []);
   const [backend, setBackend] = useState<LicenseEntry[] | null>(null);
 
@@ -150,12 +163,19 @@ const AboutSection: React.FC = () => {
   return (
     <Stack gap="lg">
       <div>
+        {/* brand rule: logo top-left; colour logo on light, white logo on dark */}
+        <img
+          src={colorScheme === 'dark' ? wordmark.white : wordmark.black}
+          alt="MUC Consulting"
+          style={{ height: 44, width: 'auto', display: 'block', marginBottom: 'var(--space-md)' }}
+        />
         <Title order={3}>{c.title}</Title>
         <Text size="sm" c="dimmed" mt={4}>
           {c.subtitle}
         </Text>
         <Group gap="xs" mt="sm">
           <Badge variant="light">{c.version} {config?.appVersion ?? UPSTREAM_VERSION}</Badge>
+          <Badge variant="light" color="primary">{c.internal}</Badge>
           <Badge variant="light" color="green">{c.offline}</Badge>
         </Group>
       </div>
@@ -164,6 +184,13 @@ const AboutSection: React.FC = () => {
         <Title order={5}>{c.privacyTitle}</Title>
         <Text size="sm" mt={4}>
           {c.privacy}
+        </Text>
+      </div>
+
+      <div>
+        <Title order={5}>{c.maintainerTitle}</Title>
+        <Text size="sm" mt={4}>
+          {c.maintainer}
         </Text>
       </div>
 
