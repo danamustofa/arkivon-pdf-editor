@@ -57,6 +57,10 @@ export const mantineTheme = createTheme({
   // Primary color
   primaryColor: 'primary',
 
+  // MUC: brand font District Pro (self-hosted, see styles/muc-brand.css)
+  fontFamily: "'District Pro', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif",
+  headings: { fontFamily: "'District Pro', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" },
+
   // Color palette
   colors: {
     primary,

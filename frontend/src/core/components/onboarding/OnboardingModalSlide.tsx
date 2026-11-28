@@ -16,6 +16,9 @@ import type { SlideConfig } from '@app/types/types';
 import AnimatedSlideBackground from '@app/components/onboarding/slides/AnimatedSlideBackground';
 import OnboardingStepper from '@app/components/onboarding/OnboardingStepper';
 import { SlideButtons } from '@app/components/onboarding/InitialOnboardingModal/renderButtons';
+
+// MUC: every slide uses the brand gradient --grad-deep (Dark Blue to Submarine Blue)
+const MUC_SLIDE_GRADIENT: [string, string] = ['#2E3192', '#054DA2'];
 import LocalIcon from '@app/components/shared/LocalIcon';
 import { BASE_PATH } from '@app/constants/app';
 import { Z_INDEX_OVER_FULLSCREEN_SURFACE } from '@app/styles/zIndex';
@@ -48,7 +51,7 @@ export default function OnboardingModalSlide({
       return (
         <div className={styles.heroIconsContainer}>
           <div className={styles.iconWrapper}>
-            <img src={`${BASE_PATH}/modern-logo/logo512.png`} alt="Stirling icon" className={styles.downloadIcon} />
+            <img src={`${BASE_PATH}/muc-logo/logo512.png`} alt="MUC PDF" className={styles.downloadIcon} />
           </div>
         </div>
       );
@@ -70,7 +73,7 @@ export default function OnboardingModalSlide({
         )}
         {slideDefinition.hero.type === 'diamond' && <DiamondOutlinedIcon sx={{ fontSize: 64, color: '#000000' }} />}
         {slideDefinition.hero.type === 'logo' && (
-          <img src={`${BASE_PATH}/branding/StirlingPDFLogoNoTextLightHC.svg`} alt="Stirling logo" />
+          <img src={`${BASE_PATH}/muc-logo/StirlingPDFLogoNoTextLight.svg`} alt="MUC PDF" />
         )}
       </div>
     );
@@ -95,7 +98,7 @@ export default function OnboardingModalSlide({
       <Stack gap={0} className={styles.modalContent}>
         <div className={styles.heroWrapper}>
           <AnimatedSlideBackground
-            gradientStops={slideContent.background.gradientStops}
+            gradientStops={MUC_SLIDE_GRADIENT}
             circles={slideContent.background.circles}
             isActive
             slideKey={slideContent.key}

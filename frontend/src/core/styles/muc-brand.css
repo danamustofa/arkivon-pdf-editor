@@ -1,0 +1,369 @@
+/* ============================================================
+   MUC PDF: brand layer on top of the upstream theme.css
+   Source: "Panduan Warna & Tipografi MUC Consulting" (Nov 2026),
+   derived from Brand Book v2.0 (Standar Identitas & Branding).
+   Only token values are overridden here; upstream theme.css stays
+   untouched so upstream updates merge cleanly.
+   ============================================================ */
+
+/* District Pro, the official brand font (licensed), self-hosted.
+   Latin subset; other scripts fall back to the system font. */
+@font-face { font-family: 'District Pro'; src: url('../../assets/fonts/district-pro-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'District Pro'; src: url('../../assets/fonts/district-pro-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'District Pro'; src: url('../../assets/fonts/district-pro-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'District Pro'; src: url('../../assets/fonts/district-pro-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  /* ---- Brand palette (Brand Book p.18-19) ---- */
+  --muc-submarine: #054da2;   /* primary, dominant */
+  --muc-dark-blue: #2e3192;   /* strong base */
+  --muc-light-blue: #00aeef;  /* accent: icons, rules, focus. Not for body text */
+  --muc-gold: #fdb813;        /* highlight, very sparingly */
+  --muc-tosca: #00b091;       /* success / positive */
+  --muc-dark-green: #4a7b7d;  /* quiet supporting accent */
+  --muc-submarine-700: #043d80;
+  --muc-submarine-050: #eaf2fb;
+  --muc-ink: #14233b;         /* text: navy ink, never pure black */
+  --muc-ink-2: #4a5a72;
+  --muc-ink-3: #8a97a8;
+  --muc-font: 'District Pro', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* tool categories: brand colours instead of a rainbow (red kept for removal) */
+  --category-color-removal: #c43c3c;
+  --category-color-security: var(--muc-dark-blue);
+  --category-color-formatting: var(--muc-dark-green);
+  --category-color-extraction: var(--muc-light-blue);
+  --category-color-signing: var(--muc-tosca);
+  --category-color-general: var(--muc-submarine);
+  --category-color-verification: var(--muc-submarine-700);
+  --category-color-automation: var(--muc-dark-blue);
+  --category-color-developer: var(--muc-ink-3);
+  --category-color-default: var(--muc-ink-3);
+  --special-color-favorites: var(--muc-gold);
+  --special-color-recommended: var(--muc-light-blue);
+
+  /* geometry (guide section 7) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+/* Light mode. The :not() keeps these values out of dark mode: this file loads after theme.css,
+   so a plain :root block would override upstream's dark values. */
+:root:not([data-mantine-color-scheme="dark"]) {
+  /* ---- Mantine primary = Submarine Blue (filled = 6, hover = 7) ---- */
+  --color-primary-50: #eaf2fb;
+  --color-primary-100: #d6e5f6;
+  --color-primary-200: #aecbeb;
+  --color-primary-300: #6fa3d4;
+  --color-primary-400: #3b7fc4;
+  --color-primary-500: #054da2;
+  --color-primary-600: #054da2;
+  --color-primary-700: #043d80;
+  --color-primary-800: #033266;
+  --color-primary-900: #232568;
+
+  /* success = Green Tosca */
+  --color-green-50: #e3f7f2;
+  --color-green-100: #c4efe4;
+  --color-green-200: #8fdfca;
+  --color-green-300: #4fcbac;
+  --color-green-400: #1fbd9b;
+  --color-green-500: #00b091;
+  --color-green-600: #00967c;
+  --color-green-700: #007d68;
+  --color-green-800: #006454;
+  --color-green-900: #004b3f;
+
+  /* highlight = Gold Yellow */
+  --color-yellow-50: #fff6e0;
+  --color-yellow-100: #ffedc2;
+  --color-yellow-200: #fee08a;
+  --color-yellow-300: #fdd052;
+  --color-yellow-400: #fdc22e;
+  --color-yellow-500: #fdb813;
+  --color-yellow-600: #d99b08;
+  --color-yellow-700: #a87806;
+  --color-yellow-800: #7d5905;
+  --color-yellow-900: #5c4204;
+
+  /* neutrals = navy-ink scale */
+  --color-gray-50: #f6f8fb;
+  --color-gray-100: #eef2f7;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd4e0;
+  --color-gray-400: #8a97a8;
+  --color-gray-500: #5d6c83;
+  --color-gray-600: #4a5a72;
+  --color-gray-700: #33425a;
+  --color-gray-800: #1f2e47;
+  --color-gray-900: #14233b;
+  --gray-50: 246 248 251;
+  --gray-100: 238 242 247;
+  --gray-200: 226 232 240;
+  --gray-300: 203 212 224;
+  --gray-400: 138 151 168;
+  --gray-500: 93 108 131;
+  --gray-600: 74 90 114;
+  --gray-700: 51 66 90;
+  --gray-800: 31 46 71;
+  --gray-900: 20 35 59;
+  --background: 246 248 251;
+  --border: 226 232 240;
+
+  /* elevation: always blue-tinted, never neutral grey or black */
+  --shadow-xs: 0 1px 2px rgba(5, 77, 162, 0.06);
+  --shadow-sm: 0 2px 8px rgba(5, 77, 162, 0.07);
+  --shadow-md: 0 8px 24px rgba(5, 77, 162, 0.10);
+  --shadow-lg: 0 18px 48px rgba(5, 77, 162, 0.14);
+  --shadow-xl: 0 18px 48px rgba(5, 77, 162, 0.14);
+  --drop-shadow-color: rgba(5, 77, 162, 0.08);
+  --drop-shadow-color-strong: rgba(5, 77, 162, 0.04);
+  --drop-shadow-filter: drop-shadow(0 0.2rem 0.4rem rgba(5, 77, 162, 0.08)) drop-shadow(0 0.6rem 0.6rem rgba(5, 77, 162, 0.06)) drop-shadow(0 1.2rem 1rem rgba(5, 77, 162, 0.04));
+
+  /* surfaces and text */
+  --bg-surface: #ffffff;
+  --bg-raised: #f6f8fb;
+  --bg-muted: #eef2f7;
+  --bg-background: #f6f8fb;
+  --bg-toolbar: #ffffff;
+  --bg-file-manager: #f6f8fb;
+  --bg-file-list: #ffffff;
+  --btn-open-file: var(--muc-submarine);
+  --text-primary: var(--muc-ink);
+  --text-secondary: var(--muc-ink-2);
+  --text-muted: #5d6c83;
+  --text-always-dark: var(--muc-ink);
+  --text-always-dark-muted: var(--muc-ink-2);
+  --border-subtle: #eef2f7;
+  --border-default: #e2e8f0;
+  --border-strong: var(--muc-ink-3);
+  --hover-bg: #f6f8fb;
+  --active-bg: var(--muc-submarine-050);
+  --file-active-bg: rgba(5, 77, 162, 0.08);
+  --file-active-badge-bg: rgba(0, 176, 145, 0.14);
+  --file-active-badge-fg: #007d68;
+  --file-active-badge-border: rgba(0, 176, 145, 0.32);
+
+  /* left navigation icons */
+  --icon-user-bg: var(--muc-ink-3);
+  --icon-notifications-bg: var(--muc-ink-3);
+  --icon-tools-bg: var(--muc-submarine);
+  --icon-read-bg: var(--muc-dark-blue);
+  --icon-sign-bg: var(--muc-tosca);
+  --icon-automate-bg: var(--muc-dark-green);
+  --icon-files-bg: var(--muc-submarine-050);
+  --icon-files-color: var(--muc-submarine);
+  --icon-activity-bg: var(--muc-submarine-050);
+  --icon-activity-color: var(--muc-submarine);
+  --icon-config-bg: var(--muc-ink-3);
+  --icon-inactive-bg: var(--muc-ink-3);
+
+  /* right rail */
+  --right-rail-bg: #f6f8fb;
+  --right-rail-foreground: #e2e8f0;
+  --right-rail-icon: var(--muc-ink-2);
+  --right-rail-icon-disabled: #cbd4e0;
+  --right-rail-pan-active-bg: #e2e8f0;
+
+  /* tooltips, tool picker, interactive text */
+  --tooltip-title-bg: var(--muc-submarine-050);
+  --tooltip-title-color: var(--muc-submarine);
+  --tooltip-header-bg: var(--muc-submarine);
+  --tools-text-and-icon-color: #33425a;
+  --tool-header-bg: var(--muc-submarine-050);
+  --tool-header-border: #d6e5f6;
+  --tool-header-text: var(--muc-submarine);
+  --tool-header-badge-bg: #d6e5f6;
+  --tool-header-badge-text: var(--muc-submarine-700);
+  --tool-subcategory-text-color: var(--muc-ink-3);
+  --tool-subcategory-rule-color: #e2e8f0;
+  --accent-interactive: var(--muc-submarine);
+  --text-instruction: var(--muc-submarine);
+  --text-brand: var(--muc-ink);
+  --text-brand-accent: var(--muc-submarine);
+  --pdf-selection-bg: rgba(5, 77, 162, 0.2);
+  --pdf-selection-ring: rgba(5, 77, 162, 0.18);
+  --search-text-and-icon-color: #5d6c83;
+  --tool-panel-search-bg: #eef2f7;
+  --tool-panel-search-border-bottom: #eef2f7;
+
+  /* landing / drop zone */
+  --landing-inner-paper-bg: var(--muc-submarine-050);
+  --landing-inner-paper-border: #d6e5f6;
+  --landing-button-border: #e2e8f0;
+  --landing-button-hover-bg: #f6f8fb;
+  --landing-drop-paper-bg: var(--muc-submarine-050);
+  --landing-drop-inner-paper-bg: #d6e5f6;
+  --landing-drop-inner-paper-border: #6fa3d4;
+
+  /* selection */
+  --header-selected-bg: var(--muc-submarine);
+  --header-hover-bg: var(--muc-submarine-700);
+  --card-selected-border: var(--muc-light-blue);
+  --checkbox-border: var(--muc-submarine);
+  --checkbox-checked-bg: var(--muc-submarine);
+  --accordion-item-bg: #eef2f7;
+  --information-text-bg: #eef2f7;
+  --information-text-color: var(--muc-ink-2);
+
+  /* settings modal */
+  --modal-nav-bg: #f6f8fb;
+  --modal-nav-section-title: #5d6c83;
+  --modal-nav-item: #33425a;
+  --modal-nav-item-active: var(--muc-submarine);
+  --modal-nav-item-active-bg: rgba(5, 77, 162, 0.08);
+
+  /* onboarding */
+  --onboarding-title: var(--muc-ink);
+  --onboarding-body: var(--muc-ink-2);
+  --onboarding-primary-button-bg: var(--muc-submarine);
+  --onboarding-step-active: var(--muc-submarine);
+  --onboarding-step-inactive: #cbd4e0;
+
+  /* PDF reports (RGB triplets) */
+  --pdf-light-header-bg: 234 242 251;
+  --pdf-light-accent: 5 77 162;
+  --pdf-light-text-primary: 20 35 59;
+  --pdf-light-text-muted: 74 90 114;
+  --pdf-light-success: 0 176 145;
+}
+
+/* Dark mode: navy surfaces from the ink tone, lighter Submarine for filled controls (shade 8) */
+[data-mantine-color-scheme="dark"] {
+  --color-primary-50: #0f2440;
+  --color-primary-100: #13305a;
+  --color-primary-200: #1a4275;
+  --color-primary-300: #245a9c;
+  --color-primary-400: #3270ba;
+  --color-primary-500: #4d8bd1;
+  --color-primary-600: #6fa3d4;
+  --color-primary-700: #9cc0e4;
+  --color-primary-800: #2a66b0;
+  --color-primary-900: #1d5496;
+
+  --color-gray-50: #0b1626;
+  --color-gray-100: #0f1b2e;
+  --color-gray-200: #16253d;
+  --color-gray-300: #24344f;
+  --color-gray-400: #3a4b68;
+  --color-gray-500: #6b7a90;
+  --color-gray-600: #93a1b5;
+  --color-gray-700: #c3ccd9;
+  --color-gray-800: #e2e8f0;
+  --color-gray-900: #f2f5fa;
+  --gray-50: 11 22 38;
+  --gray-100: 15 27 46;
+  --gray-200: 22 37 61;
+  --gray-300: 36 52 79;
+  --gray-400: 58 75 104;
+  --gray-500: 107 122 144;
+  --gray-600: 147 161 181;
+  --gray-700: 195 204 217;
+  --gray-800: 226 232 240;
+  --gray-900: 242 245 250;
+  --surface: 15 27 46;
+  --background: 22 37 61;
+  --border: 36 52 79;
+
+  --bg-surface: #16253d;
+  --bg-raised: #0f1b2e;
+  --bg-muted: #0f1b2e;
+  --bg-background: #16253d;
+  --bg-toolbar: #0f1b2e;
+  --bg-file-manager: #0f1b2e;
+  --bg-file-list: #16253d;
+  --btn-open-file: #2a66b0;
+  --text-primary: #f2f5fa;
+  --text-secondary: #c3ccd9;
+  --text-muted: #93a1b5;
+  --border-subtle: #1c2d48;
+  --border-default: #2a3b58;
+  --border-strong: #3a4b68;
+  --hover-bg: #22324d;
+  --active-bg: #2b3d5c;
+  --file-active-bg: rgba(77, 139, 209, 0.14);
+
+  --icon-tools-bg: #2a66b0;
+  --icon-tools-color: #ffffff;
+  --icon-read-bg: #24344f;
+  --icon-sign-bg: #24344f;
+  --icon-automate-bg: #24344f;
+  --icon-files-bg: #24344f;
+  --icon-files-color: #e2e8f0;
+  --icon-activity-bg: #24344f;
+  --icon-activity-color: #e2e8f0;
+  --icon-config-bg: #24344f;
+  --icon-user-bg: #16253d;
+  --icon-notifications-bg: #16253d;
+  --icon-inactive-bg: #16253d;
+
+  --right-rail-bg: #0f1b2e;
+  --right-rail-foreground: #16253d;
+  --right-rail-icon: #c3ccd9;
+  --right-rail-icon-disabled: #3a4b68;
+
+  --tooltip-title-bg: #24344f;
+  --tool-header-bg: #16253d;
+  --tool-header-border: #2a3b58;
+  --tool-header-text: #c3ccd9;
+  --tool-header-badge-bg: #2a66b0;
+  --tool-subcategory-rule-color: #2a3b58;
+  --tools-text-and-icon-color: #d3dae5;
+  --text-brand: var(--color-gray-800);
+  --text-brand-accent: #6fa3d4;
+  --pdf-selection-bg: rgba(77, 139, 209, 0.25);
+  --pdf-selection-ring: rgba(77, 139, 209, 0.28);
+  --tool-panel-search-bg: #0f1b2e;
+  --tool-panel-search-border-bottom: #2a3b58;
+
+  --landing-paper-bg: #0b1626;
+  --landing-inner-paper-border: #24344f;
+  --landing-button-bg: #16253d;
+  --landing-button-border: #24344f;
+  --landing-button-hover-bg: #22324d;
+  --landing-drop-paper-bg: #0f2440;
+  --landing-drop-inner-paper-bg: #13305a;
+  --landing-drop-inner-paper-border: #245a9c;
+
+  --header-selected-bg: #2a66b0;
+  --header-hover-bg: #1d5496;
+  --file-card-bg: #0f1b2e;
+  --accordion-item-bg: #22324d;
+  --information-text-bg: #16253d;
+
+  --modal-nav-bg: #0f1b2e;
+  --modal-nav-item: #d3dae5;
+  --modal-nav-item-active: #6fa3d4;
+  --modal-nav-item-active-bg: rgba(77, 139, 209, 0.16);
+  --modal-content-bg: #16253d;
+
+  --onboarding-primary-button-bg: #2a66b0;
+  --onboarding-primary-button-text: #ffffff;
+  --onboarding-step-active: #6fa3d4;
+  --onboarding-step-inactive: #3a4b68;
+  --onboarding-secondary-button-border: #2a3b58;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+/* District Pro everywhere (Mantine reads --mantine-font-family from the theme as well) */
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--muc-font);
+}
+
+/* Focus: 3px Light Blue ring (--shadow-focus in the guide) */
+:focus-visible {
+  outline: 3px solid rgba(0, 174, 239, 0.55);
+  outline-offset: 1px;
+}
