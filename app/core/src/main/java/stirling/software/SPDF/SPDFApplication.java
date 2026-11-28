@@ -1,6 +1,8 @@
 package stirling.software.SPDF;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -59,6 +61,9 @@ public class SPDFApplication {
     }
 
     public static void main(String[] args) throws IOException, InterruptedException {
+        if (Boolean.getBoolean("mucpdf.desktop") && openRunningInstance()) {
+            return;
+        }
         SpringApplication app = new SpringApplication(SPDFApplication.class);
 
         Properties props = new Properties();
@@ -163,6 +168,29 @@ public class SPDFApplication {
                 log.error("Error opening browser: {}", e.getMessage());
             }
         }
+    }
+
+    /**
+     * MUC: opening the app a second time shows the copy that is already running instead of
+     * failing on the busy port.
+     */
+    // shortcut: any program on this port counts as "running"; check /api/v1/info/status if a
+    // port clash with another tool is ever reported.
+    private static boolean openRunningInstance() {
+        String port = System.getProperty("server.port", "8080");
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("127.0.0.1", Integer.parseInt(port)), 500);
+        } catch (IOException | NumberFormatException e) {
+            return false;
+        }
+        String url = "http://127.0.0.1:" + port + "/";
+        log.info("MUC PDF is already running, opening {}", url);
+        try {
+            SystemCommand.runCommand(Runtime.getRuntime(), "rundll32 url.dll,FileProtocolHandler " + url);
+        } catch (IOException e) {
+            log.error("Error opening browser: {}", e.getMessage());
+        }
+        return true;
     }
 
     public static void setServerPortStatic(String port) {

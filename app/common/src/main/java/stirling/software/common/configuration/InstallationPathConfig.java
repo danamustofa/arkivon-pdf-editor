@@ -59,6 +59,13 @@ public class InstallationPathConfig {
     }
 
     private static String initializeBasePath() {
+        // MUC: the installed laptop build keeps settings and logs in the user's own profile,
+        // because the install folder is read-only for normal users.
+        if (Boolean.getBoolean("mucpdf.desktop")) {
+            String localAppData = System.getenv("LOCALAPPDATA");
+            String root = localAppData != null ? localAppData : System.getProperty("user.home");
+            return root + File.separator + "MUC-PDF" + File.separator;
+        }
         return "." + File.separator;
     }
 
