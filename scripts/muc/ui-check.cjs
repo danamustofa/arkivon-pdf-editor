@@ -38,7 +38,7 @@ const [, , url, pdfPath, outDir] = process.argv;
 
   const bodyText = await page.locator('body').innerText();
   // the footer attribution "Built on Stirling-PDF" is intended; any other mention is a missed rename
-  const stirlingMentions = (bodyText.replace(/Built on Stirling-PDF/g, '').match(/Stirling/g) || []).length;
+  const stirlingMentions = (bodyText.replace(/Built on Stirling-PDF|Dibangun dari Stirling-PDF/g, '').match(/Stirling/g) || []).length;
   const result = {
     uploaded,
     visibleText: bodyText.length,

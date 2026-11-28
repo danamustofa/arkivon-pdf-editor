@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Accordion, Anchor, Badge, Code, Divider, Group, ScrollArea, Stack, Table, Text, Title } from '@mantine/core';
+import { useTranslation } from 'react-i18next';
 import { useAppConfig } from '@app/contexts/AppConfigContext';
 import frontendLicenses from '../../../../../assets/3rdPartyLicenses.json'; // eslint-disable-line no-restricted-imports -- Outside app paths
 
@@ -14,6 +15,60 @@ const LINKS = {
   mucSource: 'https://github.com/mucitdev-source/stirling-muc',
   itSupport: 'https://it-support.mucsystem.net/',
 };
+
+// Plain copy in both supported languages (not translation keys, see the note above)
+const COPY = {
+  en: {
+    title: 'About MUC PDF',
+    subtitle: 'Internal PDF tools of PT Multi Utama Consultindo.',
+    version: 'Version',
+    offline: 'Runs offline',
+    privacyTitle: 'Privacy',
+    privacy:
+      'MUC PDF runs only on this laptop. Your files are processed locally and are never sent to another computer or service. There is no account, no analytics and no update check. New versions are distributed by IT Support.',
+    basedTitle: 'Based on Stirling-PDF',
+    based: (v: string) =>
+      `MUC PDF is built from Stirling-PDF ${v}, an open-source project by Stirling PDF Inc. This build contains only the parts of Stirling-PDF released under the MIT License. The commercially licensed parts of Stirling-PDF (login and enterprise features, AI engine, desktop and cloud editions) are not included.`,
+    trademark:
+      '"Stirling PDF" is a name of Stirling PDF Inc. MUC PDF is an internal build of PT Multi Utama Consultindo and is not affiliated with or endorsed by Stirling PDF Inc.',
+    linkSite: 'Stirling PDF website',
+    linkSource: 'Stirling-PDF source code',
+    linkMuc: 'MUC PDF source code',
+    licence: 'Stirling-PDF licence (MIT)',
+    thirdUi: 'Third-party components: interface',
+    thirdEngine: 'Third-party components: PDF engine',
+    component: 'Component',
+    versionCol: 'Version',
+    licenceCol: 'Licence',
+    notAvailable: 'The list is not available.',
+  },
+  id: {
+    title: 'Tentang MUC PDF',
+    subtitle: 'Alat PDF internal PT Multi Utama Consultindo.',
+    version: 'Versi',
+    offline: 'Berjalan offline',
+    privacyTitle: 'Privasi',
+    privacy:
+      'MUC PDF hanya berjalan di laptop ini. Berkas Anda diproses secara lokal dan tidak pernah dikirim ke komputer atau layanan lain. Tidak ada akun, analitik, maupun pengecekan pembaruan. Versi baru dibagikan oleh IT Support.',
+    basedTitle: 'Berbasis Stirling-PDF',
+    based: (v: string) =>
+      `MUC PDF dibangun dari Stirling-PDF ${v}, proyek open source milik Stirling PDF Inc. Build ini hanya memuat bagian Stirling-PDF yang dirilis dengan Lisensi MIT. Bagian Stirling-PDF yang berlisensi komersial (login dan fitur enterprise, AI engine, edisi desktop dan cloud) tidak disertakan.`,
+    trademark:
+      '"Stirling PDF" adalah nama milik Stirling PDF Inc. MUC PDF adalah build internal PT Multi Utama Consultindo dan tidak berafiliasi dengan maupun didukung oleh Stirling PDF Inc.',
+    linkSite: 'Situs Stirling PDF',
+    linkSource: 'Kode sumber Stirling-PDF',
+    linkMuc: 'Kode sumber MUC PDF',
+    licence: 'Lisensi Stirling-PDF (MIT, teks asli)',
+    thirdUi: 'Komponen pihak ketiga: antarmuka',
+    thirdEngine: 'Komponen pihak ketiga: mesin PDF',
+    component: 'Komponen',
+    versionCol: 'Versi',
+    licenceCol: 'Lisensi',
+    notAvailable: 'Daftar tidak tersedia.',
+  },
+};
+
+type Copy = typeof COPY.en;
 
 const MIT_LICENSE = `MIT License
 
@@ -54,14 +109,14 @@ const ExternalLink = ({ href, children }: { href: string; children: React.ReactN
   </Anchor>
 );
 
-const LicenseTable = ({ entries }: { entries: LicenseEntry[] }) => (
+const LicenseTable = ({ entries, c }: { entries: LicenseEntry[]; c: Copy }) => (
   <ScrollArea.Autosize mah={320} type="auto">
     <Table striped withTableBorder fz="xs" verticalSpacing={4}>
       <Table.Thead>
         <Table.Tr>
-          <Table.Th>Component</Table.Th>
-          <Table.Th>Version</Table.Th>
-          <Table.Th>Licence</Table.Th>
+          <Table.Th>{c.component}</Table.Th>
+          <Table.Th>{c.versionCol}</Table.Th>
+          <Table.Th>{c.licenceCol}</Table.Th>
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
@@ -79,6 +134,8 @@ const LicenseTable = ({ entries }: { entries: LicenseEntry[] }) => (
 
 const AboutSection: React.FC = () => {
   const { config } = useAppConfig();
+  const { i18n } = useTranslation();
+  const c = i18n.language?.startsWith('id') ? COPY.id : COPY.en;
   const frontend = useMemo(() => listOf(frontendLicenses), []);
   const [backend, setBackend] = useState<LicenseEntry[] | null>(null);
 
@@ -93,68 +150,62 @@ const AboutSection: React.FC = () => {
   return (
     <Stack gap="lg">
       <div>
-        <Title order={3}>About MUC PDF</Title>
+        <Title order={3}>{c.title}</Title>
         <Text size="sm" c="dimmed" mt={4}>
-          Internal PDF tools of PT Multi Utama Consultindo.
+          {c.subtitle}
         </Text>
         <Group gap="xs" mt="sm">
-          <Badge variant="light">Version {config?.appVersion ?? UPSTREAM_VERSION}</Badge>
-          <Badge variant="light" color="green">Runs offline</Badge>
+          <Badge variant="light">{c.version} {config?.appVersion ?? UPSTREAM_VERSION}</Badge>
+          <Badge variant="light" color="green">{c.offline}</Badge>
         </Group>
       </div>
 
       <div>
-        <Title order={5}>Privacy</Title>
+        <Title order={5}>{c.privacyTitle}</Title>
         <Text size="sm" mt={4}>
-          MUC PDF runs only on this laptop. Your files are processed locally and are never sent to
-          another computer or service. There is no account, no analytics and no update check.
-          New versions are distributed by IT Support.
+          {c.privacy}
         </Text>
       </div>
 
       <Divider />
 
       <div>
-        <Title order={5}>Based on Stirling-PDF</Title>
+        <Title order={5}>{c.basedTitle}</Title>
         <Text size="sm" mt={4}>
-          MUC PDF is built from Stirling-PDF {UPSTREAM_VERSION}, an open-source project by
-          Stirling PDF Inc. This build contains only the parts of Stirling-PDF released under the
-          MIT License. The commercially licensed parts of Stirling-PDF (login and enterprise
-          features, AI engine, desktop and cloud editions) are not included.
+          {c.based(UPSTREAM_VERSION)}
         </Text>
         <Text size="sm" mt="xs">
-          &quot;Stirling PDF&quot; is a name of Stirling PDF Inc. MUC PDF is an internal build of
-          PT Multi Utama Consultindo and is not affiliated with or endorsed by Stirling PDF Inc.
+          {c.trademark}
         </Text>
         <Group gap="lg" mt="sm">
-          <ExternalLink href={LINKS.stirlingSite}>Stirling PDF website</ExternalLink>
-          <ExternalLink href={LINKS.stirlingSource}>Stirling-PDF source code</ExternalLink>
-          <ExternalLink href={LINKS.mucSource}>MUC PDF source code</ExternalLink>
+          <ExternalLink href={LINKS.stirlingSite}>{c.linkSite}</ExternalLink>
+          <ExternalLink href={LINKS.stirlingSource}>{c.linkSource}</ExternalLink>
+          <ExternalLink href={LINKS.mucSource}>{c.linkMuc}</ExternalLink>
           <ExternalLink href={LINKS.itSupport}>IT Support</ExternalLink>
         </Group>
       </div>
 
       <Accordion variant="contained" multiple>
         <Accordion.Item value="mit">
-          <Accordion.Control>Stirling-PDF licence (MIT)</Accordion.Control>
+          <Accordion.Control>{c.licence}</Accordion.Control>
           <Accordion.Panel>
             <Code block style={{ whiteSpace: 'pre-wrap', fontSize: '0.75rem' }}>{MIT_LICENSE}</Code>
           </Accordion.Panel>
         </Accordion.Item>
         <Accordion.Item value="frontend">
-          <Accordion.Control>Third-party components: interface ({frontend.length})</Accordion.Control>
+          <Accordion.Control>{c.thirdUi} ({frontend.length})</Accordion.Control>
           <Accordion.Panel>
-            <LicenseTable entries={frontend} />
+            <LicenseTable entries={frontend} c={c} />
           </Accordion.Panel>
         </Accordion.Item>
         <Accordion.Item value="backend">
           <Accordion.Control>
-            Third-party components: PDF engine ({backend === null ? '...' : backend.length})
+            {c.thirdEngine} ({backend === null ? '...' : backend.length})
           </Accordion.Control>
           <Accordion.Panel>
             {backend && backend.length > 0
-              ? <LicenseTable entries={backend} />
-              : <Text size="sm" c="dimmed">The list is not available.</Text>}
+              ? <LicenseTable entries={backend} c={c} />
+              : <Text size="sm" c="dimmed">{c.notAvailable}</Text>}
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>

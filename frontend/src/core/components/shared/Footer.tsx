@@ -1,4 +1,5 @@
 import { Flex } from '@mantine/core';
+import { useTranslation } from 'react-i18next';
 
 interface FooterProps {
   privacyPolicy?: string;
@@ -16,6 +17,10 @@ interface FooterProps {
 const IT_SUPPORT_URL = 'https://it-support.mucsystem.net/';
 
 export default function Footer({ forceLightMode = false }: FooterProps) {
+  const { i18n } = useTranslation();
+  const builtOn = i18n.language?.startsWith('id')
+    ? 'Dibangun dari Stirling-PDF (lisensi MIT)'
+    : 'Built on Stirling-PDF (MIT licence)';
   const linkStyle = { color: 'inherit' };
 
   return (
@@ -39,7 +44,7 @@ export default function Footer({ forceLightMode = false }: FooterProps) {
         }}
       >
         <span className="px-3">MUC PDF · PT Multi Utama Consultindo</span>
-        <span className="px-3">Built on Stirling-PDF (MIT licence)</span>
+        <span className="px-3">{builtOn}</span>
         <a className="footer-link px-3" style={linkStyle} target="_blank" rel="noopener noreferrer" href={IT_SUPPORT_URL}>
           IT Support
         </a>

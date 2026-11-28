@@ -5,47 +5,11 @@ import TomlBackend from '@app/i18n/tomlBackend';
 import { mucBrand } from '@app/utils/mucBrand';
 
 // Define supported languages (based on your existing translations)
+// MUC: the internal build offers English and Bahasa Indonesia only. The other upstream
+// translation files stay in the repo (easier upstream updates) but are never offered or loaded.
 export const supportedLanguages = {
   'en-GB': 'English',
-  'ar-AR': 'العربية',
-  'az-AZ': 'Azərbaycan Dili',
-  'bg-BG': 'Български',
-  'ca-CA': 'Català',
-  'cs-CZ': 'Česky',
-  'da-DK': 'Dansk',
-  'de-DE': 'Deutsch',
-  'el-GR': 'Ελληνικά',
-  'es-ES': 'Español',
-  'eu-ES': 'Euskara',
-  'fa-IR': 'فارسی',
-  'fr-FR': 'Français',
-  'ga-IE': 'Gaeilge',
-  'hi-IN': 'हिंदी',
-  'hr-HR': 'Hrvatski',
-  'hu-HU': 'Magyar',
   'id-ID': 'Bahasa Indonesia',
-  'it-IT': 'Italiano',
-  'ja-JP': '日本語',
-  'ko-KR': '한국어',
-  'ml-ML': 'മലയാളം',
-  'nl-NL': 'Nederlands',
-  'no-NB': 'Norsk',
-  'pl-PL': 'Polski',
-  'pt-BR': 'Português (Brasil)',
-  'pt-PT': 'Português',
-  'ro-RO': 'Română',
-  'ru-RU': 'Русский',
-  'sk-SK': 'Slovensky',
-  'sl-SI': 'Slovenščina',
-  'sr-LATN-RS': 'Srpski',
-  'sv-SE': 'Svenska',
-  'th-TH': 'ไทย',
-  'tr-TR': 'Türkçe',
-  'uk-UA': 'Українська',
-  'vi-VN': 'Tiếng Việt',
-  'zh-BO': 'བོད་ཡིག',
-  'zh-CN': '简体中文',
-  'zh-TW': '繁體中文',
 };
 
 // RTL languages (based on your existing language.direction property)

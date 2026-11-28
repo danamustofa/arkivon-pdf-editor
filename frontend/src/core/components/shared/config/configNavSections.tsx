@@ -36,7 +36,7 @@ export const useConfigNavSections = (
   _runningEE: boolean = false,
   _loginEnabled: boolean = false
 ): ConfigNavSection[] => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const sections: ConfigNavSection[] = [
     {
@@ -62,7 +62,7 @@ export const useConfigNavSections = (
       items: [
         {
           key: 'about',
-          label: 'About & licences',
+          label: i18n.language?.startsWith('id') ? 'Tentang & lisensi' : 'About & licences',
           icon: 'info-rounded',
           component: <AboutSection />
         },
