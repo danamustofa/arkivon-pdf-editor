@@ -73,7 +73,7 @@ Hak cipta dan lisensi MIT Stirling PDF Inc. tetap dicantumkan (berkas `LICENSE` 
 
 | # | Perubahan | Berkas |
 |---|---|---|
-| M20 | Alat berikut dimatikan **di kode** (`EndpointConfiguration.MUC_REMOVED_ENDPOINTS`). `settings.yml`, menu Settings, maupun LibreOffice/Tesseract yang kebetulan terpasang tidak dapat menyalakannya; server membalas 403 dan menu menyembunyikannya (`ui.defaultHideUnavailableTools: true`). **Konversi Office** (Word/Excel/PowerPoint/RTF/HTML/XML ke dan dari PDF, PDF/A), **OCR**, **HTML/URL/Markdown/Email/EPUB**, **Timestamp PDF** (satu-satunya alat yang menghubungi server luar, TSA), dan **alat Developer** (lihat JavaScript, dokumentasi API) | `app/common/.../SPDF/config/EndpointConfiguration.java` + `EndpointConfigurationMucTest` |
+| M20 | Alat berikut dimatikan **di kode** (`EndpointConfiguration.MUC_REMOVED_ENDPOINTS`). `settings.yml`, menu Settings, maupun LibreOffice yang kebetulan terpasang tidak dapat menyalakannya; server membalas 403 dan menu menyembunyikannya (M31). **Konversi Office** (Word/Excel/PowerPoint/RTF/HTML/XML ke dan dari PDF, PDF/A), **HTML/URL/Markdown/Email/EPUB**, **Timestamp PDF** (satu-satunya alat yang menghubungi server luar, TSA), dan **alat Developer** (lihat JavaScript, dokumentasi API) | `app/common/.../SPDF/config/EndpointConfiguration.java` + `EndpointConfigurationMucTest` |
 
 ### Nama dan tampilan MUC
 
@@ -87,6 +87,14 @@ Hak cipta dan lisensi MIT Stirling PDF Inc. tetap dicantumkan (berkas `LICENSE` 
 | M26 | Onboarding: gradien merek `--grad-deep` di semua slide, teks sambutan MUC menggantikan catatan rilis upstream | `OnboardingModalSlide.tsx`, `slides/WelcomeSlide.tsx` |
 | M27 | Footer upstream (survei, Discord, GitHub, halaman legal Stirling) diganti: nama aplikasi, atribusi singkat "Built on Stirling-PDF (MIT licence)", tautan IT Support. **Settings → About & licences** memuat identitas MUC PDF, pernyataan privasi, atribusi Stirling-PDF dan tautan sumber, teks lengkap lisensi MIT (wajib menurut lisensinya), penafian merek, dan daftar komponen pihak ketiga beserta lisensinya | `Footer.tsx`, `config/configSections/AboutSection.tsx`, `configNavSections.tsx` |
 | M28 | Settings → General tidak lagi menampilkan banner "For System Administrators" (ajakan menyalakan login dan fitur enterprise yang sudah dibuang) dan bagian "Software Updates / Check for Updates" | `config/configSections/GeneralSection.tsx` |
+
+### OCR, bahasa, dan alat tersembunyi
+
+| # | Perubahan | Berkas |
+|---|---|---|
+| M29 | **OCR aktif** dengan Tesseract 5.4.0 (build UB Mannheim, Apache-2.0) yang ikut dipaketkan di `MUC PDF\tesseract\`, bahasa **Indonesia + Inggris** (`ind`, `eng` dari `tesseract-ocr/tessdata`). Unduhan hanya saat build, dikunci SHA-256; installer hanya diekstrak dengan 7-Zip, tidak dijalankan; hanya `tesseract.exe` + 26 DLL yang dimuatnya + data yang disimpan (147 MB). Lokasi ditemukan lewat `jpackage.app-path` (paket) atau `MUCPDF_TESSERACT_DIR` (`dev.ps1`), bisa ditimpa `system.customPaths.operations.tesseract`. Jalur yang dipakai: Tesseract saja (bukan OCRmyPDF, yang butuh Python dan Ghostscript AGPL). `maxDPI` 300 sebagai resolusi render halaman OCR. Aturan firewall juga memblokir `tesseract.exe` | `scripts/muc/fetch-tesseract.ps1`, `RuntimePathConfig.java`, `ExternalAppDepConfig.java` + test, `OCRController.java`, `ApplicationProperties.java`, `settings.yml.template`, `package.ps1`, `dev.ps1`, `firewall.ps1` |
+| M30 | Bahasa aplikasi hanya **English** dan **Bahasa Indonesia** (terjemahan Indonesia upstream sudah ~96% lengkap). Teks buatan MUC (About, footer, sambutan, label menu) dwibahasa; teks lisensi MIT tetap asli berbahasa Inggris | `frontend/src/core/i18n.ts`, `AboutSection.tsx`, `Footer.tsx`, `WelcomeSlide.tsx`, `configNavSections.tsx` |
+| M31 | Alat yang dihapus atau tidak tersedia **selalu disembunyikan**, tidak pernah abu-abu, apa pun isi localStorage browser atau `settings.yml` lama; toggle "Hide unavailable tools/conversions" dihapus dari Settings | `frontend/src/core/services/preferencesService.ts`, `GeneralSection.tsx` |
 
 ## 3. Simulasi Lokal (sebelum build)
 
@@ -122,7 +130,8 @@ Workflow `.github/workflows/build-windows.yml` berjalan di setiap push ke `muc-h
    - tidak ada koneksi ke alamat non-loopback selama 60 detik
    - `settings.yml` tersimpan di profil pengguna dengan `enableLogin: false`
    - di Edge headless: UI tampil, menerima PDF, tidak menghubungi host lain, tanpa pelanggaran CSP, tanpa error JavaScript (`scripts/muc/ui-check.cjs`)
-   - alat yang dihapus (Timestamp, OCR) ditolak 403
+   - alat yang dihapus (Timestamp, PDF ke Word) ditolak 403
+   - OCR: gambar bertulisan Indonesia dijadikan PDF hasil scan, di-OCR dengan Tesseract bawaan, lalu teksnya bisa dibaca kembali
    - judul halaman, teks UI, dan metadata PDF hasil olahan berbunyi "MUC PDF"
 4. ZIP dan `SHA256SUMS.txt` diterbitkan sebagai artifact (30 hari).
 
@@ -142,7 +151,8 @@ Action pihak ketiga dikunci ke commit SHA, workflow hanya berizin baca, dan tida
 
 | Risiko / batasan | Penanganan |
 |---|---|
-| Alat yang membutuhkan program luar (Office, OCR, HTML/EPUB) dihapus di M20 | Bila nanti dibutuhkan: paketkan versi portabel program tersebut, keluarkan endpoint terkait dari `MUC_REMOVED_ENDPOINTS`, dan isi `system.customPaths.operations` |
+| OCR jalur Tesseract saja: opsi deskew/clean/sidecar di UI diabaikan, halaman yang di-OCR menjadi gambar + lapisan teks (berkas bisa membesar), sekitar 5 detik per halaman | Pakai mode "skip-text" agar halaman yang sudah berteks tidak diproses ulang; OCRmyPDF hanya bila nanti benar-benar perlu |
+| Alat yang membutuhkan program luar (Office, HTML/EPUB) dihapus di M20 | Bila nanti dibutuhkan: paketkan versi portabel program tersebut, keluarkan endpoint terkait dari `MUC_REMOVED_ENDPOINTS`, dan isi `system.customPaths.operations` |
 | Server tetap berjalan di background setelah tab browser ditutup, sampai logoff atau dihentikan dari Task Manager | Diterima untuk v1; bisa ditambah ikon tray dan tombol keluar |
 | Klik pertama butuh 10 sampai 20 detik sebelum browser terbuka (JVM start) tanpa splash screen | Diterima untuk v1 |
 | Cek "sudah berjalan" hanya melihat apakah port 8766 terpakai | Bila bentrok dengan aplikasi lain, ganti port di `package.ps1` |

@@ -70,7 +70,9 @@ public class ExternalAppDepConfig {
         tmp.put("pdftohtml", List.of("Pdftohtml"));
         tmp.put(unoconvPath, List.of("Unoconvert"));
         tmp.put("qpdf", List.of("qpdf"));
-        tmp.put("tesseract", List.of("tesseract"));
+        // MUC: bundled Tesseract (full path) when present, otherwise "tesseract" on PATH
+        String tesseractPath = runtimePathConfig.getTesseractPath();
+        tmp.put(tesseractPath != null ? tesseractPath : "tesseract", List.of("tesseract"));
         tmp.put("rar", List.of("rar")); // Required for real CBR output
         tmp.put(calibrePath, List.of("Calibre"));
         // ffmpeg disabled due to raised CVEs

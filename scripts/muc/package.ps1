@@ -2,7 +2,7 @@
 # script, so a local run gives the same result as CI.
 #
 # Output in build\muc\:
-#   MUC PDF\                         app folder with its own Java runtime (run "MUC PDF.exe")
+#   MUC PDF\                         app folder with its own Java runtime and Tesseract OCR (run "MUC PDF.exe")
 #   MUC-PDF-<version>-windows-x64.zip
 #   SHA256SUMS.txt
 #
@@ -81,7 +81,12 @@ Invoke-Native 'jpackage' {
     --java-options "-DBROWSER_OPEN=true"
 }
 
-# 4. ZIP and SHA-256
+# 4. Tesseract OCR engine next to the launcher (found through jpackage.app-path)
+& "$PSScriptRoot\fetch-tesseract.ps1"
+Copy-Item -Recurse "$root\build\tesseract" "$out\MUC PDF\tesseract"
+if (-not (Test-Path "$out\MUC PDF\tesseract\tesseract.exe")) { throw "Tesseract was not copied into the app" }
+
+# 5. ZIP and SHA-256
 $zipName = "MUC-PDF-$version-$MucBuild-windows-x64.zip"
 # ZipFile reads with shared access, so an antivirus scan of the fresh JAR does not block it
 [System.IO.Compression.ZipFile]::CreateFromDirectory("$out\MUC PDF", "$out\$zipName", [System.IO.Compression.CompressionLevel]::Optimal, $true)

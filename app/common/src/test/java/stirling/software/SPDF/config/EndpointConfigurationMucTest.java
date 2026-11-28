@@ -25,16 +25,16 @@ class EndpointConfigurationMucTest {
     void removedToolsCannotBeEnabledAgain() {
         EndpointConfiguration config = config();
         config.enableEndpoint("timestamp-pdf");
-        config.enableEndpoint("/ocr-pdf");
+        config.enableEndpoint("/pdf-to-word");
         assertFalse(config.isEndpointEnabled("timestamp-pdf"));
-        assertFalse(config.isEndpointEnabled("ocr-pdf"));
+        assertFalse(config.isEndpointEnabled("pdf-to-word"));
     }
 
     @Test
     void everydayToolsStayAvailable() {
         EndpointConfiguration config = config();
         for (String endpoint :
-                new String[] {"merge-pdfs", "split-pages", "rotate-pdf", "add-watermark", "sign"}) {
+                new String[] {"merge-pdfs", "split-pages", "rotate-pdf", "add-watermark", "sign", "ocr-pdf"}) {
             assertTrue(config.isEndpointEnabled(endpoint), endpoint + " should stay available");
         }
     }

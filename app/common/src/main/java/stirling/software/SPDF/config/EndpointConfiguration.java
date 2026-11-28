@@ -82,8 +82,7 @@ public class EndpointConfiguration {
                     "pdf-to-html",
                     "pdf-to-xml",
                     "pdf-to-pdfa",
-                    // OCR (needs Tesseract / OCRmyPDF)
-                    "ocr-pdf",
+                    // (OCR is available: Tesseract ships with the app)
                     // HTML, URL, Markdown, email and EPUB conversions (need WeasyPrint / Calibre)
                     "html-to-pdf",
                     "url-to-pdf",

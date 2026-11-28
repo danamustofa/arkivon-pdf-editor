@@ -34,6 +34,7 @@ class ExternalAppDepConfigTest {
         when(runtimePathConfig.getUnoConvertPath()).thenReturn("/custom/unoconvert");
         when(runtimePathConfig.getCalibrePath()).thenReturn("/custom/calibre");
         when(runtimePathConfig.getOcrMyPdfPath()).thenReturn("/custom/ocrmypdf");
+        when(runtimePathConfig.getTesseractPath()).thenReturn("/custom/tesseract");
         lenient()
                 .when(endpointConfiguration.getEndpointsForGroup(anyString()))
                 .thenReturn(Set.of());
@@ -49,6 +50,7 @@ class ExternalAppDepConfigTest {
         assertEquals(List.of("Unoconvert"), mapping.get("/custom/unoconvert"));
         assertEquals(List.of("Calibre"), mapping.get("/custom/calibre"));
         assertEquals(List.of("OCRmyPDF"), mapping.get("/custom/ocrmypdf"));
+        assertEquals(List.of("tesseract"), mapping.get("/custom/tesseract"));
         assertEquals(List.of("Ghostscript"), mapping.get("gs"));
     }
 

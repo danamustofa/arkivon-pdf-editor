@@ -26,6 +26,10 @@ if (-not (Test-Path "$root\frontend\node_modules")) {
     Pop-Location
 }
 
+# OCR: the same Tesseract the packaged app ships (downloaded once into build\tesseract)
+& "$PSScriptRoot\fetch-tesseract.ps1"
+$env:MUCPDF_TESSERACT_DIR = "$root\build\tesseract"
+
 Write-Host "Starting backend on http://127.0.0.1:8080 ..."
 $backend = Start-Process -PassThru -NoNewWindow -FilePath "$root\gradlew.bat" `
     -ArgumentList '--no-daemon', '-PnoSpotless', ':stirling-pdf:bootRun' -WorkingDirectory $root

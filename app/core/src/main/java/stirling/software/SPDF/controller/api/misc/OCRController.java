@@ -378,7 +378,8 @@ public class OCRController {
 
                         // Build OCR command
                         List<String> command = new ArrayList<>();
-                        command.add("tesseract");
+                        // MUC: bundled Tesseract and its tessdata, not whatever is on PATH
+                        command.add(runtimePathConfig.getTesseractPath());
                         command.add(imagePath.toString());
                         String outputBase =
                                 new File(
@@ -386,6 +387,8 @@ public class OCRController {
                                                 String.format(Locale.ROOT, "page_%d", pageNum))
                                         .toString();
                         command.add(outputBase);
+                        command.add("--tessdata-dir");
+                        command.add(runtimePathConfig.getTessDataPath());
                         command.add("-l");
                         command.add(String.join("+", selectedLanguages));
                         command.add("pdf"); // Always output PDF

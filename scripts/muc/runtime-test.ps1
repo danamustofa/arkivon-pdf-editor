@@ -78,7 +78,29 @@ try {
 
     # tools removed in code must be refused even though they exist in upstream
     Test-Check 'removed tool refused (timestamp, contacts a TSA)' ((Get-Status @('-F', "fileInput=@$SamplePdf", "$base/api/v1/security/timestamp-pdf")) -eq 403) 'expected 403'
-    Test-Check 'removed tool refused (OCR)' ((Get-Status @('-F', "fileInput=@$SamplePdf", "$base/api/v1/misc/ocr-pdf")) -eq 403) 'expected 403'
+    Test-Check 'removed tool refused (PDF to Word)' ((Get-Status @('-F', "fileInput=@$SamplePdf", '-F', 'outputFormat=docx', "$base/api/v1/convert/pdf/word")) -eq 403) 'expected 403'
+
+    # OCR with the bundled Tesseract: an image of Indonesian text, made into a "scanned" PDF by the
+    # app itself, must come back with searchable text
+    Add-Type -AssemblyName System.Drawing
+    $scanPng = Join-Path $logDir 'scan.png'
+    $bmp = New-Object System.Drawing.Bitmap 1700, 420
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.Clear([System.Drawing.Color]::White)
+    $font = New-Object System.Drawing.Font('Arial', 48)
+    $g.DrawString('Faktur Pajak Nomor 010.000-26.12345678', $font, [System.Drawing.Brushes]::Black, 40, 80)
+    $g.DrawString('Jumlah Rp 1.250.000 dibayar lunas', $font, [System.Drawing.Brushes]::Black, 40, 230)
+    $bmp.Save($scanPng, [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+    $scanPdf = Join-Path $logDir 'scan.pdf'
+    $c1 = & curl.exe -s -o $scanPdf -w "%{http_code}" -F "fileInput=@$scanPng;type=image/png" -F 'fitOption=fitDocumentToImage' -F 'colorType=color' -F 'autoRotate=false' "$base/api/v1/convert/img/pdf"
+    $ocrPdf = Join-Path $logDir 'scan-ocr.pdf'
+    $c2 = & curl.exe -s -o $ocrPdf -w "%{http_code}" -F "fileInput=@$scanPdf;type=application/pdf" -F 'languages=ind' -F 'languages=eng' -F 'ocrType=skip-text' -F 'ocrRenderType=hocr' "$base/api/v1/misc/ocr-pdf"
+    $ocrText = (& curl.exe -s -F "fileInput=@$ocrPdf;type=application/pdf" -F 'outputFormat=txt' "$base/api/v1/convert/pdf/text") -join ' '
+    Set-Content -Path "$logDir\scan-ocr.txt" -Value $ocrText
+    $ocrOk = ($ocrText -match 'Faktur') -and ($ocrText -match 'Pajak') -and ($ocrText -match 'dibayar')
+    Test-Check 'OCR makes a scanned PDF searchable (bundled Tesseract, ind+eng)' (([int]$c1 -eq 200) -and ([int]$c2 -eq 200) -and $ocrOk) "img->pdf HTTP $c1, OCR HTTP $c2, text: $($ocrText.Substring(0, [Math]::Min(80, $ocrText.Length)))"
+    Test-Check 'OCR engine is the bundled copy' (Test-Path (Join-Path (Split-Path $AppExe) 'tesseract\tesseract.exe')) (Join-Path (Split-Path $AppExe) 'tesseract')
 
     Test-Check 'forged Host header rejected (DNS rebinding)' ((Get-Status @('-H', 'Host: attacker.example', "$base/api/v1/info/status")) -eq 403) 'expected 403'
     Test-Check 'foreign Origin rejected (cross-site request)' ((Get-Status @('-X', 'POST', '-H', 'Origin: https://evil.example', '-F', "fileInput=@$SamplePdf", "$base/api/v1/general/rotate-pdf")) -eq 403) 'expected 403'

@@ -37,6 +37,7 @@ public class RuntimePathConfig {
     private final String calibrePath;
     private final String ocrMyPdfPath;
     private final String sOfficePath;
+    private final String tesseractPath;
 
     // Tesseract data path
     private final String tessDataPath;
@@ -115,8 +116,20 @@ public class RuntimePathConfig {
                 resolvePath(
                         defaultSOfficePath, operations != null ? operations.getSoffice() : null);
 
+        // MUC: Tesseract shipped with the app (see scripts/muc/package.ps1). Priority:
+        // config setting > bundled copy > "tesseract" on PATH
+        Path bundledTesseract = bundledTesseractDir();
+        String defaultTesseractPath = "tesseract";
+        if (bundledTesseract != null && Files.isRegularFile(bundledTesseract.resolve("tesseract.exe"))) {
+            defaultTesseractPath = bundledTesseract.resolve("tesseract.exe").toString();
+        }
+        this.tesseractPath =
+                resolvePath(
+                        defaultTesseractPath,
+                        operations != null ? operations.getTesseract() : null);
+
         // Initialize Tesseract data path
-        // Priority: config setting > TESSDATA_PREFIX env var > default path
+        // Priority: config setting > TESSDATA_PREFIX env var > bundled tessdata (MUC) > default path
         String tessPath = system.getTessdataDir();
         String tessdataPrefix = java.lang.System.getenv("TESSDATA_PREFIX");
         String defaultPath = "/usr/share/tesseract-ocr/5/tessdata";
@@ -125,9 +138,13 @@ public class RuntimePathConfig {
             this.tessDataPath = tessPath;
         } else if (tessdataPrefix != null && !tessdataPrefix.isEmpty()) {
             this.tessDataPath = tessdataPrefix;
+        } else if (bundledTesseract != null
+                && Files.isDirectory(bundledTesseract.resolve("tessdata"))) {
+            this.tessDataPath = bundledTesseract.resolve("tessdata").toString();
         } else {
             this.tessDataPath = defaultPath;
         }
+        log.info("Using Tesseract: {}", this.tesseractPath);
 
         log.info("Using Tesseract data path: {}", this.tessDataPath);
 
@@ -138,6 +155,24 @@ public class RuntimePathConfig {
         }
         this.unoServerEndpoints = buildUnoServerEndpoints(processExecutor, libreOfficeLimit);
         ProcessExecutor.setUnoServerPool(new UnoServerPool(this.unoServerEndpoints));
+    }
+
+    /**
+     * MUC: folder of the Tesseract copy shipped with the app. In the packaged app it sits next to
+     * "MUC PDF.exe" (jpackage sets jpackage.app-path); dev.ps1 points to it with
+     * MUCPDF_TESSERACT_DIR. Returns null when neither is set.
+     */
+    static Path bundledTesseractDir() {
+        String override = java.lang.System.getenv("MUCPDF_TESSERACT_DIR");
+        if (StringUtils.isNotBlank(override)) {
+            return Paths.get(override);
+        }
+        String appPath = java.lang.System.getProperty("jpackage.app-path");
+        if (StringUtils.isBlank(appPath)) {
+            return null;
+        }
+        Path launcherDir = Paths.get(appPath).getParent();
+        return launcherDir == null ? null : launcherDir.resolve("tesseract");
     }
 
     private String resolvePath(String defaultPath, String customPath) {
