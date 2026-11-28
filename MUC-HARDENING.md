@@ -1,0 +1,138 @@
+# MUC PDF: Catatan Hardening Stirling-PDF untuk PT Multi Utama Consultindo
+
+| | |
+|---|---|
+| Branch | `muc-hardening` |
+| Basis upstream | `Stirling-Tools/Stirling-PDF` tag `v2.9.2` (commit `ebab5a4`) |
+| Repositori | `https://github.com/mucitdev-source/stirling-muc` |
+| Tanggal | 28 November 2026 |
+| Penyusun | IT Support |
+| Status | Siap diuji lokal dan di GitHub Actions (lihat bagian 6) |
+
+MUC PDF adalah build internal Stirling-PDF untuk dipakai di **laptop masing-masing karyawan**. Tujuannya:
+
+1. Berjalan sepenuhnya lokal. Tidak ada koneksi keluar, tidak ada data yang dikirim ke pihak mana pun.
+2. Tanpa login. Pengguna cukup membuka aplikasi lalu langsung memakainya.
+3. Legal dipakai bebas di perusahaan, karena hanya memuat kode berlisensi MIT.
+
+## 1. Batas Lisensi
+
+Repositori Stirling-PDF tidak sepenuhnya MIT. Berkas `LICENSE` upstream menyebut lima folder memakai **Stirling PDF User License** (komersial). Lisensi itu melarang pemakaian produksi tanpa langganan, dan melarang distribusi atau pemakaian produksi hasil modifikasi.
+
+| Folder upstream | Isi | Lisensi | Di fork MUC |
+|---|---|---|---|
+| `app/proprietary/` | login, SSO, audit, fitur enterprise | komersial | **dihapus** |
+| `engine/` | AI engine (Python) | komersial | **dihapus** |
+| `frontend/src/proprietary/` | UI login, admin, billing | komersial | **dihapus** |
+| `frontend/src/desktop/` | aplikasi desktop resmi (Tauri) | komersial | **dihapus** |
+| `frontend/src/saas/` | versi cloud | komersial | **dihapus** |
+| `frontend/src-tauri/` | shell desktop (MIT, tapi hanya berguna bersama `src/desktop`) | MIT | dihapus |
+| sisanya (`app/core`, `app/common`, `frontend/src/core`, ...) | semua alat PDF | **MIT** | dipakai |
+
+Akibatnya, aplikasi desktop resmi Stirling **tidak** dipakai. Sebagai gantinya, MUC PDF adalah server lokal (Java) yang membuka antarmukanya di browser bawaan laptop, di alamat `http://127.0.0.1:8766`. Build-nya memakai mode **core** bawaan upstream (`DISABLE_ADDITIONAL_FEATURES=true`). Skrip build juga menggagalkan proses bila ada kelas `stirling/software/proprietary` yang ikut masuk ke JAR.
+
+Hak cipta dan lisensi MIT Stirling PDF Inc. tetap dicantumkan (berkas `LICENSE` tidak diubah).
+
+## 2. Daftar Perubahan
+
+### Koneksi keluar
+
+| # | Perubahan | Berkas |
+|---|---|---|
+| M1 | Analytics dikunci mati di kode: `getEnableAnalytics/Posthog/Scarf()` dan `is*Enabled()` selalu `false`, sehingga `settings.yml`, environment variable, maupun menu Settings tidak dapat menyalakannya | `app/common/.../model/ApplicationProperties.java` |
+| M2 | Klien PostHog backend diarahkan ke port lokal tertutup `127.0.0.1:9` dan API key upstream dihapus | `app/core/src/main/resources/application.properties` |
+| M3 | PostHog di browser tidak pernah diinisialisasi (tanpa remote config, tanpa event) | `frontend/src/index.tsx` |
+| M4 | Piksel pelacak Scarf tidak pernah dikirim | `frontend/src/core/utils/scarfTracking.ts` |
+| M5 | Cek pembaruan ke `supabase.stirling.com` dan GitHub dihapus; pembaruan hanya dari IT | `frontend/src/core/services/updateService.ts` |
+| M6 | Key Supabase, Stripe, dan PostHog upstream dikosongkan dari template env | `frontend/config/.env.example` |
+| M7 | **Content Security Policy** ketat: halaman hanya boleh menghubungi server lokal yang menyajikannya (`connect-src 'self'`, `img-src 'self' data: blob:`). Bila ada kode yang mencoba menghubungi host lain, browser memblokirnya | `frontend/index.html` |
+| M17 | Ikon tidak pernah diambil dari API Iconify online. Saat uji UI, CSP menangkap halaman mencoba memanggil `api.iconify.design`, `api.simplesvg.com`, dan `api.unisvg.com` untuk ikon yang tidak ada di bundle lokal. Perbaikan: fetch Iconify ditolak di kode, dan scanner ikon kini juga membaca `icon={...}` sehingga 6 ikon upstream yang terlewat ikut terbundel | `frontend/src/core/components/shared/LocalIcon.tsx`, `frontend/scripts/generate-icons.js` |
+| M18 | OpenCV/jscanify (khusus mobile scanner) tidak lagi dimuat di setiap halaman. Pustaka ini memakai `eval` yang diblokir CSP dan menambah ~9 MB tiap pemuatan | `frontend/index.html` |
+
+### Akses ke aplikasi
+
+| # | Perubahan | Berkas |
+|---|---|---|
+| M8 | Server hanya mendengarkan `127.0.0.1`. Komputer lain di jaringan tidak dapat mengakses | `application.properties` (`server.address`) |
+| M9 | Filter `LocalOnlyRequestFilter`: request ditolak (403) bila header `Host` bukan `localhost`/`127.0.0.1`/`[::1]` (mencegah DNS rebinding), bila `Origin` berasal dari situs lain, atau bila `Sec-Fetch-Site: cross-site`. Tanpa filter ini, situs jahat yang dibuka di browser pengguna dapat mengirim request ke aplikasi lokal yang tidak memakai login | `app/core/.../config/LocalOnlyRequestFilter.java` + test |
+| M10 | Login nonaktif (`security.enableLogin: false`); modul login sendiri sudah tidak ada di build core | `settings.yml.template` |
+| M11 | Slide "install desktop app" dan mobile scanner (upload dari HP lewat jaringan) dimatikan | `settings.yml.template` |
+| M12 | Vite dev server hanya di `127.0.0.1` (upstream: semua interface) | `frontend/vite.config.ts` |
+
+### Packaging laptop
+
+| # | Perubahan | Berkas |
+|---|---|---|
+| M13 | Mode laptop (`-Dmucpdf.desktop=true`): pengaturan dan log disimpan di `%LOCALAPPDATA%\MUC-PDF\`, bukan di folder instalasi | `app/common/.../InstallationPathConfig.java` |
+| M14 | Membuka aplikasi kedua kali cukup membuka tab browser ke instance yang sedang berjalan | `app/core/.../SPDFApplication.java` |
+| M15 | `jpackage` menghasilkan folder `MUC PDF\` berisi `MUC PDF.exe` dan Java runtime sendiri. Laptop tidak perlu memasang Java | `scripts/muc/package.ps1` |
+| M16 | Folder komersial dan workflow CI upstream dihapus; mode core jadi default di Vite dan Gradle | `settings.gradle`, `build.gradle`, `app/core/build.gradle`, `frontend/vite.config.ts` |
+| M19 | Maven Central dicek lebih dulu daripada repo pihak ketiga (Shibboleth, JBoss). Saat `repository.jboss.org` down (HTTP 503), build upstream gagal total | `build.gradle` |
+
+## 3. Simulasi Lokal (sebelum build)
+
+Prasyarat: JDK 25 (portable cukup, mis. Temurin di `D:\Dana\tools\jdk-25.0.5.1+2`), Node.js 22+, Git.
+
+```powershell
+cd D:\Dana\code-project\mucpdf
+.\scripts\muc\dev.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+```
+
+Skrip ini setara `npm start`: backend jalan di `127.0.0.1:8080`, frontend (hot reload) di **http://127.0.0.1:5173**. Buka alamat kedua setelah backend siap (sekitar satu menit). `Ctrl+C` menghentikan keduanya.
+
+Untuk mencoba **hasil build yang sama persis dengan versi laptop**:
+
+```powershell
+.\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+& ".\build\muc\MUC PDF\MUC PDF.exe"          # browser terbuka ke http://127.0.0.1:8766
+.\scripts\muc\runtime-test.ps1 -AppExe "build\muc\MUC PDF\MUC PDF.exe"
+```
+
+## 4. Build Otomatis (GitHub Actions)
+
+Workflow `.github/workflows/build-windows.yml` berjalan di setiap push ke `muc-hardening`, atau manual lewat *Actions → Build MUC PDF (Windows) → Run workflow*. Push yang hanya mengubah dokumentasi tidak memicu build. Langkahnya:
+
+1. Unit test `LocalOnlyRequestFilterTest`.
+2. `scripts/muc/package.ps1`: build JAR mode core, cek JAR (tanpa kode komersial, frontend dan CSP ada), lalu `jpackage` dan ZIP.
+3. `scripts/muc/runtime-test.ps1`: menjalankan `MUC PDF.exe` lalu memeriksa:
+   - aplikasi menjawab di `127.0.0.1:8766`
+   - halaman membawa CSP
+   - rotasi PDF berhasil tanpa login
+   - `Host` palsu, `Origin` asing, dan `Sec-Fetch-Site: cross-site` ditolak 403
+   - port hanya terbuka di loopback
+   - tidak ada koneksi ke alamat non-loopback selama 60 detik
+   - `settings.yml` tersimpan di profil pengguna dengan `enableLogin: false`
+   - di Edge headless: UI tampil, menerima PDF, tidak menghubungi host lain, tanpa pelanggaran CSP, tanpa error JavaScript (`scripts/muc/ui-check.cjs`)
+4. ZIP dan `SHA256SUMS.txt` diterbitkan sebagai artifact (30 hari).
+
+Action pihak ketiga dikunci ke commit SHA, workflow hanya berizin baca, dan tidak memakai secret.
+
+## 5. Distribusi ke Laptop
+
+1. Unduh artifact `muc-pdf-windows-<commit>` dari halaman run Actions, lalu cocokkan SHA-256 (`Get-FileHash`) dengan `SHA256SUMS.txt`.
+2. Ekstrak `MUC PDF\` ke `C:\Program Files\MUC PDF\`.
+3. Jalankan sekali sebagai Administrator (memblokir semua lalu lintas jaringan `MUC PDF.exe`; koneksi loopback ke browser tidak terpengaruh):
+   ```powershell
+   .\scripts\muc\firewall.ps1 -AppExe "C:\Program Files\MUC PDF\MUC PDF.exe"
+   ```
+4. Buat shortcut `MUC PDF.exe` di Start Menu atau Desktop pengguna.
+
+## 6. Risiko dan Batasan yang Masih Ada
+
+| Risiko / batasan | Penanganan |
+|---|---|
+| Fitur yang membutuhkan program eksternal (LibreOffice untuk konversi Office, Tesseract/OCRmyPDF untuk OCR, Calibre, WeasyPrint) tidak tersedia, karena program tersebut tidak dipaketkan | Bila dibutuhkan, paketkan versi portabel dan isi `system.customPaths.operations` |
+| Fitur *timestamp* tanda tangan menghubungi server TSA (mis. DigiCert) **hanya bila pengguna memilihnya**; yang dikirim hash dokumen, bukan isinya | Aturan firewall (bagian 5) memblokirnya; matikan lewat SOP bila perlu |
+| Server tetap berjalan di background setelah tab browser ditutup, sampai logoff atau dihentikan dari Task Manager | Diterima untuk v1; bisa ditambah ikon tray dan tombol keluar |
+| Klik pertama butuh 10 sampai 20 detik sebelum browser terbuka (JVM start) tanpa splash screen | Diterima untuk v1 |
+| Cek "sudah berjalan" hanya melihat apakah port 8766 terpakai | Bila bentrok dengan aplikasi lain, ganti port di `package.ps1` |
+| Belum ada installer MSI dan code signing | Distribusi ZIP + skrip; tambahkan WiX dan sertifikat perusahaan bila tersedia |
+| Pembaruan upstream (keamanan PDFBox, Spring, Jetty) | Rebase `muc-hardening` ke tag upstream terbaru minimal tiap 3 bulan; konflik biasanya hanya di berkas pada bagian 2 |
+
+## 7. Checklist Sebelum Distribusi
+
+- [ ] Workflow GitHub Actions hijau (`RESULT: PASS` pada runtime test)
+- [ ] SHA-256 ZIP dicatat pada formulir perubahan
+- [ ] Uji manual: merge, split, compress, rotate, watermark, tanda tangan gambar
+- [ ] Aturan firewall terpasang; `Get-NetFirewallRule -DisplayName "MUC PDF*"` menampilkan dua aturan
+- [ ] DevTools browser (F12 → Network) tidak menampilkan request ke host selain `127.0.0.1`

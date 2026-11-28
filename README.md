@@ -1,3 +1,5 @@
+> **MUC PDF (internal build PT Multi Utama Consultindo).** Fork ini hanya memuat bagian Stirling-PDF yang berlisensi MIT, berjalan lokal di laptop tanpa login dan tanpa koneksi keluar. Perubahan, cara simulasi lokal, build, dan distribusi ada di [MUC-HARDENING.md](MUC-HARDENING.md). README di bawah ini adalah README upstream.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/docs/stirling.png" width="80" alt="Stirling PDF logo">
 </p>
