@@ -45,6 +45,7 @@ app/core/src/main/resources/static/locales/
 app/core/src/main/resources/static/Login/
 app/core/src/main/resources/static/classic-logo/
 app/core/src/main/resources/static/modern-logo/
+app/core/src/main/resources/static/muc-logo/
 app/core/src/main/resources/static/og_images/
 app/core/src/main/resources/static/samples/
 app/core/src/main/resources/static/manifest-classic.json

@@ -151,7 +151,7 @@ const LandingPage = () => {
             <Group gap="xs" align="center">
               <img
                 src={colorScheme === 'dark' ? wordmark.white : wordmark.grey}
-                alt="Stirling PDF"
+                alt="MUC PDF"
                 style={{ height: '2.2rem', width: 'auto' }}
               />
             </Group>

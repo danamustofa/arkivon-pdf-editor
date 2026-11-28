@@ -33,6 +33,7 @@ public class RequestUriUtils {
                 || normalizedUri.startsWith("/samples/")
                 || normalizedUri.startsWith("/classic-logo/")
                 || normalizedUri.startsWith("/modern-logo/")
+                || normalizedUri.startsWith("/muc-logo/")
                 || normalizedUri.startsWith("/og_images/")) {
             return true;
         }

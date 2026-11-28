@@ -799,7 +799,7 @@ export default function MobileScannerPage() {
           />
           <img
             src={brandTextSrc}
-            alt="Stirling PDF"
+            alt="MUC PDF"
             style={{ height: '24px' }}
           />
         </Group>

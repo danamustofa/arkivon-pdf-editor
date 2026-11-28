@@ -180,6 +180,7 @@ def generatedFrontendPaths = [
     'Login',
     'classic-logo',
     'modern-logo',
+    'muc-logo',
     'og_images',
     'samples',
     'manifest-classic.json'

@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import TomlBackend from '@app/i18n/tomlBackend';
+import { mucBrand } from '@app/utils/mucBrand';
 
 // Define supported languages (based on your existing translations)
 export const supportedLanguages = {
@@ -71,7 +72,10 @@ i18n
   .use(TomlBackend)
   .use(LanguageDetector)
   .use(initReactI18next)
+  .use({ type: 'postProcessor', name: 'mucBrand', process: (value: string) => mucBrand(value) })
   .init({
+    // MUC: show "MUC PDF" instead of the upstream product name in every language
+    postProcess: ['mucBrand'],
     fallbackLng: 'en-GB',
     supportedLngs: Object.keys(supportedLanguages),
     load: 'currentOnly',

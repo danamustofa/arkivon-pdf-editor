@@ -27,8 +27,14 @@ class ApplicationPropertiesLogicTest {
         sys.setEnableAnalytics(Boolean.FALSE);
         assertFalse(sys.isAnalyticsEnabled());
 
+        // MUC: analytics are hard-disabled, even when settings ask for them
         sys.setEnableAnalytics(Boolean.TRUE);
-        assertTrue(sys.isAnalyticsEnabled());
+        sys.setEnablePosthog(Boolean.TRUE);
+        sys.setEnableScarf(Boolean.TRUE);
+        assertFalse(sys.isAnalyticsEnabled());
+        assertFalse(sys.isPosthogEnabled());
+        assertFalse(sys.isScarfEnabled());
+        assertEquals(Boolean.FALSE, sys.getEnableAnalytics());
     }
 
     @Test
@@ -165,8 +171,8 @@ class ApplicationPropertiesLogicTest {
         ApplicationProperties.EnterpriseEdition.CustomMetadata eMeta = ee.getCustomMetadata();
         eMeta.setCreator("  ");
         eMeta.setProducer(null);
-        assertEquals("Stirling-PDF", eMeta.getCreator());
-        assertEquals("Stirling-PDF", eMeta.getProducer());
+        assertEquals("MUC PDF", eMeta.getCreator());
+        assertEquals("MUC PDF", eMeta.getProducer());
     }
 
     @Test
@@ -175,8 +181,8 @@ class ApplicationPropertiesLogicTest {
         Premium.ProFeatures.CustomMetadata pMeta = pf.getCustomMetadata();
         pMeta.setCreator("");
         pMeta.setProducer("");
-        assertEquals("Stirling-PDF", pMeta.getCreator());
-        assertEquals("Stirling-PDF", pMeta.getProducer());
+        assertEquals("MUC PDF", pMeta.getCreator());
+        assertEquals("MUC PDF", pMeta.getProducer());
     }
 
     @Test
