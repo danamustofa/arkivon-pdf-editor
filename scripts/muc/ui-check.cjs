@@ -36,9 +36,14 @@ const [, , url, pdfPath, outDir] = process.argv;
     await page.screenshot({ path: path.join(outDir, 'ui-2-uploaded.png') });
   }
 
+  const bodyText = await page.locator('body').innerText();
+  // the footer attribution "Built on Stirling-PDF" is intended; any other mention is a missed rename
+  const stirlingMentions = (bodyText.replace(/Built on Stirling-PDF/g, '').match(/Stirling/g) || []).length;
   const result = {
     uploaded,
-    visibleText: (await page.locator('body').innerText()).length,
+    visibleText: bodyText.length,
+    stirlingMentions,
+    title: await page.title(),
     hosts: [...hosts],
     cspViolations: await page.evaluate(() => window.__csp),
     pageErrors,

@@ -50,10 +50,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Security unit test (local-only request filter)
+      - name: MUC unit tests (local-only filter, removed tools, analytics lock, PDF metadata)
         run: |
-          ./gradlew.bat --no-daemon -PnoSpotless :stirling-pdf:test --tests "stirling.software.SPDF.config.LocalOnlyRequestFilterTest"
-          if ($LASTEXITCODE -ne 0) { throw "LocalOnlyRequestFilterTest failed" }
+          ./gradlew.bat --no-daemon -PnoSpotless `
+            :stirling-pdf:test --tests "stirling.software.SPDF.config.LocalOnlyRequestFilterTest" `
+            :common:test --tests "stirling.software.SPDF.config.EndpointConfigurationMucTest" --tests "stirling.software.common.model.ApplicationPropertiesLogicTest"
+          if ($LASTEXITCODE -ne 0) { throw "MUC unit tests failed" }
 
       - name: Build the app (JAR checks + bundled Java runtime + ZIP)
         run: ./scripts/muc/package.ps1 -JavaHome $env:JAVA_HOME

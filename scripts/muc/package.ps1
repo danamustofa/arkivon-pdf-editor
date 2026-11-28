@@ -15,6 +15,14 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 
+# The build cleans app\*\build. A running dev.ps1 (gradle bootRun) uses those folders and breaks
+# when they are deleted under it, so refuse to build while it runs.
+$bootRun = Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match 'bootRun' -and $_.CommandLine -match [regex]::Escape($root) }
+if ($bootRun) {
+    throw "dev.ps1 is running (gradle bootRun, PID $($bootRun.ProcessId -join ', ')). Stop it with Ctrl+C first."
+}
+
 if (-not $JavaHome -or -not (Test-Path "$JavaHome\bin\jpackage.exe")) {
     throw "JDK 25 (with jpackage) not found. Pass -JavaHome <folder> or set JAVA_HOME."
 }

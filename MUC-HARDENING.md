@@ -69,6 +69,25 @@ Hak cipta dan lisensi MIT Stirling PDF Inc. tetap dicantumkan (berkas `LICENSE` 
 | M16 | Folder komersial dan workflow CI upstream dihapus; mode core jadi default di Vite dan Gradle | `settings.gradle`, `build.gradle`, `app/core/build.gradle`, `frontend/vite.config.ts` |
 | M19 | Maven Central dicek lebih dulu daripada repo pihak ketiga (Shibboleth, JBoss). Saat `repository.jboss.org` down (HTTP 503), build upstream gagal total | `build.gradle` |
 
+### Alat yang dihapus
+
+| # | Perubahan | Berkas |
+|---|---|---|
+| M20 | Alat berikut dimatikan **di kode** (`EndpointConfiguration.MUC_REMOVED_ENDPOINTS`). `settings.yml`, menu Settings, maupun LibreOffice/Tesseract yang kebetulan terpasang tidak dapat menyalakannya; server membalas 403 dan menu menyembunyikannya (`ui.defaultHideUnavailableTools: true`). **Konversi Office** (Word/Excel/PowerPoint/RTF/HTML/XML ke dan dari PDF, PDF/A), **OCR**, **HTML/URL/Markdown/Email/EPUB**, **Timestamp PDF** (satu-satunya alat yang menghubungi server luar, TSA), dan **alat Developer** (lihat JavaScript, dokumentasi API) | `app/common/.../SPDF/config/EndpointConfiguration.java` + `EndpointConfigurationMucTest` |
+
+### Nama dan tampilan MUC
+
+| # | Perubahan | Berkas |
+|---|---|---|
+| M21 | Nama "Stirling PDF" diganti "MUC PDF" di **semua bahasa** lewat satu post-processor i18next, tanpa mengedit 40 berkas terjemahan (upstream mudah di-rebase) | `frontend/src/core/utils/mucBrand.ts` + test, `frontend/src/core/i18n.ts` |
+| M22 | Judul tab, nama aplikasi, alt text logo, manifest, favicon, dan ikon `MUC PDF.exe` memakai nama dan logo MUC | `index.html`, `public/manifest*.json`, `HomePage.tsx`, `useDocumentMeta.ts`, `AppConfig.java`, `static/favicon.ico` |
+| M23 | Metadata PDF hasil olahan (`Producer`/`Creator`) berbunyi `MUC PDF v<versi>`, bukan `Stirling-PDF`; sertifikat tanda tangan bawaan atas nama `PT Multi Utama Consultindo` | `AppConfig.java`, `ApplicationProperties.java`, `settings.yml.template` |
+| M24 | Logo MUC resmi (dari Brand Book) di folder `public/muc-logo/` dengan nama berkas yang dicari kode upstream; kedua varian logo diarahkan ke folder itu | `public/muc-logo/`, `constants/logo.ts` |
+| M25 | Tema mengikuti *Panduan Warna & Tipografi MUC Consulting*: Submarine Blue sebagai primer, Dark Blue, Light Blue untuk aksen dan fokus, Gold dan Tosca hemat, teks navy-ink (bukan hitam), radius 6/10/16/24 px, bayangan bernada biru, kategori alat memakai warna merek (bukan pelangi), mode gelap bernada navy. Font **District Pro** (self-hosted, WOFF2 subset Latin). `theme.css` upstream tidak diubah; semua ada di satu berkas | `frontend/src/core/styles/muc-brand.css`, `theme/mantineTheme.ts`, `App.tsx`, `src/assets/fonts/` |
+| M26 | Onboarding: gradien merek `--grad-deep` di semua slide, teks sambutan MUC menggantikan catatan rilis upstream | `OnboardingModalSlide.tsx`, `slides/WelcomeSlide.tsx` |
+| M27 | Footer upstream (survei, Discord, GitHub, halaman legal Stirling) diganti: nama aplikasi, atribusi singkat "Built on Stirling-PDF (MIT licence)", tautan IT Support. **Settings → About & licences** memuat identitas MUC PDF, pernyataan privasi, atribusi Stirling-PDF dan tautan sumber, teks lengkap lisensi MIT (wajib menurut lisensinya), penafian merek, dan daftar komponen pihak ketiga beserta lisensinya | `Footer.tsx`, `config/configSections/AboutSection.tsx`, `configNavSections.tsx` |
+| M28 | Settings → General tidak lagi menampilkan banner "For System Administrators" (ajakan menyalakan login dan fitur enterprise yang sudah dibuang) dan bagian "Software Updates / Check for Updates" | `config/configSections/GeneralSection.tsx` |
+
 ## 3. Simulasi Lokal (sebelum build)
 
 Prasyarat: JDK 25 (portable cukup, mis. Temurin di `D:\Dana\tools\jdk-25.0.5.1+2`), Node.js 22+, Git.
@@ -92,7 +111,7 @@ Untuk mencoba **hasil build yang sama persis dengan versi laptop**:
 
 Workflow `.github/workflows/build-windows.yml` berjalan di setiap push ke `muc-hardening`, atau manual lewat *Actions → Build MUC PDF (Windows) → Run workflow*. Push yang hanya mengubah dokumentasi tidak memicu build. Langkahnya:
 
-1. Unit test `LocalOnlyRequestFilterTest`.
+1. Unit test MUC: `LocalOnlyRequestFilterTest`, `EndpointConfigurationMucTest`, `ApplicationPropertiesLogicTest`.
 2. `scripts/muc/package.ps1`: build JAR mode core, cek JAR (tanpa kode komersial, frontend dan CSP ada), lalu `jpackage` dan ZIP.
 3. `scripts/muc/runtime-test.ps1`: menjalankan `MUC PDF.exe` lalu memeriksa:
    - aplikasi menjawab di `127.0.0.1:8766`
@@ -103,6 +122,8 @@ Workflow `.github/workflows/build-windows.yml` berjalan di setiap push ke `muc-h
    - tidak ada koneksi ke alamat non-loopback selama 60 detik
    - `settings.yml` tersimpan di profil pengguna dengan `enableLogin: false`
    - di Edge headless: UI tampil, menerima PDF, tidak menghubungi host lain, tanpa pelanggaran CSP, tanpa error JavaScript (`scripts/muc/ui-check.cjs`)
+   - alat yang dihapus (Timestamp, OCR) ditolak 403
+   - judul halaman, teks UI, dan metadata PDF hasil olahan berbunyi "MUC PDF"
 4. ZIP dan `SHA256SUMS.txt` diterbitkan sebagai artifact (30 hari).
 
 Action pihak ketiga dikunci ke commit SHA, workflow hanya berizin baca, dan tidak memakai secret.
@@ -121,12 +142,14 @@ Action pihak ketiga dikunci ke commit SHA, workflow hanya berizin baca, dan tida
 
 | Risiko / batasan | Penanganan |
 |---|---|
-| Fitur yang membutuhkan program eksternal (LibreOffice untuk konversi Office, Tesseract/OCRmyPDF untuk OCR, Calibre, WeasyPrint) tidak tersedia, karena program tersebut tidak dipaketkan | Bila dibutuhkan, paketkan versi portabel dan isi `system.customPaths.operations` |
-| Fitur *timestamp* tanda tangan menghubungi server TSA (mis. DigiCert) **hanya bila pengguna memilihnya**; yang dikirim hash dokumen, bukan isinya | Aturan firewall (bagian 5) memblokirnya; matikan lewat SOP bila perlu |
+| Alat yang membutuhkan program luar (Office, OCR, HTML/EPUB) dihapus di M20 | Bila nanti dibutuhkan: paketkan versi portabel program tersebut, keluarkan endpoint terkait dari `MUC_REMOVED_ENDPOINTS`, dan isi `system.customPaths.operations` |
 | Server tetap berjalan di background setelah tab browser ditutup, sampai logoff atau dihentikan dari Task Manager | Diterima untuk v1; bisa ditambah ikon tray dan tombol keluar |
 | Klik pertama butuh 10 sampai 20 detik sebelum browser terbuka (JVM start) tanpa splash screen | Diterima untuk v1 |
 | Cek "sudah berjalan" hanya melihat apakah port 8766 terpakai | Bila bentrok dengan aplikasi lain, ganti port di `package.ps1` |
 | Belum ada installer MSI dan code signing | Distribusi ZIP + skrip; tambahkan WiX dan sertifikat perusahaan bila tersedia |
+| Teks upstream yang tidak lewat terjemahan dan belum tertangkap rename (mis. pesan error dari backend) masih bisa menyebut Stirling | Uji UI di CI menggagalkan build bila ada sebutan "Stirling" di halaman utama; laporkan bila terlihat di tempat lain |
+| Font District Pro hanya subset Latin | Bahasa Arab/CJK memakai font sistem; cukup untuk bahasa Indonesia dan Inggris |
+| 7 test `CertSignControllerTest` upstream gagal karena sertifikat fixture kedaluwarsa (26 Agustus 2026) | Bukan perubahan MUC; CI hanya menjalankan test MUC. Perbarui fixture saat rebase ke upstream yang lebih baru |
 | Pembaruan upstream (keamanan PDFBox, Spring, Jetty) | Rebase `muc-hardening` ke tag upstream terbaru minimal tiap 3 bulan; konflik biasanya hanya di berkas pada bagian 2 |
 
 ## 7. Checklist Sebelum Distribusi

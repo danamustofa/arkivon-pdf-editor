@@ -67,6 +67,19 @@ try {
     $isPdf = (Test-Path $out) -and ([System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($out)[0..3]) -eq '%PDF')
     Test-Check 'real PDF operation works without login (rotate)' (([int]$code -eq 200) -and $isPdf) "HTTP $code"
 
+    # branding: page title and the Producer written into output PDFs
+    Test-Check 'page title is MUC PDF' ($html -match '<title>MUC PDF</title>') 'index.html <title>'
+    # the info dictionary sits in a compressed object stream, so read it back through the app itself
+    $infoJson = (& curl.exe -s -F "fileInput=@$out;type=application/pdf" "$base/api/v1/security/get-info-on-pdf") -join ''
+    Set-Content -Path "$logDir\rotated-info.json" -Value $infoJson
+    $producer = if ($infoJson -match '"Producer"\s*:\s*"([^"]*)"') { $Matches[1] } else { '' }
+    $creator = if ($infoJson -match '"Creator"\s*:\s*"([^"]*)"') { $Matches[1] } else { '' }
+    Test-Check 'output PDF metadata says MUC PDF' (($producer -match 'MUC PDF') -and ("$producer $creator" -notmatch 'Stirling')) "Producer: $producer; Creator: $creator"
+
+    # tools removed in code must be refused even though they exist in upstream
+    Test-Check 'removed tool refused (timestamp, contacts a TSA)' ((Get-Status @('-F', "fileInput=@$SamplePdf", "$base/api/v1/security/timestamp-pdf")) -eq 403) 'expected 403'
+    Test-Check 'removed tool refused (OCR)' ((Get-Status @('-F', "fileInput=@$SamplePdf", "$base/api/v1/misc/ocr-pdf")) -eq 403) 'expected 403'
+
     Test-Check 'forged Host header rejected (DNS rebinding)' ((Get-Status @('-H', 'Host: attacker.example', "$base/api/v1/info/status")) -eq 403) 'expected 403'
     Test-Check 'foreign Origin rejected (cross-site request)' ((Get-Status @('-X', 'POST', '-H', 'Origin: https://evil.example', '-F', "fileInput=@$SamplePdf", "$base/api/v1/general/rotate-pdf")) -eq 403) 'expected 403'
     Test-Check 'cross-site fetch rejected' ((Get-Status @('-H', 'Sec-Fetch-Site: cross-site', "$base/api/v1/info/status")) -eq 403) 'expected 403'
@@ -85,6 +98,7 @@ try {
     Test-Check 'UI renders and accepts a PDF' ((-not $ui.fatal) -and $ui.uploaded -and ($ui.visibleText -gt 200)) "visible text: $($ui.visibleText) chars"
     Test-Check 'UI contacts no other host' ((-not $ui.fatal) -and ($foreign.Count -eq 0)) ($ui.hosts -join ', ')
     Test-Check 'UI has no CSP violations' ((-not $ui.fatal) -and (@($ui.cspViolations).Count -eq 0)) (@($ui.cspViolations) -join ' | ')
+    Test-Check 'UI is branded MUC PDF' ((-not $ui.fatal) -and ($ui.stirlingMentions -eq 0) -and ($ui.title -match 'MUC PDF')) "title: $($ui.title); other Stirling mentions: $($ui.stirlingMentions)"
     Test-Check 'UI has no JavaScript errors' ((-not $ui.fatal) -and (@($ui.pageErrors).Count -eq 0)) ((@($ui.pageErrors) | ForEach-Object { $_.Split("`n")[0] }) -join ' | ')
 
     # watch for any connection to a non-loopback address while the app idles and works
