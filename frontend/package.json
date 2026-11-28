@@ -105,7 +105,7 @@
     "tauri-build-dev-windows": "npm run _tauri-build-dev -- --bundles nsis",
     "tauri-build-dev-linux": "npm run _tauri-build-dev -- --bundles appimage",
     "tauri-clean": "cd src-tauri && cargo clean && cd .. && rm -rf dist build",
-    "typecheck": "npm run typecheck:proprietary",
+    "typecheck": "npm run typecheck:core",
     "typecheck:core": "tsc --noEmit --project src/core/tsconfig.json",
     "typecheck:proprietary": "tsc --noEmit --project src/proprietary/tsconfig.json",
     "typecheck:saas": "tsc --noEmit --project src/saas/tsconfig.json",

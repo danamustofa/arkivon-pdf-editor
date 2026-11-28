@@ -21,11 +21,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
   // Resolve the effective build mode.
-  // Explicit --mode flags take precedence; otherwise default to proprietary
-  // unless DISABLE_ADDITIONAL_FEATURES=true, in which case default to core.
+  // MUC: only the MIT-licensed core layer exists in this fork, so core is the only default.
   const effectiveMode: BuildMode = (VALID_MODES as readonly string[]).includes(mode)
     ? (mode as BuildMode)
-    : process.env.DISABLE_ADDITIONAL_FEATURES === 'true' ? 'core' : 'proprietary';
+    : 'core';
 
   const tsconfigProject = TSCONFIG_MAP[effectiveMode];
 
@@ -51,7 +50,8 @@ export default defineConfig(({ mode }) => {
       })
     ],
     server: {
-      host: true,
+      // MUC: dev server is reachable from this laptop only
+      host: '127.0.0.1',
       // make sure this port matches the devUrl port in tauri.conf.json file
       port: 5173,
       // Tauri expects a fixed port, fail if that port is not available

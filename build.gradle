@@ -166,9 +166,10 @@ subprojects {
                 allowInsecureProtocol = true
             }
         }
+        // MUC: Maven Central first, so an outage of a third-party repo does not break the build
+        mavenCentral()
         maven { url = "https://build.shibboleth.net/maven/releases" }
         maven { url = "https://repository.jboss.org/" }
-        mavenCentral()
     }
 
     configurations.configureEach {
@@ -392,7 +393,6 @@ subprojects {
 
         tasks.named("forkedSpringBootRun") {
             dependsOn(":common:jar")
-            dependsOn(":proprietary:jar")
         }
 
         tasks.register("copySwaggerDoc", Copy) {
@@ -522,9 +522,6 @@ repositories {
 dependencies {
     implementation project(':stirling-pdf')
     implementation project(':common')
-    if (rootProject.ext.isSecurityDisabled()) {
-        implementation project(':proprietary')
-    }
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
