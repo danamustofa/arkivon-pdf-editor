@@ -4,7 +4,11 @@
 
 # MUC PDF
 
-**Alat PDF internal MUC Consulting (PT Multi Utama Consultindo).** Berjalan sepenuhnya di laptop karyawan: tanpa login, tanpa akun, dan tanpa mengirim berkas ke mana pun.
+[![Build MUC PDF (Windows)](https://github.com/mucitdev-source/stirling-muc/actions/workflows/build-windows.yml/badge.svg)](https://github.com/mucitdev-source/stirling-muc/actions/workflows/build-windows.yml)
+
+**Alat PDF internal MUC Consulting (PT Multi Utama Consultindo).** Aplikasi desktop Windows yang dipasang lewat installer dan berjalan sepenuhnya di laptop karyawan: tanpa login, tanpa akun, dan tanpa mengirim berkas ke mana pun.
+
+**[Unduh installer terbaru](#unduh-dan-pasang)** · [Tentang dan lisensi](#tentang-dan-lisensi) · [Catatan keamanan](MUC-HARDENING.md)
 
 > **Khusus internal MUC Consulting.** MUC PDF adalah build internal dari [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) (lisensi MIT) dan tidak untuk diedarkan ke luar perusahaan. Proyek ini tidak berafiliasi dengan maupun didukung oleh Stirling PDF Inc.
 
@@ -36,17 +40,39 @@ Yang sengaja tidak disertakan: konversi Office (Word/Excel/PowerPoint), HTML/URL
 
 Rincian lengkap tiap perubahan ada di [MUC-HARDENING.md](MUC-HARDENING.md).
 
-## Unduh dan pasang (Windows 10/11)
+## Unduh dan pasang
 
-1. Buka tab **Actions** repo ini → run **Build MUC PDF (Windows)** terbaru yang berhasil → unduh artifact `muc-pdf-setup-<commit>`.
-2. Cocokkan SHA-256 installer dengan `SHA256SUMS.txt`:
+MUC PDF dipasang dengan installer biasa, seperti aplikasi Windows lainnya. Tidak perlu memasang Java, Tesseract, atau browser tertentu; semuanya sudah ada di dalam installer.
+
+| Kebutuhan | |
+|---|---|
+| Sistem | Windows 10 atau 11, 64-bit |
+| Ruang disk | sekitar 850 MB setelah terpasang (installer 352 MB) |
+| Hak akses | Administrator, hanya saat instalasi |
+
+### Mengunduh installer
+
+1. Buka [daftar build MUC PDF](https://github.com/mucitdev-source/stirling-muc/actions/workflows/build-windows.yml) (login GitHub), lalu pilih run teratas yang bertanda hijau.
+2. Di bagian **Artifacts**, unduh `muc-pdf-setup-<commit>`. GitHub mengirimnya sebagai ZIP; ekstrak untuk mendapatkan `MUC-PDF-Setup-<versi>.exe` dan `SHA256SUMS.txt`. Artifact disimpan 30 hari.
+3. Pastikan berkas utuh dan asli: hasil perintah berikut harus sama dengan isi `SHA256SUMS.txt`.
    ```powershell
    Get-FileHash .\MUC-PDF-Setup-*.exe -Algorithm SHA256
    ```
-3. Jalankan `MUC-PDF-Setup-<versi>.exe` dan ikuti wizard (perlu hak Administrator). Installer memasang aplikasi ke `C:\Program Files\MUC PDF\`, membuat shortcut di Desktop dan Start Menu, serta memasang aturan firewall.
-4. Buka **MUC PDF** dari shortcut. Aplikasi tampil di jendelanya sendiri setelah mesin PDF menyala (sekitar 10 sampai 20 detik). Menutup jendela juga menghentikan mesinnya.
 
-Untuk mencopot: **Settings → Apps → MUC PDF → Uninstall**. Aturan firewall ikut dihapus.
+### Memasang
+
+1. Jalankan `MUC-PDF-Setup-<versi>.exe` dan ikuti wizard. Folder tujuan bawaan `C:\Program Files\MUC PDF\` dan bisa diganti.
+2. Installer membuat shortcut **MUC PDF** di Desktop dan Start Menu, serta memasang aturan Windows Firewall yang memblokir lalu lintas jaringan aplikasi.
+3. Installer belum ditandatangani sertifikat perusahaan, sehingga Windows SmartScreen bisa menampilkan "Windows protected your PC". Pilih **More info → Run anyway** setelah SHA-256 cocok.
+
+### Memakai
+
+Buka **MUC PDF** dari shortcut. Layar pembuka MUC tampil selama mesin PDF menyala (sekitar 10 sampai 20 detik), lalu aplikasi terbuka di jendelanya sendiri. Menutup jendela juga menghentikan mesinnya, jadi tidak ada proses yang tertinggal di latar.
+
+### Memperbarui dan mencopot
+
+- **Memperbarui:** jalankan installer versi baru; versi lama diganti otomatis.
+- **Mencopot:** **Settings → Apps → MUC PDF → Uninstall**. Aturan firewall ikut dihapus. Pengaturan pengguna di `%LOCALAPPDATA%\MUC-PDF` tetap ada dan boleh dihapus manual.
 
 ## Untuk pengembang
 
