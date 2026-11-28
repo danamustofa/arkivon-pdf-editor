@@ -57,11 +57,14 @@ jobs:
             :common:test --tests "stirling.software.SPDF.config.EndpointConfigurationMucTest" --tests "stirling.software.common.model.ApplicationPropertiesLogicTest"
           if ($LASTEXITCODE -ne 0) { throw "MUC unit tests failed" }
 
-      - name: Build the app (JAR checks + bundled Java runtime + ZIP)
+      - name: Build the installer (JAR checks, engine with Java + Tesseract, desktop window, fuses)
         run: ./scripts/muc/package.ps1 -JavaHome $env:JAVA_HOME
 
-      - name: Runtime test (filter, real PDF operation, listen address, no outbound traffic)
-        run: ./scripts/muc/runtime-test.ps1 -AppExe "build/muc/MUC PDF/MUC PDF.exe"
+      - name: Runtime test of the engine (filter, real PDF operation, OCR, listen address, no outbound traffic)
+        run: ./scripts/muc/runtime-test.ps1 -AppExe "build/muc/MUC PDF Engine/MUC PDF Engine.exe"
+
+      - name: Desktop test (own window, engine started and stopped with it, no outbound traffic)
+        run: ./scripts/muc/desktop-test.ps1 -DesktopExe "build/muc/desktop/win-unpacked/MUC PDF.exe"
 
       - name: Summary
         run: |
@@ -76,16 +79,18 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-test-${{ github.sha }}
-          path: build/muc/runtime-test/
+          path: |
+            build/muc/runtime-test/
+            build/muc/desktop-test/
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: Upload app
+      - name: Upload installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: muc-pdf-windows-${{ github.sha }}
+          name: muc-pdf-setup-${{ github.sha }}
           path: |
-            build/muc/*.zip
+            build/muc/MUC-PDF-Setup-*.exe
             build/muc/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30

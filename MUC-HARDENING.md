@@ -96,6 +96,7 @@ Hak cipta dan lisensi MIT Stirling PDF Inc. tetap dicantumkan (berkas `LICENSE` 
 | M30 | Bahasa aplikasi hanya **English** dan **Bahasa Indonesia** (terjemahan Indonesia upstream sudah ~96% lengkap). Teks buatan MUC (About, footer, sambutan, label menu) dwibahasa; teks lisensi MIT tetap asli berbahasa Inggris | `frontend/src/core/i18n.ts`, `AboutSection.tsx`, `Footer.tsx`, `WelcomeSlide.tsx`, `configNavSections.tsx` |
 | M31 | Alat yang dihapus atau tidak tersedia **selalu disembunyikan**, tidak pernah abu-abu, apa pun isi localStorage browser atau `settings.yml` lama; toggle "Hide unavailable tools/conversions" dihapus dari Settings | `frontend/src/core/services/preferencesService.ts`, `GeneralSection.tsx` |
 | M32 | Settings → About: logo MUC Consulting (berwarna di mode terang, putih di mode gelap), label "Internal use only", penegasan khusus internal MUC Consulting, dan bagian Pemelihara (Dana Mustofa Alhasyimi, IT Support). README upstream diganti README MUC PDF dengan screenshot, fitur, cara pasang, serta atribusi dan lisensi Stirling-PDF. Proxy Vite meneruskan `/3rdPartyLicenses.json` agar daftar lisensi juga tampil di `dev.ps1` | `AboutSection.tsx`, `README.md`, `docs/muc/`, `frontend/vite.config.ts` |
+| M33 | **Aplikasi desktop dan installer**, mengikuti pola build MUC Tad. Shell Electron 45.4.1 (`desktop/`, kode MUC sendiri) menyalakan mesin PDF (`MUC PDF Engine.exe`: Java + Tesseract, tanpa browser, `-DBROWSER_OPEN=false`) di 127.0.0.1, menampilkan splash MUC, lalu membuka aplikasi di **jendelanya sendiri**. Menutup jendela juga menghentikan mesin. Pengerasan: `contextIsolation`, `sandbox`, tanpa Node.js, navigasi ke luar diblokir, `window.open` dan tautan di PDF hanya dibuka di browser sistem setelah konfirmasi, semua izin ditolak kecuali menyalin ke clipboard, spell checker mati, **setiap request yang tidak menuju laptop ini dibatalkan** di sesi Electron, menu dan DevTools mati, fuses (`RunAsNode`, `NODE_OPTIONS`, `--inspect` mati, `OnlyLoadAppFromAsar` aktif) dicek di build. Installer NSIS `MUC-PDF-Setup-<versi>.exe` (per mesin, wizard, shortcut Desktop/Start Menu) memasang aturan firewall untuk ketiga program dan menghapusnya saat uninstall | `desktop/`, `desktop/build-res/installer.nsh`, `scripts/muc/package.ps1`, `check-fuses.js`, `desktop-test.ps1`, `SPDFApplication.java` |
 
 ## 3. Simulasi Lokal (sebelum build)
 
@@ -140,13 +141,11 @@ Action pihak ketiga dikunci ke commit SHA, workflow hanya berizin baca, dan tida
 
 ## 5. Distribusi ke Laptop
 
-1. Unduh artifact `muc-pdf-windows-<commit>` dari halaman run Actions, lalu cocokkan SHA-256 (`Get-FileHash`) dengan `SHA256SUMS.txt`.
-2. Ekstrak `MUC PDF\` ke `C:\Program Files\MUC PDF\`.
-3. Jalankan sekali sebagai Administrator (memblokir semua lalu lintas jaringan `MUC PDF.exe`; koneksi loopback ke browser tidak terpengaruh):
-   ```powershell
-   .\scripts\muc\firewall.ps1 -AppExe "C:\Program Files\MUC PDF\MUC PDF.exe"
-   ```
-4. Buat shortcut `MUC PDF.exe` di Start Menu atau Desktop pengguna.
+1. Unduh artifact `muc-pdf-setup-<commit>` dari halaman run Actions, lalu cocokkan SHA-256 (`Get-FileHash`) dengan `SHA256SUMS.txt`.
+2. Jalankan `MUC-PDF-Setup-<versi>.exe` (hak Administrator). Installer memasang ke `C:\Program Files\MUC PDF\`, membuat shortcut, dan memasang aturan Windows Firewall.
+3. Pengguna membuka **MUC PDF** dari shortcut. Uninstall lewat Settings → Apps menghapus aplikasi beserta aturan firewall-nya.
+
+`scripts/muc/firewall.ps1` tetap tersedia untuk memasang ulang aturan firewall secara manual.
 
 ## 6. Risiko dan Batasan yang Masih Ada
 
@@ -154,10 +153,10 @@ Action pihak ketiga dikunci ke commit SHA, workflow hanya berizin baca, dan tida
 |---|---|
 | OCR jalur Tesseract saja: opsi deskew/clean/sidecar di UI diabaikan, halaman yang di-OCR menjadi gambar + lapisan teks (berkas bisa membesar), sekitar 5 detik per halaman | Pakai mode "skip-text" agar halaman yang sudah berteks tidak diproses ulang; OCRmyPDF hanya bila nanti benar-benar perlu |
 | Alat yang membutuhkan program luar (Office, HTML/EPUB) dihapus di M20 | Bila nanti dibutuhkan: paketkan versi portabel program tersebut, keluarkan endpoint terkait dari `MUC_REMOVED_ENDPOINTS`, dan isi `system.customPaths.operations` |
-| Server tetap berjalan di background setelah tab browser ditutup, sampai logoff atau dihentikan dari Task Manager | Diterima untuk v1; bisa ditambah ikon tray dan tombol keluar |
-| Klik pertama butuh 10 sampai 20 detik sebelum browser terbuka (JVM start) tanpa splash screen | Diterima untuk v1 |
+| Kalau ada program lain yang kebetulan memakai port 8766, aplikasi menampilkan program itu (mesin lama dari crash dipakai ulang) | Belum pernah terjadi; bila dilaporkan, pindah ke port acak per peluncuran |
+| Peluncuran butuh 10 sampai 20 detik (JVM start); selama itu splash MUC tampil | Diterima |
 | Cek "sudah berjalan" hanya melihat apakah port 8766 terpakai | Bila bentrok dengan aplikasi lain, ganti port di `package.ps1` |
-| Belum ada installer MSI dan code signing | Distribusi ZIP + skrip; tambahkan WiX dan sertifikat perusahaan bila tersedia |
+| Installer dan `MUC PDF.exe` belum ditandatangani (code signing), sehingga Windows SmartScreen bisa memberi peringatan | Gunakan sertifikat code signing perusahaan (`CSC_LINK`) saat tersedia |
 | Teks upstream yang tidak lewat terjemahan dan belum tertangkap rename (mis. pesan error dari backend) masih bisa menyebut Stirling | Uji UI di CI menggagalkan build bila ada sebutan "Stirling" di halaman utama; laporkan bila terlihat di tempat lain |
 | Font District Pro hanya subset Latin | Bahasa Arab/CJK memakai font sistem; cukup untuk bahasa Indonesia dan Inggris |
 | 7 test `CertSignControllerTest` upstream gagal karena sertifikat fixture kedaluwarsa (26 Agustus 2026) | Bukan perubahan MUC; CI hanya menjalankan test MUC. Perbarui fixture saat rebase ke upstream yang lebih baru |

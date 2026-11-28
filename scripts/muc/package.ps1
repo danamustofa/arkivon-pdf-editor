@@ -1,10 +1,11 @@
-# MUC: build the laptop app "MUC PDF" for Windows. The GitHub Actions workflow runs this same
+# MUC: build the Windows installer of "MUC PDF". The GitHub Actions workflow runs this same
 # script, so a local run gives the same result as CI.
 #
 # Output in build\muc\:
-#   MUC PDF\                         app folder with its own Java runtime and Tesseract OCR (run "MUC PDF.exe")
-#   MUC-PDF-<version>-windows-x64.zip
+#   MUC-PDF-Setup-<version>.exe      Windows installer (desktop window + PDF engine + Tesseract OCR)
 #   SHA256SUMS.txt
+#   MUC PDF Engine\                  the engine alone (Java runtime, Tesseract), used by runtime-test.ps1
+#   desktop\win-unpacked\            the installed layout, unpacked
 #
 # Usage (PowerShell, from the repo root):
 #   .\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
@@ -63,7 +64,8 @@ try {
 } finally { $zip.Dispose() }
 Write-Host "JAR checks passed: no commercial code, frontend and CSP present."
 
-# 3. App folder with a bundled Java runtime
+# 3. PDF engine: folder with its own Java runtime. It runs without a browser; the desktop
+# window (step 5) shows it.
 $version = (Select-String -Path "$root\build.gradle" -Pattern "^\s*version = '([0-9.]+)'").Matches[0].Groups[1].Value
 $out = "$root\build\muc"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
@@ -71,26 +73,40 @@ New-Item -ItemType Directory -Force "$out\input" | Out-Null
 Copy-Item $jar.FullName "$out\input\mucpdf.jar"
 
 Invoke-Native 'jpackage' {
-& "$JavaHome\bin\jpackage.exe" --type app-image --name "MUC PDF" --dest $out `
+& "$JavaHome\bin\jpackage.exe" --type app-image --name "MUC PDF Engine" --dest $out `
     --input "$out\input" --main-jar mucpdf.jar `
     --icon "$root\app\core\src\main\resources\static\favicon.ico" `
     --app-version $version --vendor "PT Multi Utama Consultindo - IT Support" `
-    --description "MUC PDF (internal build of Stirling-PDF core)" `
+    --description "MUC PDF engine (internal build of Stirling-PDF core)" `
     --java-options "-Dmucpdf.desktop=true" `
     --java-options "-Dserver.port=8766" `
-    --java-options "-DBROWSER_OPEN=true"
+    --java-options "-DBROWSER_OPEN=false"
 }
 
 # 4. Tesseract OCR engine next to the launcher (found through jpackage.app-path)
 & "$PSScriptRoot\fetch-tesseract.ps1"
-Copy-Item -Recurse "$root\build\tesseract" "$out\MUC PDF\tesseract"
-if (-not (Test-Path "$out\MUC PDF\tesseract\tesseract.exe")) { throw "Tesseract was not copied into the app" }
+Copy-Item -Recurse "$root\build\tesseract" "$out\MUC PDF Engine\tesseract"
+if (-not (Test-Path "$out\MUC PDF Engine\tesseract\tesseract.exe")) { throw "Tesseract was not copied into the engine" }
 
-# 5. ZIP and SHA-256
-$zipName = "MUC-PDF-$version-$MucBuild-windows-x64.zip"
-# ZipFile reads with shared access, so an antivirus scan of the fresh JAR does not block it
-[System.IO.Compression.ZipFile]::CreateFromDirectory("$out\MUC PDF", "$out\$zipName", [System.IO.Compression.CompressionLevel]::Optimal, $true)
-$hash = (Get-FileHash "$out\$zipName" -Algorithm SHA256).Hash.ToLower()
-"$hash  $zipName" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
-Write-Host "Done: $out\$zipName"
+# 5. Desktop window (Electron) + Windows installer (NSIS), with the engine as a resource
+$appVersion = "$version-$MucBuild"
+Push-Location "$root\desktop"
+try {
+    Invoke-Native 'npm ci (desktop)' { npm ci --no-audit --no-fund }
+    # Electron's postinstall sometimes leaves the binary unpacked only halfway; finish it
+    if (-not (Test-Path 'node_modules\electron\dist\electron.exe')) {
+        Invoke-Native 'electron install' { node node_modules\electron\install.js }
+    }
+    $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false' # no code-signing certificate yet
+    Invoke-Native 'electron-builder' { npx electron-builder --win nsis --publish=never "-c.extraMetadata.version=$appVersion" }
+} finally { Pop-Location }
+$setup = "$out\desktop\MUC-PDF-Setup-$appVersion.exe"
+if (-not (Test-Path $setup)) { throw "Installer not found: $setup" }
+Invoke-Native 'fuse check' { node "$PSScriptRoot\check-fuses.js" "$out\desktop\win-unpacked\MUC PDF.exe" }
+
+# 6. Installer next to its SHA-256
+Copy-Item $setup $out
+$hash = (Get-FileHash "$out\MUC-PDF-Setup-$appVersion.exe" -Algorithm SHA256).Hash.ToLower()
+"$hash  MUC-PDF-Setup-$appVersion.exe" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
+Write-Host "Done: $out\MUC-PDF-Setup-$appVersion.exe"
 Write-Host "SHA-256: $hash"

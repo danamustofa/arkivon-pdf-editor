@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'" />
+    <title>MUC PDF</title>
+    <style>
+      @font-face { font-family: 'District Pro'; src: url('district-pro-400.woff2') format('woff2'); font-weight: 400; }
+      @font-face { font-family: 'District Pro'; src: url('district-pro-600.woff2') format('woff2'); font-weight: 600; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        background: #ffffff;
+        color: #14233b;
+        font-family: 'District Pro', 'Segoe UI', system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 40px;
+        border-top: 4px solid #054da2;
+        box-sizing: border-box;
+        user-select: none;
+      }
+      img { width: 180px; height: auto; }
+      h1 { font-size: 20px; font-weight: 600; margin: 24px 0 4px; }
+      p { font-size: 13px; color: #4a5a72; margin: 0; }
+      .bar { margin-top: 20px; height: 3px; background: #eaf2fb; overflow: hidden; border-radius: 3px; }
+      .bar span { display: block; width: 35%; height: 100%; background: #054da2; animation: move 1.4s ease-in-out infinite; }
+      @keyframes move { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+      @media (prefers-reduced-motion: reduce) { .bar span { animation: none; width: 100%; } }
+    </style>
+  </head>
+  <body>
+    <img src="splash-logo.png" alt="MUC Consulting" />
+    <h1>MUC PDF</h1>
+    <p>Starting the PDF engine. Mesin PDF sedang dinyalakan.</p>
+    <div class="bar"><span></span></div>
+  </body>
+</html>

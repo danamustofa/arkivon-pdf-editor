@@ -30,24 +30,23 @@ Yang sengaja tidak disertakan: konversi Office (Word/Excel/PowerPoint), HTML/URL
 - Tidak ada analitik, pelacak, maupun cek pembaruan. Semuanya dimatikan di kode, bukan sekadar di pengaturan.
 - Content Security Policy membuat browser menolak koneksi ke host selain aplikasi itu sendiri.
 - Request dari situs lain yang terbuka di browser (DNS rebinding, cross-site) ditolak.
-- Aturan Windows Firewall memblokir semua lalu lintas jaringan `MUC PDF.exe` dan `tesseract.exe`.
-- Diuji otomatis di setiap build: 21 pemeriksaan runtime, termasuk "tidak ada koneksi keluar".
+- Jendela aplikasi (Electron) dikeraskan seperti build MUC Tad: tanpa Node.js di halaman, sandbox, navigasi dikunci, dan setiap request yang tidak menuju laptop ini dibatalkan.
+- Installer memasang aturan Windows Firewall yang memblokir semua lalu lintas jaringan `MUC PDF.exe`, mesin PDF, dan `tesseract.exe`.
+- Diuji otomatis di setiap build: pemeriksaan runtime mesin dan aplikasi desktop, termasuk "tidak ada koneksi keluar".
 
 Rincian lengkap tiap perubahan ada di [MUC-HARDENING.md](MUC-HARDENING.md).
 
 ## Unduh dan pasang (Windows 10/11)
 
-1. Buka tab **Actions** repo ini → run **Build MUC PDF (Windows)** terbaru yang berhasil → unduh artifact `muc-pdf-windows-<commit>`.
-2. Cocokkan SHA-256 ZIP dengan `SHA256SUMS.txt`:
+1. Buka tab **Actions** repo ini → run **Build MUC PDF (Windows)** terbaru yang berhasil → unduh artifact `muc-pdf-setup-<commit>`.
+2. Cocokkan SHA-256 installer dengan `SHA256SUMS.txt`:
    ```powershell
-   Get-FileHash .\MUC-PDF-*-windows-x64.zip -Algorithm SHA256
+   Get-FileHash .\MUC-PDF-Setup-*.exe -Algorithm SHA256
    ```
-3. Ekstrak folder `MUC PDF\` ke `C:\Program Files\MUC PDF\`. Java dan Tesseract sudah ada di dalamnya.
-4. Jalankan sekali sebagai Administrator:
-   ```powershell
-   .\scripts\muc\firewall.ps1 -AppExe "C:\Program Files\MUC PDF\MUC PDF.exe"
-   ```
-5. Buat shortcut `MUC PDF.exe` di Start Menu atau Desktop. Saat dibuka, browser menampilkan aplikasi di `http://127.0.0.1:8766`.
+3. Jalankan `MUC-PDF-Setup-<versi>.exe` dan ikuti wizard (perlu hak Administrator). Installer memasang aplikasi ke `C:\Program Files\MUC PDF\`, membuat shortcut di Desktop dan Start Menu, serta memasang aturan firewall.
+4. Buka **MUC PDF** dari shortcut. Aplikasi tampil di jendelanya sendiri setelah mesin PDF menyala (sekitar 10 sampai 20 detik). Menutup jendela juga menghentikan mesinnya.
+
+Untuk mencopot: **Settings → Apps → MUC PDF → Uninstall**. Aturan firewall ikut dihapus.
 
 ## Untuk pengembang
 
@@ -57,9 +56,13 @@ Prasyarat: JDK 25, Node.js 22+, Git, 7-Zip.
 # simulasi lokal (seperti npm start): buka http://127.0.0.1:5173
 .\scripts\muc\dev.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
 
-# build versi laptop, lalu uji
+# jendela desktop terhadap dev server di atas (terminal kedua)
+cd desktop; npm install; $env:MUCPDF_URL = "http://127.0.0.1:5173"; npm start
+
+# build installer, lalu uji mesin dan aplikasi desktop
 .\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
-.\scripts\muc\runtime-test.ps1 -AppExe "build\muc\MUC PDF\MUC PDF.exe"
+.\scripts\muc\runtime-test.ps1 -AppExe "build\muc\MUC PDF Engine\MUC PDF Engine.exe"
+.\scripts\muc\desktop-test.ps1 -DesktopExe "build\muc\desktop\win-unpacked\MUC PDF.exe"
 ```
 
 Setiap push ke `muc-hardening` dibangun dan diuji di GitHub Actions (`.github/workflows/build-windows.yml`).

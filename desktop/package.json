@@ -1,0 +1,57 @@
+{
+  "name": "mucpdf-desktop",
+  "productName": "MUC PDF",
+  "version": "2.9.2-muc.1",
+  "description": "MUC PDF, internal PDF tools of MUC Consulting (built on Stirling-PDF, MIT)",
+  "author": "PT Multi Utama Consultindo - IT Support",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "set ELECTRON_RUN_AS_NODE=&& electron .",
+    "dist": "electron-builder --win nsis --publish=never"
+  },
+  "devDependencies": {
+    "@electron/fuses": "1.8.0",
+    "electron": "45.4.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "net.mucsystem.mucpdf",
+    "productName": "MUC PDF",
+    "copyright": "PT Multi Utama Consultindo. Built on Stirling-PDF (MIT), (c) 2025 Stirling PDF Inc.",
+    "publish": null,
+    "npmRebuild": false,
+    "afterPack": "./afterPack.js",
+    "directories": {
+      "output": "../build/muc/desktop",
+      "buildResources": "build-res"
+    },
+    "files": [
+      "main.js",
+      "splash.html",
+      "splash-logo.png",
+      "district-pro-400.woff2",
+      "district-pro-600.woff2"
+    ],
+    "extraResources": [
+      {
+        "from": "../build/muc/MUC PDF Engine",
+        "to": "engine"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../app/core/src/main/resources/static/favicon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MUC PDF",
+      "artifactName": "MUC-PDF-Setup-${version}.${ext}"
+    }
+  }
+}
