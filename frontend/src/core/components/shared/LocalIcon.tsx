@@ -1,6 +1,10 @@
 import React from 'react';
-import { addCollection, Icon } from '@iconify/react';
+import { addCollection, Icon, _api } from '@iconify/react';
 import iconSet from '../../../assets/material-symbols-icons.json'; // eslint-disable-line no-restricted-imports -- Outside app paths
+
+// MUC: never fetch icons from the Iconify online API. An icon missing from the local bundle
+// renders empty instead of leaking a request to api.iconify.design.
+_api.setFetch(() => Promise.reject(new Error('Iconify online API disabled')));
 
 // Load icons synchronously at import time - guaranteed to be ready on first render
 let iconsLoaded = false;

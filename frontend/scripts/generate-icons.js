@@ -89,6 +89,19 @@ function scanForUsedIcons() {
           });
         }
 
+        // MUC: string literals inside icon={...} expressions, e.g. icon={on ? "visibility" : "preview-off-rounded"}.
+        // Missing them made Iconify fetch the icon from its online API at runtime.
+        const iconExprMatches = content.match(/icon=\{[^}]*\}/g);
+        if (iconExprMatches) {
+          iconExprMatches.forEach(expr => {
+            (expr.match(/(['"])[a-z][a-z0-9-]*\1/g) || []).forEach(lit => {
+              const name = lit.slice(1, -1);
+              usedIcons.add(name);
+              debug(`  Found (expression): ${name} in ${path.relative(srcDir, filePath)}`);
+            });
+          });
+        }
+
         // Match icon config usage: icon: 'icon-name' or icon: "icon-name"
         const iconPropertyMatches = content.match(/icon:\s*(['"])([a-z0-9-]+)\1/g);
         if (iconPropertyMatches) {

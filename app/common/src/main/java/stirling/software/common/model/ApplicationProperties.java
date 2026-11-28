@@ -620,18 +620,30 @@ public class ApplicationProperties {
             private boolean stretchToFit = false; // Whether to stretch image to fill page
         }
 
+        // MUC: analytics are hard-disabled. settings.yml, environment variables or the settings UI
+        // cannot turn them back on, and the frontend is told they are off so it never asks.
+        public Boolean getEnableAnalytics() {
+            return Boolean.FALSE;
+        }
+
+        public Boolean getEnablePosthog() {
+            return Boolean.FALSE;
+        }
+
+        public Boolean getEnableScarf() {
+            return Boolean.FALSE;
+        }
+
         public boolean isAnalyticsEnabled() {
-            return this.enableAnalytics != null && this.enableAnalytics;
+            return false;
         }
 
         public boolean isPosthogEnabled() {
-            // Treat null as enabled when analytics is enabled
-            return this.isAnalyticsEnabled() && (this.enablePosthog == null || this.enablePosthog);
+            return false;
         }
 
         public boolean isScarfEnabled() {
-            // Treat null as enabled when analytics is enabled
-            return this.isAnalyticsEnabled() && (this.enableScarf == null || this.enableScarf);
+            return false;
         }
     }
 

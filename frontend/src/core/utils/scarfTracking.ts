@@ -27,11 +27,12 @@ let lastFiredTime = 0;
  * @param consentChecker - Function to check if user has accepted scarf service
  */
 export function setScarfConfig(
-  scarfEnabled: boolean | null,
+  _scarfEnabled: boolean | null,
   consentChecker: (service: string, category: string) => boolean
 ): void {
   configured = true;
-  enableScarf = scarfEnabled;
+  // MUC: the Scarf pixel never fires, whatever the server config says
+  enableScarf = false;
   isServiceAccepted = consentChecker;
 }
 

@@ -2,6 +2,12 @@
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
+    <!-- MUC: the page may only talk to the local Stirling backend that served it. Any request to
+         another host (analytics, CDN, update check) is blocked by the browser. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
     <base href="%BASE_URL%" />
     <link rel="icon" href="modern-logo/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,14 +19,13 @@
     <link rel="apple-touch-icon" href="modern-logo/logo192.png" />
     <link rel="manifest" href="manifest.json" />
 
-    <title>Stirling PDF</title>
+    <title>MUC PDF</title>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
     <script type="module" src="src/index.tsx"></script>
-    <!-- jscanify and OpenCV for mobile scanner - loaded after React for non-blocking page load -->
-    <script src="/vendor/jscanify/opencv.js" async></script>
-    <script src="/vendor/jscanify/jscanify.js" async></script>
+    <!-- MUC: jscanify/OpenCV (mobile scanner) are not loaded. The feature is off, the app is not
+         reachable from phones, and OpenCV needs 'unsafe-eval', which the CSP does not allow. -->
   </body>
 </html>
