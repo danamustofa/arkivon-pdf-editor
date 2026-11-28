@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { NavKey } from '@app/components/shared/config/types';
 import HotkeysSection from '@app/components/shared/config/configSections/HotkeysSection';
 import GeneralSection from '@app/components/shared/config/configSections/GeneralSection';
+import AboutSection from '@app/components/shared/config/configSections/AboutSection';
 
 export interface ConfigNavItem {
   key: NavKey;
@@ -52,6 +53,18 @@ export const useConfigNavSections = (
           label: t('settings.hotkeys.title', 'Keyboard Shortcuts'),
           icon: 'keyboard-rounded',
           component: <HotkeysSection />
+        },
+      ],
+    },
+    {
+      // MUC: plain text label, so the brand rename does not touch it
+      title: 'MUC PDF',
+      items: [
+        {
+          key: 'about',
+          label: 'About & licences',
+          icon: 'info-rounded',
+          component: <AboutSection />
         },
       ],
     },

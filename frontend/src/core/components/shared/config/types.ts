@@ -15,6 +15,7 @@ export const VALID_NAV_KEYS = [
   'developer',
   'api-keys',
   'hotkeys',
+  'about', // MUC: Settings > About (identity, Stirling-PDF attribution, licences)
   'adminGeneral',
   'adminSecurity',
   'adminConnections',
