@@ -68,8 +68,42 @@ public class EndpointConfiguration {
         return endpoint.startsWith("/") ? endpoint.substring(1) : endpoint;
     }
 
+    /**
+     * MUC: tools removed from the internal build. They are disabled in code, so settings.yml, the
+     * settings UI or an installed LibreOffice/Tesseract cannot bring them back.
+     */
+    public static final Set<String> MUC_REMOVED_ENDPOINTS =
+            Set.of(
+                    // Office conversions (need LibreOffice)
+                    "file-to-pdf",
+                    "pdf-to-word",
+                    "pdf-to-presentation",
+                    "pdf-to-rtf",
+                    "pdf-to-html",
+                    "pdf-to-xml",
+                    "pdf-to-pdfa",
+                    // OCR (needs Tesseract / OCRmyPDF)
+                    "ocr-pdf",
+                    // HTML, URL, Markdown, email and EPUB conversions (need WeasyPrint / Calibre)
+                    "html-to-pdf",
+                    "url-to-pdf",
+                    "markdown-to-pdf",
+                    "eml-to-pdf",
+                    "pdf-to-epub",
+                    // the only tool that contacts an outside server (TSA)
+                    "timestamp-pdf",
+                    // developer tools and docs
+                    "show-javascript",
+                    "dev-api-docs",
+                    "dev-folder-scanning-docs",
+                    "dev-sso-guide-docs",
+                    "dev-airgapped-docs");
+
     public void enableEndpoint(String endpoint) {
         String normalized = normalizeEndpoint(endpoint);
+        if (MUC_REMOVED_ENDPOINTS.contains(normalized)) {
+            return;
+        }
         endpointStatuses.put(normalized, true);
         endpointDisableReasons.remove(normalized);
         log.debug("Enabled endpoint: {}", normalized);
@@ -602,6 +636,8 @@ public class EndpointConfiguration {
         if (!applicationProperties.getSystem().isEnableUrlToPDF()) {
             disableEndpoint("url-to-pdf");
         }
+
+        MUC_REMOVED_ENDPOINTS.forEach(this::disableEndpoint);
     }
 
     public Set<String> getEndpointsForGroup(String group) {
