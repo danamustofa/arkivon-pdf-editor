@@ -8,6 +8,7 @@ import { useSaaSMode } from "@app/hooks/useSaaSMode";
 import { FileId } from '@app/types/file';
 import { ToolId } from "@app/types/toolId";
 import type { EndpointDisableReason } from '@app/types/endpointAvailability';
+import { isRemovedInMuc } from '@app/constants/mucRemovedEndpoints';
 
 export type ToolDisableCause = 'disabledByAdmin' | 'missingDependency' | 'unknown' | 'selfHostedOffline';
 
@@ -126,6 +127,8 @@ export const useToolManagement = (): ToolManagementResult => {
     (Object.keys(baseRegistry) as ToolId[]).forEach(toolKey => {
       const baseTool = baseRegistry[toolKey];
       if (!baseTool) return;
+      // MUC: removed tools never show, not even while the engine's endpoint status is loading
+      if (isRemovedInMuc(baseTool.endpoints)) return;
       const availabilityInfo = toolAvailability[toolKey];
       const isAvailable = availabilityInfo ? availabilityInfo.available !== false : true;
 
