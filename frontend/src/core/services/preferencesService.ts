@@ -1,5 +1,5 @@
 import { type ToolPanelMode, DEFAULT_TOOL_PANEL_MODE } from '@app/constants/toolPanel';
-import { type ThemeMode, getSystemTheme } from '@app/constants/theme';
+import { type ThemeMode } from '@app/constants/theme';
 
 export type LogoVariant = 'modern' | 'classic';
 
@@ -26,7 +26,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   autoUnzip: true,
   autoUnzipFileLimit: 4,
   defaultToolPanelMode: DEFAULT_TOOL_PANEL_MODE,
-  theme: getSystemTheme(),
+  theme: 'light', // MUC: first launch is always light (brand default); users can still switch
   toolPanelModePromptSeen: false,
   hasSelectedToolPanelMode: false,
   showLegacyToolDescriptions: false,

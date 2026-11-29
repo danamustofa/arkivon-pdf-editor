@@ -362,6 +362,18 @@ textarea {
   font-family: var(--muc-font);
 }
 
+/* Upstream pairs a separate icon with a text-only wordmark. The MUC wordmark already contains the
+   mark, so the separate icon would show the logo twice (fullscreen tool picker, mobile header). */
+.tool-panel__fullscreen-brand-icon,
+.mobile-brand-icon {
+  display: none;
+}
+
+/* the full MUC logo needs more height than upstream's text-only wordmark to stay legible */
+.tool-panel__fullscreen-brand-text {
+  height: 2rem;
+}
+
 /* Focus: 3px Light Blue ring (--shadow-focus in the guide) */
 :focus-visible {
   outline: 3px solid rgba(0, 174, 239, 0.55);
