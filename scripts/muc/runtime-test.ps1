@@ -102,6 +102,29 @@ try {
     Test-Check 'OCR makes a scanned PDF searchable (bundled Tesseract, ind+eng)' (([int]$c1 -eq 200) -and ([int]$c2 -eq 200) -and $ocrOk) "img->pdf HTTP $c1, OCR HTTP $c2, text: $($ocrText.Substring(0, [Math]::Min(80, $ocrText.Length)))"
     Test-Check 'OCR engine is the bundled copy' (Test-Path (Join-Path (Split-Path $AppExe) 'tesseract\tesseract.exe')) (Join-Path (Split-Path $AppExe) 'tesseract')
 
+    # Compress (microPDF port): a photo-like scan stored losslessly must come back smaller, same pages.
+    # Smooth colour noise stands in for a colour scan; plain black text on white is already small.
+    $photoPng = Join-Path $logDir 'photo.png'
+    $noise = New-Object System.Drawing.Bitmap 64, 64
+    $rnd = New-Object System.Random 7
+    for ($y = 0; $y -lt 64; $y++) { for ($x = 0; $x -lt 64; $x++) { $noise.SetPixel($x, $y, [System.Drawing.Color]::FromArgb($rnd.Next(256), $rnd.Next(256), $rnd.Next(256))) } }
+    $bmp = New-Object System.Drawing.Bitmap 1600, 1200
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $g.DrawImage($noise, 0, 0, 1600, 1200)
+    $g.DrawString('Faktur Pajak', $font, [System.Drawing.Brushes]::Black, 40, 80)
+    $bmp.Save($photoPng, [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose(); $noise.Dispose()
+    $photoPdf = Join-Path $logDir 'photo.pdf'
+    & curl.exe -s -o $photoPdf -F "fileInput=@$photoPng;type=image/png" -F 'fitOption=fitDocumentToImage' -F 'colorType=color' -F 'autoRotate=false' "$base/api/v1/convert/img/pdf" | Out-Null
+    $smallPdf = Join-Path $logDir 'photo-compressed.pdf'
+    $c3 = & curl.exe -s -o $smallPdf -w "%{http_code}" -F "fileInput=@$photoPdf;type=application/pdf" -F 'optimizeLevel=5' "$base/api/v1/misc/compress-pdf"
+    $smallInfo = (& curl.exe -s -F "fileInput=@$smallPdf;type=application/pdf" "$base/api/v1/security/get-info-on-pdf") -join ''
+    $smallPages = if ($smallInfo -match '"Number of pages"\s*:\s*(\d+)') { [int]$Matches[1] } else { -1 }
+    $inKB = if (Test-Path $photoPdf) { [int]((Get-Item $photoPdf).Length / 1KB) } else { 0 }
+    $outKB = if (Test-Path $smallPdf) { [int]((Get-Item $smallPdf).Length / 1KB) } else { -1 }
+    Test-Check 'compress makes the PDF smaller and keeps its pages' (([int]$c3 -eq 200) -and ($smallPages -eq 1) -and ($outKB -ge 0) -and ($outKB -lt $inKB)) "HTTP $c3, $inKB KB -> $outKB KB, pages: $smallPages"
+
     Test-Check 'forged Host header rejected (DNS rebinding)' ((Get-Status @('-H', 'Host: attacker.example', "$base/api/v1/info/status")) -eq 403) 'expected 403'
     Test-Check 'foreign Origin rejected (cross-site request)' ((Get-Status @('-X', 'POST', '-H', 'Origin: https://evil.example', '-F', "fileInput=@$SamplePdf", "$base/api/v1/general/rotate-pdf")) -eq 403) 'expected 403'
     Test-Check 'cross-site fetch rejected' ((Get-Status @('-H', 'Sec-Fetch-Site: cross-site', "$base/api/v1/info/status")) -eq 403) 'expected 403'

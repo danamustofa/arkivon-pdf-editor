@@ -50,10 +50,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: MUC unit tests (local-only filter, removed tools, analytics lock, PDF metadata, OCR path)
+      - name: MUC unit tests (local-only filter, removed tools, analytics lock, PDF metadata, OCR path, compression)
         run: |
           ./gradlew.bat --no-daemon -PnoSpotless `
-            :stirling-pdf:test --tests "stirling.software.SPDF.config.LocalOnlyRequestFilterTest" --tests "stirling.software.SPDF.config.ExternalAppDepConfigTest" `
+            :stirling-pdf:test --tests "stirling.software.SPDF.config.LocalOnlyRequestFilterTest" --tests "stirling.software.SPDF.config.ExternalAppDepConfigTest" --tests "stirling.software.SPDF.controller.api.misc.MucCompressorTest" `
             :common:test --tests "stirling.software.SPDF.config.EndpointConfigurationMucTest" --tests "stirling.software.common.model.ApplicationPropertiesLogicTest"
           if ($LASTEXITCODE -ne 0) { throw "MUC unit tests failed" }
 

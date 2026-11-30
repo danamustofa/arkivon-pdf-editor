@@ -993,6 +993,7 @@ public class CompressController {
 
             boolean sizeMet = false;
             boolean imageCompressionApplied = false;
+            Path loopSource = currentFile;
 
             while (!sizeMet && optimizeLevel <= 9) {
                 // Apply external compression first
@@ -1030,6 +1031,16 @@ public class CompressController {
 
                 // Skip image compression if Ghostscript succeeded
                 if (ghostscriptSuccess) {
+                    imageCompressionApplied = true;
+                }
+
+                // MUC: microPDF-style compression at every level: no downscaling, lossless
+                // raster for outline-only pages. Always from the loop's source, so auto mode
+                // does not stack JPEG generations.
+                if (!imageCompressionApplied && !Boolean.TRUE.equals(convertToGrayscale)) {
+                    TempFile mucFile = compressMuc(loopSource, optimizeLevel);
+                    tempFiles.add(mucFile);
+                    currentFile = mucFile.getPath();
                     imageCompressionApplied = true;
                 }
 
@@ -1112,6 +1123,18 @@ public class CompressController {
                     log.warn("Failed to delete temporary file: {}", tempFile, e);
                 }
             }
+        }
+    }
+
+    private TempFile compressMuc(Path source, int optimizeLevel) throws IOException {
+        TempFile out = tempFileManager.createManagedTempFile(".pdf");
+        try (PDDocument doc = pdfDocumentFactory.load(source)) {
+            MucCompressor.compress(doc, optimizeLevel);
+            doc.save(out.getAbsolutePath());
+            return out;
+        } catch (IOException | RuntimeException e) {
+            out.close();
+            throw e;
         }
     }
 
