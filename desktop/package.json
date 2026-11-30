@@ -22,6 +22,7 @@
     "copyright": "PT Multi Utama Consultindo. Built on Stirling-PDF (MIT), (c) 2025 Stirling PDF Inc.",
     "publish": null,
     "npmRebuild": false,
+    "electronLanguages": ["en-US", "id"],
     "afterPack": "./afterPack.js",
     "directories": {
       "output": "../build/muc/desktop",

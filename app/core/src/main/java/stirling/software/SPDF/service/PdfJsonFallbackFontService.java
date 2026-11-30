@@ -624,6 +624,10 @@ public class PdfJsonFallbackFontService {
             return cached;
         }
         Resource resource = resourceLoader.getResource(spec.resourceLocation());
+        if (!resource.exists() && !FALLBACK_FONT_ID.equals(fallbackId)) {
+            // MUC: the CJK fonts (~40 MB) are not shipped; use the default fallback font
+            return loadFallbackFontBytes(FALLBACK_FONT_ID, getFallbackFontSpec(FALLBACK_FONT_ID));
+        }
         if (!resource.exists()) {
             throw new IOException("Fallback font resource not found at " + spec.resourceLocation());
         }

@@ -27,7 +27,7 @@
 
 Bahasa aplikasi: **Bahasa Indonesia** dan **English**. Tampilan hanya mode terang dan mengikuti panduan warna dan tipografi MUC Consulting (Submarine Blue, District Pro).
 
-Yang sengaja tidak disertakan: konversi Office (Word/Excel/PowerPoint), HTML/URL/EPUB ke PDF, Timestamp PDF (menghubungi server luar), alat developer, dan mode gelap.
+Yang sengaja tidak disertakan: konversi Office (Word/Excel/PowerPoint), HTML/URL/EPUB ke PDF, Timestamp PDF (menghubungi server luar), alat developer, mode gelap, scanner lewat HP, dan huruf Jepang, Korea, dan Mandarin untuk watermark, stempel, dan editor teks.
 
 ## Kompresi
 
@@ -62,7 +62,7 @@ MUC PDF Editor dipasang dengan installer biasa, seperti aplikasi Windows lainnya
 | Kebutuhan | |
 |---|---|
 | Sistem | Windows 10 atau 11, 64-bit |
-| Ruang disk | sekitar 850 MB setelah terpasang (installer sekitar 350 MB) |
+| Ruang disk | sekitar 700 MB setelah terpasang (installer sekitar 300 MB) |
 | Hak akses | Administrator, hanya saat instalasi |
 
 ### Mengunduh installer

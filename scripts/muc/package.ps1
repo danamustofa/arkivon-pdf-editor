@@ -72,9 +72,24 @@ if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force "$out\input" | Out-Null
 Copy-Item $jar.FullName "$out\input\mucpdf.jar"
 
+# Java runtime with only the modules the engine uses (jdeps over the JAR and its libraries), plus
+# the ones loaded at run time that jdeps cannot see: locale data (English and Indonesian only),
+# extra charsets, zip file system, EC crypto, Windows certificate store. About 60 MB smaller than
+# jpackage's default runtime. A missing module shows up as NoClassDefFoundError in the runtime test.
+$modules = @(
+    'java.base', 'java.compiler', 'java.datatransfer', 'java.desktop', 'java.instrument',
+    'java.logging', 'java.management', 'java.naming', 'java.net.http', 'java.prefs', 'java.rmi',
+    'java.scripting', 'java.security.jgss', 'java.security.sasl', 'java.sql', 'java.transaction.xa',
+    'java.xml', 'java.xml.crypto', 'jdk.dynalink', 'jdk.jfr', 'jdk.management', 'jdk.unsupported',
+    'jdk.xml.dom',
+    'jdk.localedata', 'jdk.charsets', 'jdk.zipfs', 'jdk.crypto.ec', 'jdk.crypto.mscapi'
+) -join ','
+
 Invoke-Native 'jpackage' {
 & "$JavaHome\bin\jpackage.exe" --type app-image --name "MUC PDF Engine" --dest $out `
     --input "$out\input" --main-jar mucpdf.jar `
+    --add-modules $modules `
+    --jlink-options "--strip-native-commands --strip-debug --no-man-pages --no-header-files --include-locales=en,id" `
     --icon "$root\app\core\src\main\resources\static\favicon.ico" `
     --app-version $version --vendor "PT Multi Utama Consultindo - IT Support" `
     --description "MUC PDF Editor engine (internal build of Stirling-PDF core)" `

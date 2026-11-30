@@ -370,9 +370,6 @@ const StampSetupSettings = ({ parameters, onParameterChange, disabled = false, f
             data={[
               { value: 'roman', label: 'Roman' },
               { value: 'arabic', label: 'العربية' },
-              { value: 'japanese', label: '日本語' },
-              { value: 'korean', label: '한국어' },
-              { value: 'chinese', label: '简体中文' },
               { value: 'thai', label: 'ไทย' },
             ]}
             disabled={disabled}
