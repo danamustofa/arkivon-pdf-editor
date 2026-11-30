@@ -159,7 +159,7 @@ public class RuntimePathConfig {
 
     /**
      * MUC: folder of the Tesseract copy shipped with the app. In the packaged app it sits next to
-     * "MUC PDF.exe" (jpackage sets jpackage.app-path); dev.ps1 points to it with
+     * "MUC PDF Engine.exe" (jpackage sets jpackage.app-path); dev.ps1 points to it with
      * MUCPDF_TESSERACT_DIR. Returns null when neither is set.
      */
     static Path bundledTesseractDir() {

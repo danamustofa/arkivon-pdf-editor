@@ -51,7 +51,7 @@ export default function OnboardingModalSlide({
       return (
         <div className={styles.heroIconsContainer}>
           <div className={styles.iconWrapper}>
-            <img src={`${BASE_PATH}/muc-logo/logo512.png`} alt="MUC PDF" className={styles.downloadIcon} />
+            <img src={`${BASE_PATH}/muc-logo/logo512.png`} alt="MUC PDF Editor" className={styles.downloadIcon} />
           </div>
         </div>
       );
@@ -73,7 +73,7 @@ export default function OnboardingModalSlide({
         )}
         {slideDefinition.hero.type === 'diamond' && <DiamondOutlinedIcon sx={{ fontSize: 64, color: '#000000' }} />}
         {slideDefinition.hero.type === 'logo' && (
-          <img src={`${BASE_PATH}/muc-logo/StirlingPDFLogoNoTextLight.svg`} alt="MUC PDF" />
+          <img src={`${BASE_PATH}/muc-logo/StirlingPDFLogoNoTextLight.svg`} alt="MUC PDF Editor" />
         )}
       </div>
     );

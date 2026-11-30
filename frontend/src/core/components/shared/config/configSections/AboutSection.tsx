@@ -20,7 +20,7 @@ const LINKS = {
 // Plain copy in both supported languages (not translation keys, see the note above)
 const COPY = {
   en: {
-    title: 'About MUC PDF',
+    title: 'About MUC PDF Editor',
     subtitle:
       'PDF tools for internal use at MUC Consulting (PT Multi Utama Consultindo). For MUC staff only, not for distribution outside the company.',
     version: 'Version',
@@ -28,18 +28,18 @@ const COPY = {
     offline: 'Runs offline',
     maintainerTitle: 'Maintainer',
     maintainer:
-      'MUC PDF is the internal build of Stirling-PDF for MUC Consulting, maintained by Dana Mustofa Alhasyimi (IT Support). Report problems or request changes through IT Support.',
+      'MUC PDF Editor is maintained for MUC Consulting by Dana Mustofa Alhasyimi (IT Support). Report problems or request changes through IT Support.',
     privacyTitle: 'Privacy',
     privacy:
-      'MUC PDF runs only on this laptop. Your files are processed locally and are never sent to another computer or service. There is no account, no analytics and no update check. New versions are distributed by IT Support.',
-    basedTitle: 'Based on Stirling-PDF',
+      'MUC PDF Editor runs only on this laptop. Your files are processed locally and are never sent to another computer or service. There is no account, no analytics and no update check. New versions are distributed by IT Support.',
+    basedTitle: 'Based on Stirling-PDF, adapted for MUC Consulting',
     based: (v: string) =>
-      `MUC PDF is built from Stirling-PDF ${v}, an open-source project by Stirling PDF Inc. This build contains only the parts of Stirling-PDF released under the MIT License. The commercially licensed parts of Stirling-PDF (login and enterprise features, AI engine, desktop and cloud editions) are not included.`,
+      `MUC PDF Editor uses Stirling-PDF ${v}, an open-source project by Stirling PDF Inc., as its base. It has been adapted to the internal needs and work of MUC Consulting: tools that are not needed were removed, it works offline without an account, OCR reads Indonesian and English, compression keeps documents small enough to submit, and the look follows the MUC brand. Only the MIT-licensed parts of Stirling-PDF are included; its commercial parts (login and enterprise features, AI engine, desktop and cloud editions) are not.`,
     trademark:
-      '"Stirling PDF" is a name of Stirling PDF Inc. MUC PDF is an internal build of PT Multi Utama Consultindo and is not affiliated with or endorsed by Stirling PDF Inc.',
+      '"Stirling PDF" is a name of Stirling PDF Inc. MUC PDF Editor is an internal build of PT Multi Utama Consultindo and is not affiliated with or endorsed by Stirling PDF Inc.',
     linkSite: 'Stirling PDF website',
     linkSource: 'Stirling-PDF source code',
-    linkMuc: 'MUC PDF source code',
+    linkMuc: 'MUC PDF Editor source code',
     licence: 'Stirling-PDF licence (MIT)',
     thirdUi: 'Third-party components: interface',
     thirdEngine: 'Third-party components: PDF engine',
@@ -49,7 +49,7 @@ const COPY = {
     notAvailable: 'The list is not available.',
   },
   id: {
-    title: 'Tentang MUC PDF',
+    title: 'Tentang MUC PDF Editor',
     subtitle:
       'Alat PDF untuk penggunaan internal MUC Consulting (PT Multi Utama Consultindo). Khusus karyawan MUC, tidak untuk diedarkan ke luar perusahaan.',
     version: 'Versi',
@@ -57,18 +57,18 @@ const COPY = {
     offline: 'Berjalan offline',
     maintainerTitle: 'Pemelihara',
     maintainer:
-      'MUC PDF adalah build internal Stirling-PDF untuk MUC Consulting yang dipelihara oleh Dana Mustofa Alhasyimi (IT Support). Laporkan masalah atau ajukan perubahan melalui IT Support.',
+      'MUC PDF Editor dipelihara untuk MUC Consulting oleh Dana Mustofa Alhasyimi (IT Support). Laporkan masalah atau ajukan perubahan melalui IT Support.',
     privacyTitle: 'Privasi',
     privacy:
-      'MUC PDF hanya berjalan di laptop ini. Berkas Anda diproses secara lokal dan tidak pernah dikirim ke komputer atau layanan lain. Tidak ada akun, analitik, maupun pengecekan pembaruan. Versi baru dibagikan oleh IT Support.',
-    basedTitle: 'Berbasis Stirling-PDF',
+      'MUC PDF Editor hanya berjalan di laptop ini. Berkas Anda diproses secara lokal dan tidak pernah dikirim ke komputer atau layanan lain. Tidak ada akun, analitik, maupun pengecekan pembaruan. Versi baru dibagikan oleh IT Support.',
+    basedTitle: 'Berbasis Stirling-PDF, disesuaikan untuk MUC Consulting',
     based: (v: string) =>
-      `MUC PDF dibangun dari Stirling-PDF ${v}, proyek open source milik Stirling PDF Inc. Build ini hanya memuat bagian Stirling-PDF yang dirilis dengan Lisensi MIT. Bagian Stirling-PDF yang berlisensi komersial (login dan fitur enterprise, AI engine, edisi desktop dan cloud) tidak disertakan.`,
+      `MUC PDF Editor menggunakan Stirling-PDF ${v}, proyek open source milik Stirling PDF Inc., sebagai dasarnya. Aplikasi ini telah disesuaikan dengan kebutuhan dan fungsi internal MUC Consulting: alat yang tidak diperlukan dihapus, berjalan offline tanpa akun, OCR membaca bahasa Indonesia dan Inggris, kompresi menjaga ukuran dokumen tetap kecil untuk keperluan submit, dan tampilannya mengikuti identitas MUC. Hanya bagian Stirling-PDF berlisensi MIT yang disertakan; bagian komersialnya (login dan fitur enterprise, AI engine, edisi desktop dan cloud) tidak.`,
     trademark:
-      '"Stirling PDF" adalah nama milik Stirling PDF Inc. MUC PDF adalah build internal PT Multi Utama Consultindo dan tidak berafiliasi dengan maupun didukung oleh Stirling PDF Inc.',
+      '"Stirling PDF" adalah nama milik Stirling PDF Inc. MUC PDF Editor adalah build internal PT Multi Utama Consultindo dan tidak berafiliasi dengan maupun didukung oleh Stirling PDF Inc.',
     linkSite: 'Situs Stirling PDF',
     linkSource: 'Kode sumber Stirling-PDF',
-    linkMuc: 'Kode sumber MUC PDF',
+    linkMuc: 'Kode sumber MUC PDF Editor',
     licence: 'Lisensi Stirling-PDF (MIT, teks asli)',
     thirdUi: 'Komponen pihak ketiga: antarmuka',
     thirdEngine: 'Komponen pihak ketiga: mesin PDF',

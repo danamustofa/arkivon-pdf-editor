@@ -58,7 +58,7 @@ export const useDocumentMeta = (meta: MetaOptions) => {
     }
 
     // Update OpenGraph tags
-    updateOrCreateProperty('og:site_name', 'MUC PDF');
+    updateOrCreateProperty('og:site_name', 'MUC PDF Editor');
     updateOrCreateProperty('og:locale', i18n.language.replace('-', '_'));
     
     if (meta.ogTitle) {

@@ -184,7 +184,7 @@ public class SPDFApplication {
             return false;
         }
         String url = "http://127.0.0.1:" + port + "/";
-        log.info("MUC PDF is already running on {}", url);
+        log.info("MUC PDF Editor is already running on {}", url);
         // under the desktop window (Electron) the engine runs without a browser
         if (!Boolean.parseBoolean(System.getProperty("BROWSER_OPEN", "false"))) {
             return true;

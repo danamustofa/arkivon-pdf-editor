@@ -1,11 +1,11 @@
-# MUC: build and verify the locked-down "MUC PDF" app for Windows laptops.
+# MUC: build and verify the locked-down "MUC PDF Editor" app for Windows laptops.
 #
 # Runs on every push to muc-hardening and on demand (Actions -> Run workflow).
 # The app ZIP and its SHA-256 are published as a workflow artifact. Nothing is uploaded to
 # GitHub Releases and no secrets are used. The upstream Stirling-PDF workflows were removed
 # from this fork.
 
-name: Build MUC PDF (Windows)
+name: Build MUC PDF Editor (Windows)
 
 on:
   push:
@@ -64,11 +64,11 @@ jobs:
         run: ./scripts/muc/runtime-test.ps1 -AppExe "build/muc/MUC PDF Engine/MUC PDF Engine.exe"
 
       - name: Desktop test (own window, engine started and stopped with it, no outbound traffic)
-        run: ./scripts/muc/desktop-test.ps1 -DesktopExe "build/muc/desktop/win-unpacked/MUC PDF.exe"
+        run: ./scripts/muc/desktop-test.ps1 -DesktopExe "build/muc/desktop/win-unpacked/MUC PDF Editor.exe"
 
       - name: Summary
         run: |
-          "### MUC PDF for Windows" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "### MUC PDF Editor for Windows" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "Commit: ``$env:GITHUB_SHA``" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
           Get-Content build/muc/SHA256SUMS.txt | Out-File -Append $env:GITHUB_STEP_SUMMARY
@@ -88,9 +88,9 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: muc-pdf-setup-${{ github.sha }}
+          name: muc-pdf-editor-setup-${{ github.sha }}
           path: |
-            build/muc/MUC-PDF-Setup-*.exe
+            build/muc/MUC-PDF-Editor-Setup-*.exe
             build/muc/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30

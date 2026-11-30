@@ -799,7 +799,7 @@ export default function MobileScannerPage() {
           />
           <img
             src={brandTextSrc}
-            alt="MUC PDF"
+            alt="MUC PDF Editor"
             style={{ height: '24px' }}
           />
         </Group>

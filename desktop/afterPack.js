@@ -1,4 +1,4 @@
-// MUC: flip Electron fuses on the packaged "MUC PDF.exe" (same set as the MUC Tad build).
+// MUC: flip Electron fuses on the packaged "MUC PDF Editor.exe" (same set as the MUC Tad build).
 //  - RunAsNode off: the exe cannot be used as a Node.js interpreter (ELECTRON_RUN_AS_NODE=1)
 //  - NODE_OPTIONS and --inspect ignored: no code injection or debugger attach
 //  - OnlyLoadAppFromAsar on: app code is only loaded from app.asar

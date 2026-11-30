@@ -40,7 +40,7 @@ export default function Footer({ forceLightMode = false }: FooterProps) {
         }}
       >
         <span className="px-3">
-          MUC PDF ·{' '}
+          MUC PDF Editor ·{' '}
           <a className="footer-link" style={linkStyle} target="_blank" rel="noopener noreferrer" href={MUC_URL}>
             MUC Consulting
           </a>

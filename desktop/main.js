@@ -1,4 +1,4 @@
-// MUC PDF desktop shell (Electron). Starts the bundled PDF engine (Java + Tesseract, see
+// MUC PDF Editor desktop shell (Electron). Starts the bundled PDF engine (Java + Tesseract, see
 // scripts/muc/package.ps1) on 127.0.0.1 and shows it in the app's own window, so users get an
 // installed program instead of a browser tab. Hardening follows the MUC Tad build: no Node.js in
 // the page, sandboxed renderer, no navigation away, no permissions, no spell-check downloads, and
@@ -15,6 +15,8 @@ const APP_URL = process.env.MUCPDF_URL || `${ENGINE_ORIGIN}/`;
 const APP_ORIGIN = new URL(APP_URL).origin;
 const STARTUP_TIMEOUT_MS = 180000;
 const LOG_HINT = '%LOCALAPPDATA%\\MUC-PDF\\logs\\info.log';
+// the app was called "MUC PDF" before: keep its profile (recent files, language, onboarding)
+app.setPath('userData', path.join(app.getPath('appData'), 'MUC PDF'));
 
 let engine = null;
 let mainWindow = null;
@@ -44,7 +46,7 @@ async function startEngine() {
   engine.on('exit', (code) => {
     engine = null;
     if (!quitting) {
-      dialog.showErrorBox('MUC PDF', `The PDF engine stopped (code ${code}).\nMesin PDF berhenti.\n\nLog: ${LOG_HINT}`);
+      dialog.showErrorBox('MUC PDF Editor', `The PDF engine stopped (code ${code}).\nMesin PDF berhenti.\n\nLog: ${LOG_HINT}`);
       app.quit();
     }
   });
@@ -73,7 +75,7 @@ async function openExternally(url) {
     buttons: ['Open / Buka', 'Cancel / Batal'],
     defaultId: 1,
     cancelId: 1,
-    title: 'MUC PDF',
+    title: 'MUC PDF Editor',
     message: 'Open this link in your web browser?\nBuka tautan ini di browser?',
     detail: url,
   });
@@ -134,7 +136,7 @@ function createMainWindow() {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    title: 'MUC PDF',
+    title: 'MUC PDF Editor',
     backgroundColor: '#f6f8fb', // the window and taskbar use the exe icon set by electron-builder
     webPreferences: {
       contextIsolation: true,
@@ -170,7 +172,7 @@ if (!app.requestSingleInstanceLock()) {
     try {
       await startEngine();
     } catch {
-      dialog.showErrorBox('MUC PDF', `The PDF engine did not start within 3 minutes.\nMesin PDF tidak menyala dalam 3 menit.\n\nLog: ${LOG_HINT}`);
+      dialog.showErrorBox('MUC PDF Editor', `The PDF engine did not start within 3 minutes.\nMesin PDF tidak menyala dalam 3 menit.\n\nLog: ${LOG_HINT}`);
       quitting = true;
       stopEngine();
       app.quit();

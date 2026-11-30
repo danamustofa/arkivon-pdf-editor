@@ -26,7 +26,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   autoUnzip: true,
   autoUnzipFileLimit: 4,
   defaultToolPanelMode: DEFAULT_TOOL_PANEL_MODE,
-  theme: 'light', // MUC: first launch is always light (brand default); users can still switch
+  theme: 'light', // MUC: light only, see MUC_LOCKED_PREFERENCES
   toolPanelModePromptSeen: false,
   hasSelectedToolPanelMode: false,
   showLegacyToolDescriptions: false,
@@ -41,11 +41,12 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
 
 const STORAGE_KEY = 'stirlingpdf_preferences';
 
-// MUC: removed and unavailable tools are always hidden, never shown greyed out. This wins over
-// localStorage and over the server's ui.defaultHideUnavailable* settings.
+// MUC: removed and unavailable tools are always hidden, never shown greyed out, and the app is
+// light only (no dark mode). This wins over localStorage and over the server's settings.
 const MUC_LOCKED_PREFERENCES: Partial<UserPreferences> = {
   hideUnavailableTools: true,
   hideUnavailableConversions: true,
+  theme: 'light',
 };
 
 class PreferencesService {

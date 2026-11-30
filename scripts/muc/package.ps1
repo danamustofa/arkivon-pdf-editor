@@ -1,8 +1,8 @@
-# MUC: build the Windows installer of "MUC PDF". The GitHub Actions workflow runs this same
+# MUC: build the Windows installer of "MUC PDF Editor". The GitHub Actions workflow runs this same
 # script, so a local run gives the same result as CI.
 #
 # Output in build\muc\:
-#   MUC-PDF-Setup-<version>.exe      Windows installer (desktop window + PDF engine + Tesseract OCR)
+#   MUC-PDF-Editor-Setup-<version>.exe     Windows installer (desktop window + PDF engine + Tesseract OCR)
 #   SHA256SUMS.txt
 #   MUC PDF Engine\                  the engine alone (Java runtime, Tesseract), used by runtime-test.ps1
 #   desktop\win-unpacked\            the installed layout, unpacked
@@ -11,7 +11,7 @@
 #   .\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
 param(
     [string]$JavaHome = $env:JAVA_HOME,
-    [string]$MucBuild = 'muc.1'
+    [string]$MucBuild = 'muc.2'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -77,7 +77,7 @@ Invoke-Native 'jpackage' {
     --input "$out\input" --main-jar mucpdf.jar `
     --icon "$root\app\core\src\main\resources\static\favicon.ico" `
     --app-version $version --vendor "PT Multi Utama Consultindo - IT Support" `
-    --description "MUC PDF engine (internal build of Stirling-PDF core)" `
+    --description "MUC PDF Editor engine (internal build of Stirling-PDF core)" `
     --java-options "-Dmucpdf.desktop=true" `
     --java-options "-Dserver.port=8766" `
     --java-options "-DBROWSER_OPEN=false"
@@ -100,13 +100,13 @@ try {
     $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false' # no code-signing certificate yet
     Invoke-Native 'electron-builder' { npx electron-builder --win nsis --publish=never "-c.extraMetadata.version=$appVersion" }
 } finally { Pop-Location }
-$setup = "$out\desktop\MUC-PDF-Setup-$appVersion.exe"
+$setup = "$out\desktop\MUC-PDF-Editor-Setup-$appVersion.exe"
 if (-not (Test-Path $setup)) { throw "Installer not found: $setup" }
-Invoke-Native 'fuse check' { node "$PSScriptRoot\check-fuses.js" "$out\desktop\win-unpacked\MUC PDF.exe" }
+Invoke-Native 'fuse check' { node "$PSScriptRoot\check-fuses.js" "$out\desktop\win-unpacked\MUC PDF Editor.exe" }
 
 # 6. Installer next to its SHA-256
 Copy-Item $setup $out
-$hash = (Get-FileHash "$out\MUC-PDF-Setup-$appVersion.exe" -Algorithm SHA256).Hash.ToLower()
-"$hash  MUC-PDF-Setup-$appVersion.exe" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
-Write-Host "Done: $out\MUC-PDF-Setup-$appVersion.exe"
+$hash = (Get-FileHash "$out\MUC-PDF-Editor-Setup-$appVersion.exe" -Algorithm SHA256).Hash.ToLower()
+"$hash  MUC-PDF-Editor-Setup-$appVersion.exe" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
+Write-Host "Done: $out\MUC-PDF-Editor-Setup-$appVersion.exe"
 Write-Host "SHA-256: $hash"

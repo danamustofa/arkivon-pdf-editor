@@ -38,7 +38,7 @@ i18n
   .use(initReactI18next)
   .use({ type: 'postProcessor', name: 'mucBrand', process: (value: string) => mucBrand(value) })
   .init({
-    // MUC: show "MUC PDF" instead of the upstream product name in every language
+    // MUC: show "MUC PDF Editor" instead of the upstream product name in every language
     postProcess: ['mucBrand'],
     fallbackLng: 'en-GB',
     supportedLngs: Object.keys(supportedLanguages),

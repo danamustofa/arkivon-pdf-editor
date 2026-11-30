@@ -9,7 +9,7 @@ const useIndonesian = () => useTranslation().i18n.language?.startsWith('id') ?? 
 
 function WelcomeSlideTitle() {
   const id = useIndonesian();
-  return <span className={styles.welcomeTitleContainer}>{id ? 'Selamat datang di MUC PDF' : 'Welcome to MUC PDF'}</span>;
+  return <span className={styles.welcomeTitleContainer}>{id ? 'Selamat datang di MUC PDF Editor' : 'Welcome to MUC PDF Editor'}</span>;
 }
 
 const WelcomeSlideBody = () => {

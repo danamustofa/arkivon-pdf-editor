@@ -1,6 +1,6 @@
 {
-  "short_name": "MUC PDF",
-  "name": "MUC PDF",
+  "short_name": "MUC PDF Editor",
+  "name": "MUC PDF Editor",
   "icons": [
     {
       "src": "muc-logo/favicon.ico",

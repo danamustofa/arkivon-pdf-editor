@@ -1,6 +1,6 @@
 # MUC: check the desktop app (Electron window + engine) as installed. Used by CI after
 # runtime-test.ps1; can also be run locally after package.ps1:
-#   .\scripts\muc\desktop-test.ps1 -DesktopExe "build\muc\desktop\win-unpacked\MUC PDF.exe"
+#   .\scripts\muc\desktop-test.ps1 -DesktopExe "build\muc\desktop\win-unpacked\MUC PDF Editor.exe"
 param(
     [Parameter(Mandatory = $true)][string]$DesktopExe,
     [int]$Port = 8766,
@@ -51,7 +51,7 @@ try {
     for ($i = 0; $i -lt 30; $i++) {
         Start-Sleep -Seconds 2
         $titles = @(Get-Process -Id $tree -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object MainWindowTitle)
-        if ($titles -match 'MUC PDF') { $window = $true; break }
+        if ($titles -match 'MUC PDF Editor') { $window = $true; break }
     }
     Test-Check 'app window opens (not a browser tab)' $window ($titles -join ' | ')
     # only count browsers (or rundll32, the old way the engine opened one) launched by the app or
@@ -71,7 +71,7 @@ try {
     Test-Check "no outbound connections from the app or engine in $WatchSeconds s" ($seen.Count -eq 0) (($seen.Keys) -join ', ')
 
     # closing the window must also stop the engine (no Java left running in the background)
-    $main = Get-Process -Id $tree -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match 'MUC PDF' } | Select-Object -First 1
+    $main = Get-Process -Id $tree -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match 'MUC PDF Editor' } | Select-Object -First 1
     if ($main) { [void]$main.CloseMainWindow() }
     $stopped = $false
     for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Seconds 1; if (-not (Test-Engine)) { $stopped = $true; break } }

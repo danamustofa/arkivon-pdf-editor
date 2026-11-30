@@ -1,8 +1,8 @@
 {
   "name": "mucpdf-desktop",
-  "productName": "MUC PDF",
-  "version": "2.9.2-muc.1",
-  "description": "MUC PDF, internal PDF tools of MUC Consulting (built on Stirling-PDF, MIT)",
+  "productName": "MUC PDF Editor",
+  "version": "2.9.2-muc.2",
+  "description": "MUC PDF Editor, internal PDF tools of MUC Consulting (built on Stirling-PDF, MIT)",
   "author": "PT Multi Utama Consultindo - IT Support",
   "license": "MIT",
   "private": true,
@@ -18,7 +18,7 @@
   },
   "build": {
     "appId": "net.mucsystem.mucpdf",
-    "productName": "MUC PDF",
+    "productName": "MUC PDF Editor",
     "copyright": "PT Multi Utama Consultindo. Built on Stirling-PDF (MIT), (c) 2025 Stirling PDF Inc.",
     "publish": null,
     "npmRebuild": false,
@@ -50,8 +50,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MUC PDF",
-      "artifactName": "MUC-PDF-Setup-${version}.${ext}"
+      "shortcutName": "MUC PDF Editor",
+      "artifactName": "MUC-PDF-Editor-Setup-${version}.${ext}"
     }
   }
 }

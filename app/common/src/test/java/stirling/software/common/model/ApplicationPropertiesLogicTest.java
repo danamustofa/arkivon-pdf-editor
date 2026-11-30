@@ -119,14 +119,14 @@ class ApplicationPropertiesLogicTest {
     }
 
     @Test
-    void ui_getters_return_null_for_blank() {
+    void ui_app_name_is_fixed_to_muc_pdf_editor() {
+        // MUC: an older settings.yml with "MUC PDF" or an empty value must not change the name
         ApplicationProperties.Ui ui = new ApplicationProperties.Ui();
         ui.setAppNameNavbar(null);
+        assertEquals("MUC PDF Editor", ui.getAppNameNavbar());
 
-        assertNull(ui.getAppNameNavbar());
-
-        ui.setAppNameNavbar("Nav");
-        assertEquals("Nav", ui.getAppNameNavbar());
+        ui.setAppNameNavbar("MUC PDF");
+        assertEquals("MUC PDF Editor", ui.getAppNameNavbar());
     }
 
     @Test
@@ -171,8 +171,8 @@ class ApplicationPropertiesLogicTest {
         ApplicationProperties.EnterpriseEdition.CustomMetadata eMeta = ee.getCustomMetadata();
         eMeta.setCreator("  ");
         eMeta.setProducer(null);
-        assertEquals("MUC PDF", eMeta.getCreator());
-        assertEquals("MUC PDF", eMeta.getProducer());
+        assertEquals("MUC PDF Editor", eMeta.getCreator());
+        assertEquals("MUC PDF Editor", eMeta.getProducer());
     }
 
     @Test
@@ -181,8 +181,8 @@ class ApplicationPropertiesLogicTest {
         Premium.ProFeatures.CustomMetadata pMeta = pf.getCustomMetadata();
         pMeta.setCreator("");
         pMeta.setProducer("");
-        assertEquals("MUC PDF", pMeta.getCreator());
-        assertEquals("MUC PDF", pMeta.getProducer());
+        assertEquals("MUC PDF Editor", pMeta.getCreator());
+        assertEquals("MUC PDF Editor", pMeta.getProducer());
     }
 
     @Test

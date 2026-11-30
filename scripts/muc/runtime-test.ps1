@@ -1,6 +1,6 @@
 # MUC: start the packaged app and check that it is locked down. Used by CI; can also be run
 # locally after package.ps1:
-#   .\scripts\muc\runtime-test.ps1 -AppExe "build\muc\MUC PDF\MUC PDF.exe"
+#   .\scripts\muc\runtime-test.ps1 -AppExe "build\muc\MUC PDF Engine\MUC PDF Engine.exe"
 param(
     [Parameter(Mandatory = $true)][string]$AppExe,
     [int]$Port = 8766,
@@ -68,13 +68,13 @@ try {
     Test-Check 'real PDF operation works without login (rotate)' (([int]$code -eq 200) -and $isPdf) "HTTP $code"
 
     # branding: page title and the Producer written into output PDFs
-    Test-Check 'page title is MUC PDF' ($html -match '<title>MUC PDF</title>') 'index.html <title>'
+    Test-Check 'page title is MUC PDF Editor' ($html -match '<title>MUC PDF Editor</title>') 'index.html <title>'
     # the info dictionary sits in a compressed object stream, so read it back through the app itself
     $infoJson = (& curl.exe -s -F "fileInput=@$out;type=application/pdf" "$base/api/v1/security/get-info-on-pdf") -join ''
     Set-Content -Path "$logDir\rotated-info.json" -Value $infoJson
     $producer = if ($infoJson -match '"Producer"\s*:\s*"([^"]*)"') { $Matches[1] } else { '' }
     $creator = if ($infoJson -match '"Creator"\s*:\s*"([^"]*)"') { $Matches[1] } else { '' }
-    Test-Check 'output PDF metadata says MUC PDF' (($producer -match 'MUC PDF') -and ("$producer $creator" -notmatch 'Stirling')) "Producer: $producer; Creator: $creator"
+    Test-Check 'output PDF metadata says MUC PDF Editor' (($producer -match 'MUC PDF Editor') -and ("$producer $creator" -notmatch 'Stirling')) "Producer: $producer; Creator: $creator"
 
     # tools removed in code must be refused even though they exist in upstream
     Test-Check 'removed tool refused (timestamp, contacts a TSA)' ((Get-Status @('-F', "fileInput=@$SamplePdf", "$base/api/v1/security/timestamp-pdf")) -eq 403) 'expected 403'
@@ -143,7 +143,7 @@ try {
     Test-Check 'UI renders and accepts a PDF' ((-not $ui.fatal) -and $ui.uploaded -and ($ui.visibleText -gt 200)) "visible text: $($ui.visibleText) chars"
     Test-Check 'UI contacts no other host' ((-not $ui.fatal) -and ($foreign.Count -eq 0)) ($ui.hosts -join ', ')
     Test-Check 'UI has no CSP violations' ((-not $ui.fatal) -and (@($ui.cspViolations).Count -eq 0)) (@($ui.cspViolations) -join ' | ')
-    Test-Check 'UI is branded MUC PDF' ((-not $ui.fatal) -and ($ui.stirlingMentions -eq 0) -and ($ui.title -match 'MUC PDF')) "title: $($ui.title); other Stirling mentions: $($ui.stirlingMentions)"
+    Test-Check 'UI is branded MUC PDF Editor' ((-not $ui.fatal) -and ($ui.stirlingMentions -eq 0) -and ($ui.title -match 'MUC PDF Editor')) "title: $($ui.title); other Stirling mentions: $($ui.stirlingMentions)"
     Test-Check 'UI has no JavaScript errors' ((-not $ui.fatal) -and (@($ui.pageErrors).Count -eq 0)) ((@($ui.pageErrors) | ForEach-Object { $_.Split("`n")[0] }) -join ' | ')
 
     # watch for any connection to a non-loopback address while the app idles and works

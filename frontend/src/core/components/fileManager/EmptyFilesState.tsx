@@ -59,7 +59,7 @@ const EmptyFilesState: React.FC = () => {
         <Group gap="xs" align="center">
           <img
             src={colorScheme === 'dark' ? wordmark.white : wordmark.grey}
-            alt="MUC PDF"
+            alt="MUC PDF Editor"
             style={{ height: '2.2rem', width: 'auto' }}
           />
         </Group>

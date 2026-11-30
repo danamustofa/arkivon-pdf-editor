@@ -55,6 +55,9 @@ import stirling.software.common.util.ValidationUtils;
 @ConfigurationProperties(prefix = "")
 public class ApplicationProperties {
 
+    /** MUC: product name in the app, the window and PDF metadata. */
+    public static final String MUC_APP_NAME = "MUC PDF Editor";
+
     private Legal legal = new Legal();
     private Security security = new Security();
     private System system = new System();
@@ -808,8 +811,9 @@ public class ApplicationProperties {
         private boolean defaultHideUnavailableConversions = false;
         private HideDisabledTools hideDisabledTools = new HideDisabledTools();
 
+        // MUC: fixed name, so an older settings.yml ("MUC PDF") cannot bring the old name back
         public String getAppNameNavbar() {
-            return appNameNavbar != null && !appNameNavbar.trim().isEmpty() ? appNameNavbar : null;
+            return MUC_APP_NAME;
         }
 
         public String getLogoStyle() {
@@ -866,12 +870,12 @@ public class ApplicationProperties {
 
             @Deprecated
             public String getCreator() {
-                return creator == null || creator.trim().isEmpty() ? "MUC PDF" : creator;
+                return creator == null || creator.trim().isEmpty() ? MUC_APP_NAME : creator;
             }
 
             @Deprecated
             public String getProducer() {
-                return producer == null || producer.trim().isEmpty() ? "MUC PDF" : producer;
+                return producer == null || producer.trim().isEmpty() ? MUC_APP_NAME : producer;
             }
         }
     }
@@ -1030,12 +1034,12 @@ public class ApplicationProperties {
                 private String producer;
 
                 public String getCreator() {
-                    return creator == null || creator.trim().isEmpty() ? "MUC PDF" : creator;
+                    return creator == null || creator.trim().isEmpty() ? MUC_APP_NAME : creator;
                 }
 
                 public String getProducer() {
                     return producer == null || producer.trim().isEmpty()
-                            ? "MUC PDF"
+                            ? MUC_APP_NAME
                             : producer;
                 }
             }

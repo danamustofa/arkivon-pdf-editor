@@ -72,7 +72,7 @@ public class AppConfig {
     // MUC: product name shown in the app and written into PDF metadata
     @Bean(name = "appName")
     public String appName() {
-        return "MUC PDF";
+        return ApplicationProperties.MUC_APP_NAME;
     }
 
     @Bean(name = "appVersion")
@@ -105,8 +105,7 @@ public class AppConfig {
 
     @Bean(name = "navBarText")
     public String navBarText() {
-        String navBar = applicationProperties.getUi().getAppNameNavbar();
-        return (navBar != null) ? navBar : "MUC PDF";
+        return applicationProperties.getUi().getAppNameNavbar();
     }
 
     @Bean(name = "enableAlphaFunctionality")
@@ -203,7 +202,7 @@ public class AppConfig {
 
     @Bean(name = "StirlingPDFLabel")
     public String stirlingPDFLabel() {
-        return "MUC PDF" + " v" + appVersion(); // MUC: Producer/Creator of every output PDF
+        return ApplicationProperties.MUC_APP_NAME + " v" + appVersion(); // MUC: Producer/Creator of every output PDF
     }
 
     @Bean(name = "UUID")

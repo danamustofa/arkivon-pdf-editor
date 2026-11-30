@@ -1,5 +1,5 @@
-# MUC: get the Tesseract OCR engine that ships with MUC PDF, into build\tesseract\.
-# Used by package.ps1 (copied next to "MUC PDF.exe") and dev.ps1 (MUCPDF_TESSERACT_DIR).
+# MUC: get the Tesseract OCR engine that ships with MUC PDF Editor, into build\tesseract\.
+# Used by package.ps1 (copied next to "MUC PDF Engine.exe") and dev.ps1 (MUCPDF_TESSERACT_DIR).
 #
 # - Tesseract 5.4.0 for Windows x64, UB Mannheim build (official GitHub release), Apache-2.0
 # - language data eng + ind from tesseract-ocr/tessdata at a fixed commit, Apache-2.0
