@@ -34,7 +34,6 @@ function SearchAPIBridgeInner({ documentId }: { documentId: string }) {
 
   // Keep search ref updated to avoid re-running effects when object reference changes
   const searchRef = useRef(search);
-  const isSearchingRef = useRef(false);
   const lastScrolledIndexRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -116,17 +115,13 @@ function SearchAPIBridgeInner({ documentId }: { documentId: string }) {
         state: { results: localResults, activeIndex: localActiveIndex },
         api: {
           search: async (query: string) => {
-            // Prevent overlapping searches
-            if (isSearchingRef.current) {
-              return null;
-            }
-
             if (!currentSearch?.startSearch || !currentSearch?.searchAllPages) {
               return null;
             }
 
-            isSearchingRef.current = true;
-
+            // MUC: no "already searching" guard. It dropped the newer word while an older search was
+            // still running, so the box showed the count for what was typed before. The plugin
+            // cancels the older search itself.
             try {
               currentSearch.startSearch();
               const results = await currentSearch.searchAllPages(query);
@@ -139,8 +134,6 @@ function SearchAPIBridgeInner({ documentId }: { documentId: string }) {
               }
               console.error('Search failed:', error);
               return null;
-            } finally {
-              isSearchingRef.current = false;
             }
           },
           clear: () => {

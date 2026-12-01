@@ -737,14 +737,14 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
               if (buttonConfig.id === 'help') {
                 const isAdmin = config?.isAdmin === true;
                 const toursTooltipContent = isAdmin
-                  ? t('quickAccess.toursTooltip.admin', 'Watch walkthroughs here: Tools tour, New V2 layout tour, and the Admin tour.')
-                  : t('quickAccess.toursTooltip.user', 'Watch walkthroughs here: Tools tour and the New V2 layout tour.');
+                  ? t('quickAccess.toursTooltip.admin', 'Watch walkthroughs here: Layout tour, Tools tour, and the Admin tour.')
+                  : t('quickAccess.toursTooltip.user', 'Watch walkthroughs here: Layout tour and Tools tour.');
                 const tourItems = [
                   {
                     key: 'whatsnew',
                     icon: <LocalIcon icon="auto-awesome-rounded" width="1.25rem" height="1.25rem" />,
-                    title: t("quickAccess.helpMenu.whatsNewTour", "See what's new in V2"),
-                    description: t("quickAccess.helpMenu.whatsNewTourDesc", "Tour the updated layout"),
+                    title: t("quickAccess.helpMenu.whatsNewTour", "Layout Tour"),
+                    description: t("quickAccess.helpMenu.whatsNewTourDesc", "See the main areas of the app"),
                     onClick: () => requestStartTour('whatsnew'),
                   },
                   {

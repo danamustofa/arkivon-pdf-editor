@@ -146,7 +146,7 @@ export function createUserStepsConfig({ t, actions }: CreateUserStepsConfigArgs)
     },
     [TourStep.WRAP_UP]: {
       selector: '[data-tour="help-button"]',
-      content: t('onboarding.wrapUp', "You're all set! You've learnt about the main areas of the app and how to use them. Click the <strong>Help</strong> button whenever you like to see this tour again."),
+      content: t('onboarding.wrapUp', "You're all set! You've learnt about the main areas of the app and how to use them. Open the <strong>Tours</strong> menu whenever you like to see this tour again."),
       position: 'right',
       padding: 10,
     },

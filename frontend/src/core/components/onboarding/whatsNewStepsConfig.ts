@@ -131,7 +131,7 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       highlightedSelectors: ['[data-tour="right-rail-controls"]', '[data-tour="right-rail-settings"]'],
       content: t(
         'onboarding.whatsNew.rightRail',
-        'The <strong>Right Rail</strong> holds quick actions to select files, change theme or language, and download results.'
+        'The <strong>Right Rail</strong> holds quick actions to select files, change the language, and download results.'
       ),
       position: 'left',
       padding: 10,
@@ -187,7 +187,7 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       selector: '[data-tour="help-button"]',
       content: t(
         'onboarding.whatsNew.wrapUp',
-        'That is what is new in V2. Open the <strong>Tours</strong> menu anytime to replay this, the Tools tour, or the Admin tour.'
+        "That's the layout. Open the <strong>Tours</strong> menu anytime to replay this tour or the Tools tour."
       ),
       position: 'right',
       padding: 10,

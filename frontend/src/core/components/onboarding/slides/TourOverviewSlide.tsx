@@ -13,13 +13,13 @@ export default function TourOverviewSlide(): SlideConfig {
       <span className={styles.bodyCopyInner}>
         <Trans
           i18nKey="onboarding.tourOverview.body"
-          defaults="Stirling PDF V2 ships with dozens of tools and a refreshed layout. Take a quick tour to see what changed and where to find the features you need."
+          defaults="Take a quick tour to see the main areas of the app and where to find the tools you need."
           components={{ strong: <strong /> }}
         />
       </span>
     ),
     background: {
-      gradientStops: ['#2563EB', '#7C3AED'],
+      gradientStops: ['#2E3192', '#054DA2'],
       circles: UNIFIED_CIRCLE_CONFIG,
     },
   };
