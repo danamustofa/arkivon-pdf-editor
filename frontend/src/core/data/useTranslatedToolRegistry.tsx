@@ -7,6 +7,7 @@ import CompressPdfPanel from "@app/tools/Compress";
 import OCRPanel from "@app/tools/OCR";
 import ConvertPanel from "@app/tools/Convert";
 import Sanitize from "@app/tools/Sanitize";
+import MaskData from "@app/tools/MaskData";
 import AddPassword from "@app/tools/AddPassword";
 import ChangePermissions from "@app/tools/ChangePermissions";
 import RemoveBlanks from "@app/tools/RemoveBlanks";
@@ -59,6 +60,7 @@ import { splitOperationConfig } from "@app/hooks/tools/split/useSplitOperation";
 import { addPasswordOperationConfig } from "@app/hooks/tools/addPassword/useAddPasswordOperation";
 import { removePasswordOperationConfig } from "@app/hooks/tools/removePassword/useRemovePasswordOperation";
 import { sanitizeOperationConfig } from "@app/hooks/tools/sanitize/useSanitizeOperation";
+import { maskDataOperationConfig } from "@app/hooks/tools/maskData/useMaskDataOperation";
 import { repairOperationConfig } from "@app/hooks/tools/repair/useRepairOperation";
 import { addWatermarkOperationConfig } from "@app/hooks/tools/addWatermark/useAddWatermarkOperation";
 import { addStampOperationConfig } from "@app/components/tools/addStamp/useAddStampOperation";
@@ -96,6 +98,7 @@ import CompressSettings from "@app/components/tools/compress/CompressSettings";
 import AddPasswordSettings from "@app/components/tools/addPassword/AddPasswordSettings";
 import RemovePasswordSettings from "@app/components/tools/removePassword/RemovePasswordSettings";
 import SanitizeSettings from "@app/components/tools/sanitize/SanitizeSettings";
+import MaskDataSettings from "@app/components/tools/maskData/MaskDataSettings";
 import AddWatermarkSingleStepSettings from "@app/components/tools/addWatermark/AddWatermarkSingleStepSettings";
 import OCRSettings from "@app/components/tools/ocr/OCRSettings";
 import ConvertSettings from "@app/components/tools/convert/ConvertSettings";
@@ -335,6 +338,20 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         operationConfig: sanitizeOperationConfig,
         automationSettings: SanitizeSettings,
         synonyms: getSynonyms(t, "sanitize")
+      },
+      // MUC: Redact sits in Document Security; Mask Data took its place in Recommended
+      redact: {
+        icon: <LocalIcon icon="visibility-off-rounded" width="1.5rem" height="1.5rem" />,
+        name: t("home.redact.title", "Redact"),
+        component: Redact,
+        description: t("home.redact.desc", "Permanently remove sensitive information from PDF documents"),
+        categoryId: ToolCategoryId.STANDARD_TOOLS,
+        subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
+        maxFiles: -1,
+        endpoints: ["auto-redact"],
+        operationConfig: redactOperationConfig,
+        automationSettings: RedactSingleStepSettings,
+        synonyms: getSynonyms(t, "redact")
       },
       flatten: {
         icon: <LocalIcon icon="layers-clear-rounded" width="1.5rem" height="1.5rem" />,
@@ -956,18 +973,19 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: OCRSettings,
         synonyms: getSynonyms(t, "ocr")
       },
-      redact: {
-        icon: <LocalIcon icon="visibility-off-rounded" width="1.5rem" height="1.5rem" />,
-        name: t("home.redact.title", "Redact"),
-        component: Redact,
-        description: t("home.redact.desc", "Permanently remove sensitive information from PDF documents"),
+      // MUC: Mask Data (confidential client data), in Redact's former place in Recommended
+      maskData: {
+        icon: <LocalIcon icon="badge-outline-rounded" width="1.5rem" height="1.5rem" />,
+        name: t("home.maskData.title", "Mask Data"),
+        component: MaskData,
+        maxFiles: -1,
         categoryId: ToolCategoryId.RECOMMENDED_TOOLS,
         subcategoryId: SubcategoryId.GENERAL,
-        maxFiles: -1,
-        endpoints: ["auto-redact"],
-        operationConfig: redactOperationConfig,
-        automationSettings: RedactSingleStepSettings,
-        synonyms: getSynonyms(t, "redact")
+        description: t("home.maskData.desc", "Hide client data such as NIK, NPWP and names before sharing a PDF"),
+        endpoints: ["mask-pdf"],
+        operationConfig: maskDataOperationConfig,
+        automationSettings: MaskDataSettings,
+        synonyms: getSynonyms(t, "maskData")
       },
     };
 

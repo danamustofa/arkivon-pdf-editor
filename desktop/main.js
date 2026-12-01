@@ -17,6 +17,15 @@ const APP_URL = process.env.MUCPDF_URL || `${ENGINE_ORIGIN}/`;
 const APP_ORIGIN = new URL(APP_URL).origin;
 const STARTUP_TIMEOUT_MS = 180000;
 const LOG_HINT = '%LOCALAPPDATA%\\MUC-PDF\\logs\\info.log';
+
+// started "as administrator" by the licence unlock (see muc:unlock-licences): the elevation itself
+// is the answer, so leave at once, before the instance lock, the engine or any window
+const VERIFY_ADMIN = '--muc-verify-admin';
+if (process.argv.includes(VERIFY_ADMIN)) {
+  app.exit(0);
+  return;
+}
+
 // the app was called "MUC PDF" before: keep its profile (recent files, language, onboarding)
 app.setPath('userData', path.join(app.getPath('appData'), 'MUC PDF'));
 
@@ -81,6 +90,21 @@ ipcMain.handle('muc:set-window-size', (event, size) => {
   if (!fromAppPage(event) || !WINDOW_SIZES.includes(size) || !mainWindow) return null;
   applyWindowSize(size);
   return currentWindowSize();
+});
+
+// About & licences: Windows' own "Run as administrator" prompt. Standard users type an
+// administrator's password there (never into this app); an approved prompt starts this exe
+// elevated with VERIFY_ADMIN, which exits at once. Cancelled or refused: the licences stay locked.
+ipcMain.handle('muc:unlock-licences', (event) => {
+  if (!fromAppPage(event)) return false;
+  const quote = (s) => `'"${s.replace(/'/g, "''")}"'`;
+  const args = (app.isPackaged ? [VERIFY_ADMIN] : [app.getAppPath(), VERIFY_ADMIN]).map(quote).join(',');
+  const script =
+    `try { Start-Process -FilePath ${quote(process.execPath)} -ArgumentList ${args} ` +
+    '-Verb RunAs -WindowStyle Hidden -Wait -ErrorAction Stop; exit 0 } catch { exit 1 }';
+  return new Promise((resolve) => {
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true }, (err) => resolve(!err));
+  });
 });
 
 const isLocalHost = (host) => host === '127.0.0.1' || host === 'localhost' || host === '[::1]';

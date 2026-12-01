@@ -33,16 +33,6 @@ interface GeneralSectionProps {
   hideAdminBanner?: boolean;
 }
 
-// MUC: set by the desktop app's preload (desktop/preload.js); absent in a browser
-declare global {
-  interface Window {
-    mucDesktop?: {
-      getWindowSize: () => Promise<string | null>;
-      setWindowSize: (size: string) => Promise<string | null>;
-    };
-  }
-}
-
 // MUC: no "enable login / enterprise features" banner and no update check (updates come from IT Support)
 const GeneralSection: React.FC<GeneralSectionProps> = ({ hideTitle = false, hideUpdateSection = true, hideAdminBanner = true }) => {
   const { t } = useTranslation();

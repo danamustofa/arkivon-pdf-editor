@@ -11,6 +11,33 @@
         ],
         "createdAt": "2026-11-28T12:25:18.276Z",
         "reason": "Claude: indeterminate loading bar on the startup splash while the PDF engine boots (no scrolling content); has a prefers-reduced-motion fallback"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "app/core/src/main/resources/static/index.html"
+        ],
+        "createdAt": "2026-12-01T04:37:19.597Z",
+        "reason": "Claude: generated build copy of the frontend (gitignored), the styles are upstream Stirling's disabled rainbow-mode CSS, not MUC design"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/core/src/main/resources/static/index.html"
+        ],
+        "createdAt": "2026-12-01T04:37:19.800Z",
+        "reason": "Claude: generated build copy of the frontend (gitignored), the styles are upstream Stirling's disabled rainbow-mode CSS, not MUC design"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "app/core/src/main/resources/static/index.html"
+        ],
+        "createdAt": "2026-12-01T04:37:19.998Z",
+        "reason": "Claude: generated build copy of the frontend (gitignored), the styles are upstream Stirling's disabled rainbow-mode CSS, not MUC design"
       }
     ]
   }

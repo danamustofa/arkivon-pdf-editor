@@ -102,6 +102,16 @@ try {
     Test-Check 'OCR makes a scanned PDF searchable (bundled Tesseract, ind+eng)' (([int]$c1 -eq 200) -and ([int]$c2 -eq 200) -and $ocrOk) "img->pdf HTTP $c1, OCR HTTP $c2, text: $($ocrText.Substring(0, [Math]::Min(80, $ocrText.Length)))"
     Test-Check 'OCR engine is the bundled copy' (Test-Path (Join-Path (Split-Path $AppExe) 'tesseract\tesseract.exe')) (Join-Path (Split-Path $AppExe) 'tesseract')
 
+    # Mask Data on the OCR result (the same chain as the "Mask Client Data (scans)" automation)
+    $maskTypes = 'nik,npwp,nitku,fakturPajak,nopPbb,ntpn,kodeBilling,nib,rekening,email,phone'
+    $scanJson = (& curl.exe -s -F "fileInput=@$ocrPdf;type=application/pdf" -F "dataTypes=$maskTypes" "$base/api/v1/security/mask-pdf/scan") -join ''
+    Set-Content -Path "$logDir\mask-scan.json" -Value $scanJson
+    $maskedPdf = Join-Path $logDir 'scan-masked.pdf'
+    $c5 = & curl.exe -s -o $maskedPdf -w "%{http_code}" -F "fileInput=@$ocrPdf;type=application/pdf" -F "dataTypes=$maskTypes" -F 'maskStyle=box' -F 'convertPDFToImage=true' "$base/api/v1/security/mask-pdf"
+    $maskedText = (& curl.exe -s -F "fileInput=@$maskedPdf;type=application/pdf" -F 'outputFormat=txt' "$base/api/v1/convert/pdf/text") -join ' '
+    Test-Check 'Mask Data finds the tax invoice number in the OCR scan' ($scanJson -match '"type":"fakturPajak"') ($scanJson.Substring(0, [Math]::Min(120, $scanJson.Length)))
+    Test-Check 'Mask Data removes it (text and image)' (([int]$c5 -eq 200) -and ($maskedText -notmatch '12345678')) "HTTP $c5, text after masking: $($maskedText.Trim().Substring(0, [Math]::Min(60, $maskedText.Trim().Length)))"
+
     # Compress (microPDF port): a photo-like scan stored losslessly must come back smaller, same pages.
     # Smooth colour noise stands in for a colour scan; plain black text on white is already small.
     $photoPng = Join-Path $logDir 'photo.png'

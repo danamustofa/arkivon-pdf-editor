@@ -23,6 +23,7 @@
 | Konversi | PDF ke dan dari gambar, PDF ke teks, CSV, Markdown, JSON, CBZ |
 | OCR | PDF hasil scan menjadi bisa dicari dan disalin, bahasa **Indonesia dan Inggris** (Tesseract bawaan) |
 | Kompresi | Memperkecil PDF untuk keperluan submit dokumen, lihat [Kompresi](#kompresi) |
+| Mask Data | Menutup data klien (NIK, NPWP, NITKU, nomor faktur, NOP PBB, NTPN, nama klien, perusahaan, dan orang, dan lainnya) sebelum PDF dibagikan, lihat [Mask Data](#mask-data) |
 | Lainnya | Compare, edit metadata, lampiran, isi formulir, daftar isi, editor teks (alpha), otomasi (Automate) |
 
 Bahasa aplikasi: **Bahasa Indonesia** dan **English**. Tampilan hanya mode terang dan mengikuti panduan warna dan tipografi MUC Consulting (Submarine Blue, District Pro).
@@ -42,6 +43,16 @@ Alat **Compress** memakai mesin kompresi yang diadaptasi dari microPDF (proyek i
 |---|---|---|---|
 | Dokumen scan, 286 halaman | 31,04 MB | 10,65 MB (−66%) | 8,72 MB (−72%) |
 | SPT vektor, 206 halaman | 46,90 MB | 21,01 MB (−55%) | 18,55 MB (−60%) |
+
+## Mask Data
+
+Tool **Mask Data** (di kelompok *Recommended*) menutup data rahasia klien sebelum PDF dibagikan.
+
+- **Data yang dicari:** NIK (divalidasi kode provinsi dan tanggal lahir), NPWP 15 dan 16 digit, NITKU, nomor faktur pajak, NOP PBB, NTPN, kode billing, NIB, nomor rekening, email, nomor HP, **nama perusahaan** (otomatis dari PT, CV, UD, Tbk, Persero, Ltd, Pte Ltd, dan bentuk sejenis; nama MUC sendiri tidak ditutup), **nama orang** (setelah sapaan atau gelar seperti Bapak, Ibu, Dr., setelah label seperti Nama, Direktur, a.n., atau sebelum gelar seperti S.E., M.Ak., BKP), serta **nama klien** yang diketik saat itu. Daftar nama tidak disimpan.
+- **Gaya:** kotak hitam (bawaan), label pengganti seperti `[NPWP-1]` (nilai yang sama mendapat label yang sama), atau sebagian (`3175••••••••0001`).
+- **Tinjau dulu:** tombol **Pindai** menampilkan semua temuan per halaman; centang yang tidak perlu ditutup bisa dihapus.
+- **Datanya benar-benar hilang**, tidak sekadar ditutup: huruf aslinya dihapus dari isi PDF, lalu metadata, bookmark, lampiran, komentar, isian formulir, dan tag ikut dibersihkan. Teks lain tetap bisa diseleksi.
+- **PDF scan:** jalankan template Automate **Mask Data Klien (scan)** (OCR lalu Mask Data). Halaman yang datanya berasal dari scan otomatis dijadikan gambar, supaya angka di gambar scan juga hilang.
 
 ## Privasi dan keamanan
 
@@ -115,6 +126,7 @@ Setiap push ke `muc-hardening` dibangun dan diuji di GitHub Actions (`.github/wo
 
 ![Settings, About & licences di MUC PDF Editor](docs/muc/screenshot-about.png)
 
+- Di aplikasi, bagian "Based on Stirling-PDF" dan daftar lisensi pada **Settings → About & licences** di-blur. Tombol **Open licences** membukanya setelah izin administrator Windows (jendela yang sama seperti "Run as administrator"). Semua teks lisensi juga ada sebagai file di folder `licenses\` pada folder instalasi.
 - **Berbasis Stirling-PDF 2.9.2** © 2025 Stirling PDF Inc., dirilis dengan [MIT License](LICENSE). Stirling-PDF dipakai sebagai dasar, lalu disesuaikan dengan kebutuhan dan fungsi internal MUC Consulting: alat yang tidak diperlukan dihapus, berjalan offline tanpa akun, OCR bahasa Indonesia dan Inggris, kompresi untuk keperluan submit dokumen, serta tampilan sesuai identitas MUC. Hak cipta dan teks lisensi Stirling-PDF dipertahankan dan juga ditampilkan di aplikasi (**Settings → About & licences**).
 - Fork ini **hanya memuat bagian MIT**. Folder Stirling-PDF yang berlisensi komersial (`app/proprietary`, `engine`, `frontend/src/proprietary`, `frontend/src/desktop`, `frontend/src/saas`) telah dihapus.
 - **Tesseract OCR** 5.4.0 dan data bahasanya: Apache License 2.0 (lisensinya ikut di folder `tesseract\licenses\` di dalam aplikasi).

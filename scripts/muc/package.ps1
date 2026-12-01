@@ -103,6 +103,29 @@ Invoke-Native 'jpackage' {
 Copy-Item -Recurse "$root\build\tesseract" "$out\MUC PDF Engine\tesseract"
 if (-not (Test-Path "$out\MUC PDF Engine\tesseract\tesseract.exe")) { throw "Tesseract was not copied into the engine" }
 
+# 4b. Licence files in the installation folder (licenses\). The licence details in Settings > About
+# are locked behind an administrator prompt, so the MIT notice of Stirling-PDF must also be here.
+$licences = "$out\licenses"
+New-Item -ItemType Directory -Force $licences | Out-Null
+Copy-Item "$root\LICENSE" "$licences\Stirling-PDF-LICENSE.txt"
+Copy-Item "$root\frontend\src\assets\3rdPartyLicenses.json" "$licences\third-party-interface.json"
+Copy-Item "$root\app\core\src\main\resources\static\3rdPartyLicenses.json" "$licences\third-party-engine.json"
+@"
+MUC PDF Editor - licences
+=========================
+MUC PDF Editor is an internal build of PT Multi Utama Consultindo (MUC Consulting), based on
+Stirling-PDF (c) 2025 Stirling PDF Inc. Only the MIT-licensed parts of Stirling-PDF are included.
+
+Stirling-PDF-LICENSE.txt     licence of Stirling-PDF (MIT)
+third-party-interface.json   components of the app window (name, version, licence)
+third-party-engine.json      components of the PDF engine (name, version, licence)
+
+Other components carry their licences in their own folders:
+resources\engine\tesseract\licenses\   Tesseract OCR (Apache License 2.0)
+resources\engine\runtime\legal\        Java runtime (OpenJDK)
+LICENSE.electron.txt, LICENSES.chromium.html   Electron and Chromium
+"@ | Out-File -Encoding utf8 "$licences\README.txt"
+
 # 5. Desktop window (Electron) + Windows installer (NSIS), with the engine as a resource
 $appVersion = "$version-$MucBuild"
 Push-Location "$root\desktop"

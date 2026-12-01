@@ -1876,6 +1876,8 @@ steps = "{{count}} langkah"
 unnamed = "Otomatisasi Tanpa Nama"
 
 [automation.suggested]
+maskScanned = "Mask Data Klien (scan)"
+maskScannedDesc = "Membaca halaman scan dengan OCR (Indonesia dan Inggris), lalu menutup NIK, NPWP, nomor pajak lain, nama perusahaan, dan nama orang dengan kotak hitam. Halaman menjadi gambar."
 emailPreparation = "Persiapan Email"
 emailPreparationDesc = "Mengoptimalkan PDF untuk distribusi email dengan mengompresi file, membagi dokumen besar menjadi potongan 20MB untuk kompatibilitas email, dan menghapus metadata demi privasi."
 prePublishSanitization = "Sanitisasi Pra-publikasi"
@@ -8540,3 +8542,61 @@ description = "Google API Key untuk Google Picker API dari Google Cloud Console"
 [provider.googledrive.appId]
 label = "App ID"
 description = "Google Drive App ID dari Google Cloud Console"
+
+[home.maskData]
+desc = "Sembunyikan data klien seperti NIK, NPWP, dan nama sebelum PDF dibagikan"
+tags = "mask,masking,sembunyikan,rahasia,klien,nik,npwp,nitku,faktur,pajak,privasi,redact,samarkan"
+title = "Mask Data"
+
+[maskData]
+clientNames = "Nama klien"
+clientNamesDesc = "Satu per baris. Hanya untuk proses ini, tidak disimpan."
+clientNamesPlaceholder = "PT Contoh Sejahtera"
+customTerms = "Teks lain"
+customTermsDesc = "Kata persis yang ditutup, satu per baris."
+find = "Data yang dicari"
+results = "Berkas yang sudah di-mask"
+style = "Gaya masking"
+submit = "Mask data"
+toImage = "Jadikan halaman gambar"
+toImageDesc = "Paling aman, juga untuk scan. Teks tidak bisa diseleksi lagi."
+
+[maskData.error]
+failed = "Terjadi kesalahan saat melakukan masking pada PDF."
+
+[maskData.review]
+count = "{{count}} data ditemukan. Hapus centang yang tidak perlu ditutup."
+error = "Pemindaian gagal. Masking tetap bisa dijalankan tanpa tinjauan."
+hint = "Periksa temuan sebelum masking."
+manyFiles = "Tinjauan hanya untuk satu berkas. Bila beberapa berkas, semua temuan ditutup."
+none = "Tidak ada yang ditemukan dengan pengaturan ini."
+rescan = "Pindai ulang"
+scan = "Pindai"
+where = "Halaman {{pages}}, {{count}}x"
+
+[maskData.steps]
+review = "Tinjau"
+settings = "Pengaturan"
+
+[maskData.styles]
+box = "Kotak hitam"
+boxDesc = "Ditutup kotak hitam. Pilihan paling aman."
+label = "Label"
+labelDesc = "Diganti label seperti [NPWP-1]. Nilai yang sama mendapat label yang sama."
+partial = "Sebagian"
+partialDesc = "Hanya sebagian yang terlihat, misalnya 3175 •••• •••• 0001."
+
+[maskData.types]
+company = "Nama perusahaan"
+email = "Email"
+fakturPajak = "Nomor faktur pajak"
+kodeBilling = "Kode billing"
+nib = "NIB"
+nik = "NIK"
+nitku = "NITKU"
+nopPbb = "NOP PBB"
+npwp = "NPWP"
+ntpn = "NTPN"
+person = "Nama orang"
+phone = "Nomor HP"
+rekening = "Nomor rekening"

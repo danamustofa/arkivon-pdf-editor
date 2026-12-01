@@ -19,6 +19,7 @@ export const CORE_REGULAR_TOOL_IDS = [
   'changePermissions',
   'watermark',
   'sanitize',
+  'maskData',
   'split',
   'merge',
   'convert',

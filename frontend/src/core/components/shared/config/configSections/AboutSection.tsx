@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Accordion, Anchor, Badge, Code, Divider, Group, ScrollArea, Stack, Table, Text, Title, useMantineColorScheme } from '@mantine/core';
+import { Accordion, Anchor, Badge, Button, Code, Divider, Group, ScrollArea, Stack, Table, Text, Title, useMantineColorScheme } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { useAppConfig } from '@app/contexts/AppConfigContext';
 import { useLogoAssets } from '@app/hooks/useLogoAssets';
@@ -47,6 +47,11 @@ const COPY = {
     versionCol: 'Version',
     licenceCol: 'Licence',
     notAvailable: 'The list is not available.',
+    lockedTitle: 'Licence details are locked',
+    lockedHint: 'Administrator permission is needed. The licence files are also in the licenses folder of the installation.',
+    openLicences: 'Open licences',
+    unlockFailed: 'Not opened. Administrator permission was not given.',
+    appOnly: 'Open MUC PDF Editor to view this part.',
   },
   id: {
     title: 'Tentang MUC PDF Editor',
@@ -76,6 +81,11 @@ const COPY = {
     versionCol: 'Versi',
     licenceCol: 'Lisensi',
     notAvailable: 'Daftar tidak tersedia.',
+    lockedTitle: 'Detail lisensi dikunci',
+    lockedHint: 'Perlu izin administrator. File lisensinya juga ada di folder licenses pada instalasi.',
+    openLicences: 'Buka lisensi',
+    unlockFailed: 'Tidak dibuka. Izin administrator tidak diberikan.',
+    appOnly: 'Buka MUC PDF Editor untuk melihat bagian ini.',
   },
 };
 
@@ -143,6 +153,11 @@ const LicenseTable = ({ entries, c }: { entries: LicenseEntry[]; c: Copy }) => (
   </ScrollArea.Autosize>
 );
 
+// MUC: the "Based on Stirling-PDF" part and the licences are blurred until an administrator
+// approves in the Windows prompt (desktop app). Kept until the app closes; a display lock only,
+// the licence files stay in the installation folder.
+let licencesUnlocked = import.meta.env.DEV;
+
 const AboutSection: React.FC = () => {
   const { config } = useAppConfig();
   const { i18n } = useTranslation();
@@ -151,6 +166,25 @@ const AboutSection: React.FC = () => {
   const { wordmark } = useLogoAssets();
   const frontend = useMemo(() => listOf(frontendLicenses), []);
   const [backend, setBackend] = useState<LicenseEntry[] | null>(null);
+  const [unlocked, setUnlocked] = useState(licencesUnlocked);
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockFailed, setUnlockFailed] = useState(false);
+  const canUnlock = typeof window.mucDesktop?.unlockLicences === 'function';
+
+  const openLicences = async () => {
+    setUnlocking(true);
+    setUnlockFailed(false);
+    try {
+      const ok = (await window.mucDesktop?.unlockLicences()) === true;
+      licencesUnlocked = ok;
+      setUnlocked(ok);
+      setUnlockFailed(!ok);
+    } catch {
+      setUnlockFailed(true);
+    } finally {
+      setUnlocking(false);
+    }
+  };
 
   useEffect(() => {
     // served by the local backend (same origin)
@@ -196,6 +230,13 @@ const AboutSection: React.FC = () => {
 
       <Divider />
 
+      <div style={{ position: 'relative' }}>
+      <Stack
+        gap="lg"
+        inert={!unlocked}
+        aria-hidden={!unlocked}
+        style={unlocked ? undefined : { filter: 'blur(6px)', userSelect: 'none', pointerEvents: 'none' }}
+      >
       <div>
         <Title order={5}>{c.basedTitle}</Title>
         <Text size="sm" mt={4}>
@@ -236,6 +277,31 @@ const AboutSection: React.FC = () => {
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
+      </Stack>
+      {!unlocked && (
+        <Stack
+          gap="xs"
+          align="center"
+          justify="center"
+          style={{ position: 'absolute', inset: 0, textAlign: 'center', padding: 'var(--space-md)' }}
+        >
+          <Text fw={600}>{c.lockedTitle}</Text>
+          <Text size="sm" c="dimmed" maw={420}>
+            {canUnlock ? c.lockedHint : c.appOnly}
+          </Text>
+          {canUnlock && (
+            <Button mt="xs" onClick={openLicences} loading={unlocking}>
+              {c.openLicences}
+            </Button>
+          )}
+          {unlockFailed && (
+            <Text size="xs" c="red">
+              {c.unlockFailed}
+            </Text>
+          )}
+        </Stack>
+      )}
+      </div>
     </Stack>
   );
 };

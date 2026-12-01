@@ -38,6 +38,12 @@
       "district-pro-400.woff2",
       "district-pro-600.woff2"
     ],
+    "extraFiles": [
+      {
+        "from": "../build/muc/licenses",
+        "to": "licenses"
+      }
+    ],
     "extraResources": [
       {
         "from": "../build/muc/MUC PDF Engine",

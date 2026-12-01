@@ -17,6 +17,38 @@ export function useSuggestedAutomations(): SuggestedAutomation[] {
   const suggestedAutomations = useMemo<SuggestedAutomation[]>(() => {
     const now = new Date().toISOString();
     return [
+      // MUC: scans have no text until OCR; masking then turns the pages into images, so the
+      // scanned digits under the boxes are gone too
+      {
+        id: "mask-scanned-pdf",
+        name: t("automation.suggested.maskScanned", "Mask Client Data (scans)"),
+        description: t("automation.suggested.maskScannedDesc", "Reads scanned pages with OCR (Indonesian and English), then covers NIK, NPWP, other tax numbers, company and person names with black boxes. Pages become images."),
+        operations: [
+          {
+            operation: "ocr",
+            parameters: {
+              languages: ['ind', 'eng'],
+              ocrType: 'skip-text',
+              ocrRenderType: 'hocr',
+              additionalOptions: [],
+            }
+          },
+          {
+            operation: "maskData",
+            parameters: {
+              dataTypes: ['nik', 'npwp', 'nitku', 'fakturPajak', 'nopPbb', 'ntpn', 'kodeBilling', 'nib', 'rekening', 'email', 'phone', 'company', 'person'],
+              clientNames: '',
+              customTerms: '',
+              excludeValues: [],
+              maskStyle: 'box',
+              convertPDFToImage: true,
+            }
+          }
+        ],
+        createdAt: now,
+        updatedAt: now,
+        icon: PrivacyIcon,
+      },
       {
         id: "secure-pdf-ingestion",
         name: t("automation.suggested.securePdfIngestion", "Secure PDF Ingestion"),

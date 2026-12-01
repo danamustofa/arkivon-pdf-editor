@@ -32,6 +32,10 @@ function Get-Tree([int]$rootPid) {
 
 if (Test-Engine) { throw "something already answers on port $Port; stop it first" }
 
+# the licence details in About are locked, so the MIT notice of Stirling-PDF must ship as a file
+$licenceFile = Join-Path (Split-Path $DesktopExe) 'licenses\Stirling-PDF-LICENSE.txt'
+Test-Check 'licence files are in the installation folder' ((Test-Path $licenceFile) -and ((Get-Content $licenceFile -Raw) -match 'Stirling PDF Inc')) $licenceFile
+
 $saved = $env:ELECTRON_RUN_AS_NODE; $env:ELECTRON_RUN_AS_NODE = $null # VS Code sets it; the fuse ignores it anyway
 $proc = Start-Process -FilePath $DesktopExe -PassThru
 $env:ELECTRON_RUN_AS_NODE = $saved

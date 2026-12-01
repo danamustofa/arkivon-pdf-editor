@@ -48,6 +48,8 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   // Content manipulation
   '/sanitize': 'sanitize',
   '/sanitize-pdf': 'sanitize',
+  '/mask-data': 'maskData',
+  '/mask-pdf': 'maskData',
   '/ocr': 'ocr',
   '/ocr-pdf': 'ocr',
   '/watermark': 'watermark',

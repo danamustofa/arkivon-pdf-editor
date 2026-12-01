@@ -1865,6 +1865,8 @@ steps = "{{count}} steps"
 unnamed = "Unnamed Automation"
 
 [automation.suggested]
+maskScanned = "Mask Client Data (scans)"
+maskScannedDesc = "Reads scanned pages with OCR (Indonesian and English), then covers NIK, NPWP, other tax numbers, company and person names with black boxes. Pages become images."
 emailPreparation = "Email Preparation"
 emailPreparationDesc = "Optimises PDFs for email distribution by compressing files, splitting large documents into 20MB chunks for email compatibility, and removing metadata for privacy."
 prePublishSanitization = "Pre-publish Sanitization"
@@ -8540,3 +8542,61 @@ description = "Google API Key for Google Picker API from Google Cloud Console"
 [provider.googledrive.appId]
 label = "App ID"
 description = "Google Drive App ID from Google Cloud Console"
+
+[home.maskData]
+desc = "Hide client data such as NIK, NPWP and names before sharing a PDF"
+tags = "mask,masking,redact,hide,confidential,client,nik,npwp,nitku,faktur,tax,privacy,anonymise"
+title = "Mask Data"
+
+[maskData]
+clientNames = "Client names"
+clientNamesDesc = "One per line. Used for this run only, not saved."
+clientNamesPlaceholder = "PT Contoh Sejahtera"
+customTerms = "Other text"
+customTermsDesc = "Exact words to mask, one per line."
+find = "Data to find"
+results = "Masked files"
+style = "Mask style"
+submit = "Mask data"
+toImage = "Turn pages into images"
+toImageDesc = "Safest, also for scans. Text can no longer be selected."
+
+[maskData.error]
+failed = "An error occurred while masking the PDF."
+
+[maskData.review]
+count = "{{count}} values found. Untick what should stay."
+error = "The scan failed. You can still mask without a review."
+hint = "Check what was found before masking."
+manyFiles = "Review works on one file at a time. With several files, everything found is masked."
+none = "Nothing found with these settings."
+rescan = "Scan again"
+scan = "Scan"
+where = "Page {{pages}}, {{count}}x"
+
+[maskData.steps]
+review = "Review"
+settings = "Settings"
+
+[maskData.styles]
+box = "Black box"
+boxDesc = "Covered by a black box. The safest choice."
+label = "Label"
+labelDesc = "Replaced by a label such as [NPWP-1]. The same value gets the same label."
+partial = "Partial"
+partialDesc = "Only part stays visible, for example 3175 •••• •••• 0001."
+
+[maskData.types]
+company = "Company names"
+email = "Email"
+fakturPajak = "Tax invoice number"
+kodeBilling = "Billing code"
+nib = "NIB"
+nik = "NIK"
+nitku = "NITKU"
+nopPbb = "NOP PBB"
+npwp = "NPWP"
+ntpn = "NTPN"
+person = "Person names"
+phone = "Phone number"
+rekening = "Bank account number"
