@@ -33,12 +33,27 @@ interface GeneralSectionProps {
   hideAdminBanner?: boolean;
 }
 
+// MUC: set by the desktop app's preload (desktop/preload.js); absent in a browser
+declare global {
+  interface Window {
+    mucDesktop?: {
+      getWindowSize: () => Promise<string | null>;
+      setWindowSize: (size: string) => Promise<string | null>;
+    };
+  }
+}
+
 // MUC: no "enable login / enterprise features" banner and no update check (updates come from IT Support)
 const GeneralSection: React.FC<GeneralSectionProps> = ({ hideTitle = false, hideUpdateSection = true, hideAdminBanner = true }) => {
   const { t } = useTranslation();
   const { preferences, updatePreference } = usePreferences();
   const { config } = useAppConfig();
   const [fileLimitInput, setFileLimitInput] = useState<number | string>(preferences.autoUnzipFileLimit);
+  // desktop app only: "4:3", "16:9", "full", or "custom" after the user dragged the edges
+  const [windowSize, setWindowSize] = useState<string | null>(null);
+  useEffect(() => {
+    window.mucDesktop?.getWindowSize().then((size) => setWindowSize(size ?? null)).catch(() => {});
+  }, []);
   const [bannerDismissed, setBannerDismissed] = useState(() => {
     // Check localStorage on mount
     return localStorage.getItem(BANNER_DISMISSED_KEY) === "true";
@@ -294,6 +309,31 @@ const GeneralSection: React.FC<GeneralSectionProps> = ({ hideTitle = false, hide
               ]}
             />
           </div>
+          {windowSize !== null && (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div>
+                <Text fw={500} size="sm">
+                  {t("settings.general.windowSize", "Window size")}
+                </Text>
+                <Text size="xs" c="dimmed" mt={4}>
+                  {t("settings.general.windowSizeDescription", "Size of the app window. A size you drag it to is remembered.")}
+                </Text>
+              </div>
+              <SegmentedControl
+                value={windowSize}
+                onChange={async (val: string) => {
+                  setWindowSize(val);
+                  const applied = await window.mucDesktop?.setWindowSize(val);
+                  if (applied) setWindowSize(applied);
+                }}
+                data={[
+                  { label: "4:3", value: "4:3" },
+                  { label: "16:9", value: "16:9" },
+                  { label: t("settings.general.windowSizeFull", "Full screen"), value: "full" },
+                ]}
+              />
+            </div>
+          )}
           {/* MUC: "hide unavailable tools/conversions" toggles removed; always on (preferencesService) */}
           <Tooltip
             label={t(

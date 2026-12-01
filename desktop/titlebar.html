@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'" />
+    <title>MUC PDF Editor</title>
+    <style>
+      /* MUC: the strip above the app. It moves the window; Windows draws the minimize, maximize and
+         close buttons over its right end (titleBarOverlay in main.js). The logo and name show only
+         in the 4:3 and 16:9 window sizes, not in full screen (main.js toggles .full). */
+      @font-face { font-family: 'District Pro'; src: url('district-pro-600.woff2') format('woff2'); font-weight: 600; }
+      html, body { margin: 0; height: 100%; background: #f6f8fb; }
+      body {
+        -webkit-app-region: drag;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-left: 14px;
+        font-family: 'District Pro', 'Segoe UI', sans-serif;
+      }
+      img { height: 20px; width: auto; -webkit-user-drag: none; }
+      span { font-size: 13px; font-weight: 600; color: #14233b; }
+      body.full img, body.full span { display: none; }
+    </style>
+  </head>
+  <body>
+    <img src="splash-logo.png" alt="MUC Consulting" />
+    <span>PDF Editor</span>
+  </body>
+</html>

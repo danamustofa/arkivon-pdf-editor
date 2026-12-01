@@ -84,6 +84,8 @@ MUC PDF Editor dipasang dengan installer biasa, seperti aplikasi Windows lainnya
 
 Buka **MUC PDF Editor** dari shortcut. Layar pembuka MUC tampil selama mesin PDF menyala (sekitar 10 sampai 20 detik), lalu aplikasi terbuka di jendelanya sendiri. Menutup jendela juga menghentikan mesinnya, jadi tidak ada proses yang tertinggal di latar.
 
+Jendela dibuka dalam ukuran **4:3**, tidak memenuhi layar, supaya berkas mudah di-drag and drop dari aplikasi lain. Ukurannya bisa diganti di **Settings → General → Window size** (4:3, 16:9, atau Full screen), dan ukuran hasil geseran tepi jendela diingat untuk pembukaan berikutnya. Jendela digeser lewat strip tipis di bagian atas.
+
 ### Memperbarui dan mencopot
 
 - **Memperbarui:** jalankan installer versi baru; versi lama diganti otomatis.

@@ -112,6 +112,7 @@ try {
     if (-not (Test-Path 'node_modules\electron\dist\electron.exe')) {
         Invoke-Native 'electron install' { node node_modules\electron\install.js }
     }
+    Invoke-Native 'window size test' { node windowSize.test.js }
     $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false' # no code-signing certificate yet
     Invoke-Native 'electron-builder' { npx electron-builder --win nsis --publish=never "-c.extraMetadata.version=$appVersion" }
 } finally { Pop-Location }

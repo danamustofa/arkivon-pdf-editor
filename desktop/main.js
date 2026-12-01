@@ -3,10 +3,12 @@
 // installed program instead of a browser tab. Hardening follows the MUC Tad build: no Node.js in
 // the page, sandboxed renderer, no navigation away, no permissions, no spell-check downloads, and
 // every request that is not to this laptop is cancelled.
-const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, dialog, ipcMain, screen, session, shell } = require('electron');
 const { spawn, execFile } = require('child_process');
+const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const { presetBounds } = require('./windowSize');
 
 const PORT = 8766; // must match -Dserver.port in package.ps1
 const ENGINE_ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -20,8 +22,66 @@ app.setPath('userData', path.join(app.getPath('appData'), 'MUC PDF'));
 
 let engine = null;
 let mainWindow = null;
+let appView = null; // the app page, below the title strip
 let splash = null;
 let quitting = false;
+
+// window size: a preset from Settings > General, or the size the user dragged it to
+const TITLEBAR_HEIGHT = 32;
+const WINDOW_SIZES = ['4:3', '16:9', 'full'];
+const stateFile = () => path.join(app.getPath('userData'), 'window-state.json');
+let windowState = { size: '4:3' };
+
+function readWindowState() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
+    if (saved && [...WINDOW_SIZES, 'custom'].includes(saved.size)) windowState = saved;
+  } catch { /* first launch or unreadable: the 4:3 default */ }
+}
+
+function saveWindowState() {
+  try { fs.writeFileSync(stateFile(), JSON.stringify(windowState)); } catch { /* not critical */ }
+}
+
+// a remembered position is used only while it is still on one of the connected screens
+function isOnScreen(b) {
+  return screen.getAllDisplays().some(({ workArea: a }) =>
+    b.x >= a.x - 40 && b.y >= a.y - 40 && b.x + b.width <= a.x + a.width + 40 && b.y + TITLEBAR_HEIGHT <= a.y + a.height);
+}
+
+function currentWindowSize() {
+  return mainWindow && mainWindow.isMaximized() ? 'full' : windowState.size;
+}
+
+function applyWindowSize(size) {
+  windowState = { size };
+  if (size === 'full') {
+    mainWindow.maximize();
+  } else {
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    mainWindow.setBounds(presetBounds(size, screen.getDisplayMatching(mainWindow.getBounds()).workArea));
+  }
+  saveWindowState();
+}
+
+function layoutAppView() {
+  if (!mainWindow || !appView) return;
+  const [width, height] = mainWindow.getContentSize();
+  appView.setBounds({ x: 0, y: TITLEBAR_HEIGHT, width, height: Math.max(0, height - TITLEBAR_HEIGHT) });
+}
+
+// only the app page itself may change the window size, and only to a known preset
+function fromAppPage(event) {
+  if (!appView || event.sender !== appView.webContents) return false;
+  try { return new URL(event.senderFrame.url).origin === APP_ORIGIN; } catch { return false; }
+}
+
+ipcMain.handle('muc:get-window-size', (event) => (fromAppPage(event) ? currentWindowSize() : null));
+ipcMain.handle('muc:set-window-size', (event, size) => {
+  if (!fromAppPage(event) || !WINDOW_SIZES.includes(size) || !mainWindow) return null;
+  applyWindowSize(size);
+  return currentWindowSize();
+});
 
 const isLocalHost = (host) => host === '127.0.0.1' || host === 'localhost' || host === '[::1]';
 
@@ -130,29 +190,64 @@ function createSplash() {
 }
 
 function createMainWindow() {
+  readWindowState();
+  const startSize = windowState.size === 'custom' ? '4:3' : windowState.size;
+  const bounds = windowState.bounds && isOnScreen(windowState.bounds)
+    ? windowState.bounds
+    : presetBounds(startSize, screen.getPrimaryDisplay().workArea);
   mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
+    ...bounds,
     minWidth: 960,
     minHeight: 640,
     show: false,
     title: 'MUC PDF Editor',
     backgroundColor: '#f6f8fb', // the window and taskbar use the exe icon set by electron-builder
+    // no dark Windows title bar: a light strip (titlebar.html) moves the window and Windows draws
+    // its own minimize, maximize and close buttons over the right end of it
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#f6f8fb', symbolColor: '#14233b', height: TITLEBAR_HEIGHT },
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, devTools: false },
+  });
+  appView = new WebContentsView({
     webPreferences: {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
       spellcheck: false,
       devTools: !app.isPackaged,
+      preload: path.join(__dirname, 'preload.js'),
     },
   });
-  mainWindow.once('ready-to-show', () => {
-    if (splash) { splash.destroy(); splash = null; }
-    mainWindow.maximize();
-    mainWindow.show();
+  mainWindow.contentView.addChildView(appView);
+  layoutAppView();
+  mainWindow.on('resize', layoutAppView);
+  // the user dragged the edges: remember that size (a preset in Settings replaces it again)
+  mainWindow.on('resized', () => { if (!mainWindow.isMaximized()) windowState.size = 'custom'; });
+  mainWindow.on('focus', () => appView && appView.webContents.focus());
+  // logo and name in the strip only in the 4:3 and 16:9 sizes, not when maximised
+  const syncTitlebar = () => mainWindow && mainWindow.webContents
+    .executeJavaScript(`document.body.classList.toggle('full', ${mainWindow.isMaximized()})`)
+    .catch(() => {});
+  mainWindow.on('maximize', syncTitlebar);
+  mainWindow.on('unmaximize', syncTitlebar);
+  mainWindow.webContents.on('did-finish-load', syncTitlebar);
+  mainWindow.on('close', () => {
+    windowState.maximized = mainWindow.isMaximized();
+    if (!windowState.maximized) windowState.bounds = mainWindow.getBounds();
+    saveWindowState();
   });
-  mainWindow.on('closed', () => { mainWindow = null; });
-  mainWindow.loadURL(APP_URL);
+  const showApp = () => {
+    if (!mainWindow || mainWindow.isVisible()) return;
+    if (splash) { splash.destroy(); splash = null; }
+    if (windowState.size === 'full' || windowState.maximized) mainWindow.maximize();
+    mainWindow.show();
+    appView.webContents.focus();
+  };
+  appView.webContents.once('did-finish-load', showApp);
+  appView.webContents.once('did-fail-load', showApp);
+  mainWindow.on('closed', () => { mainWindow = null; appView = null; });
+  mainWindow.loadFile(path.join(__dirname, 'titlebar.html'));
+  appView.webContents.loadURL(APP_URL);
 }
 
 if (!app.requestSingleInstanceLock()) {

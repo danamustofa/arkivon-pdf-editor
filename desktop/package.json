@@ -30,6 +30,9 @@
     },
     "files": [
       "main.js",
+      "preload.js",
+      "windowSize.js",
+      "titlebar.html",
       "splash.html",
       "splash-logo.png",
       "district-pro-400.woff2",

@@ -1,11 +1,10 @@
 import React, { useEffect } from 'react';
-import { Container, Button, Group, useMantineColorScheme, ActionIcon, Tooltip } from '@mantine/core';
+import { Container, Button, ActionIcon, Tooltip } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
 import LocalIcon from '@app/components/shared/LocalIcon';
 import { useTranslation } from 'react-i18next';
 import { useFileHandler } from '@app/hooks/useFileHandler';
 import { useFilesModalContext } from '@app/contexts/FilesModalContext';
-import { useLogoAssets } from '@app/hooks/useLogoAssets';
 import { useFileManager } from '@app/hooks/useFileManager';
 import { useFileActionTerminology } from '@app/hooks/useFileActionTerminology';
 import { useFileActionIcons } from '@app/hooks/useFileActionIcons';
@@ -17,11 +16,9 @@ import { openFilesFromDisk } from '@app/services/openFilesFromDisk';
 const LandingPage = () => {
   const { addFiles } = useFileHandler();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const { colorScheme } = useMantineColorScheme();
   const { t } = useTranslation();
   const { openFilesModal } = useFilesModalContext();
   const [isUploadHover, setIsUploadHover] = React.useState(false);
-  const { wordmark } = useLogoAssets();
   const { loadRecentFiles } = useFileManager();
   const [hasRecents, setHasRecents] = React.useState<boolean>(false);
   const [mobileUploadModalOpen, setMobileUploadModalOpen] = React.useState(false);
@@ -127,15 +124,7 @@ const LandingPage = () => {
 
           {/* Centered content container */}
           <div className="flex flex-col items-center gap-4 flex-none w-full">
-            {/* Stirling PDF Branding */}
-            <Group gap="xs" align="center">
-              <img
-                src={colorScheme === 'dark' ? wordmark.white : wordmark.grey}
-                alt="MUC PDF Editor"
-                style={{ height: '2.2rem', width: 'auto' }}
-              />
-            </Group>
-
+            {/* MUC: no logo in the upload area; the window strip shows it */}
             {/* Add Files + Native Upload Buttons */}
             <div
               style={{

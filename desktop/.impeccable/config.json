@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "splash.html"
+        ],
+        "createdAt": "2026-11-30T13:38:09.906Z",
+        "reason": "Claude: indeterminate loading bar on the startup splash while the PDF engine boots (no scrolling content); prefers-reduced-motion stops it"
+      }
+    ]
+  }
+}
