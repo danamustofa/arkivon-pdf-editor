@@ -28,9 +28,14 @@ $files = @(
     'SHA256SUMS.txt'
 ) | ForEach-Object { Join-Path $out $_ }
 foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Release file missing: $f" } }
-$exe = $files[0]
-$sum = (Get-Content (Join-Path $out 'SHA256SUMS.txt') -Raw).Split(' ')[0].Trim()
-if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLower() -ne $sum) { throw "SHA256SUMS.txt does not match $exe" }
+# every file listed in SHA256SUMS.txt (installer and blockmap) must match before anything is sent
+$sums = Get-Content (Join-Path $out 'SHA256SUMS.txt') | Where-Object { $_ -match '^([0-9a-f]{64})\s+(\S+)$' } |
+    ForEach-Object { [pscustomobject]@{ Hash = $Matches[1]; Name = $Matches[2] } }
+foreach ($need in $files[0..1] | ForEach-Object { Split-Path $_ -Leaf }) {
+    $entry = $sums | Where-Object Name -eq $need
+    if (-not $entry) { throw "SHA256SUMS.txt has no line for $need" }
+    if ((Get-FileHash (Join-Path $out $need) -Algorithm SHA256).Hash.ToLower() -ne $entry.Hash) { throw "SHA256SUMS.txt does not match $need" }
+}
 
 $temp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [System.IO.Path]::GetTempPath() }
 $cleanup = @()

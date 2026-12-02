@@ -162,7 +162,9 @@ foreach ($f in "$setup.blockmap", "$out\desktop\latest.yml") {
     Copy-Item $f $out
 }
 $hash = (Get-FileHash "$out\Arkivon-PDF-Editor-Setup-$appVersion.exe" -Algorithm SHA256).Hash.ToLower()
-"$hash  Arkivon-PDF-Editor-Setup-$appVersion.exe" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
+$mapHash = (Get-FileHash "$out\Arkivon-PDF-Editor-Setup-$appVersion.exe.blockmap" -Algorithm SHA256).Hash.ToLower()
+@("$hash  Arkivon-PDF-Editor-Setup-$appVersion.exe", "$mapHash  Arkivon-PDF-Editor-Setup-$appVersion.exe.blockmap") |
+    Out-File -Encoding ascii "$out\SHA256SUMS.txt"
 Write-Host "Done: $out\Arkivon-PDF-Editor-Setup-$appVersion.exe"
 Write-Host "SHA-256: $hash"
 Write-Host "Release files: Arkivon-PDF-Editor-Setup-$appVersion.exe, .exe.blockmap, latest.yml, SHA256SUMS.txt"
