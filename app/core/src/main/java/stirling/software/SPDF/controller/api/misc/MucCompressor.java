@@ -4,19 +4,29 @@ import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
 import java.awt.image.ComponentColorModel;
 import java.awt.image.DataBuffer;
+import java.awt.image.DataBufferByte;
+import java.awt.image.Raster;
 import java.awt.image.WritableRaster;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 
@@ -31,7 +41,9 @@ import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.cos.COSDictionary;
 import org.apache.pdfbox.cos.COSInteger;
 import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.cos.COSNull;
 import org.apache.pdfbox.cos.COSObject;
+import org.apache.pdfbox.cos.COSObjectKey;
 import org.apache.pdfbox.cos.COSStream;
 import org.apache.pdfbox.cos.COSString;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -60,6 +72,11 @@ import lombok.extern.slf4j.Slf4j;
  * scanned text sharp. Pages that are heavy vector art without selectable text (text printed as
  * outlines) are rendered at 150 dpi into a 16-colour lossless image. Every change is kept only
  * when it makes that image or page smaller.
+ *
+ * <p>PDFBox documents are not thread-safe, so reading and writing the document stays on the
+ * calling thread. Only the pure pixel work (decoding and encoding images, quantising and
+ * compressing rendered pages) runs on worker threads, and results are written back in the
+ * original order, so the output is the same as a single-threaded run.
  */
 @Slf4j
 final class MucCompressor {
@@ -68,6 +85,10 @@ final class MucCompressor {
     static final int RASTER_COLORS = 16;
     static final long RASTER_MIN_CONTENT_BYTES = 150 * 1024;
     static final int RASTER_MAX_TEXT_CHARS = 20;
+
+    /** Leaves one core for the app; at most 6, since every job holds a decoded page or image. */
+    static final int THREADS =
+            Math.max(1, Math.min(Runtime.getRuntime().availableProcessors() - 1, 6));
 
     record Result(int layersRemoved, int imagesRecompressed, int pagesRasterized) {}
 
@@ -89,16 +110,81 @@ final class MucCompressor {
     }
 
     static Result compress(PDDocument doc, int level) throws IOException {
+        long t0 = System.nanoTime();
         int layers = pruneUnusedLayers(doc);
-        int pages = rasterizeOutlinePages(doc);
-        int images = recompressImages(doc, jpegQuality(level));
-        log.info(
-                "MUC compression: {} unused layers removed, {} images re-encoded, {} pages"
-                        + " rasterized",
-                layers,
-                images,
-                pages);
-        return new Result(layers, images, pages);
+        long t1 = System.nanoTime();
+        AtomicInteger n = new AtomicInteger();
+        ExecutorService pool =
+                Executors.newFixedThreadPool(
+                        THREADS,
+                        r -> {
+                            Thread t = new Thread(r, "muc-compress-" + n.incrementAndGet());
+                            t.setDaemon(true);
+                            return t;
+                        });
+        try {
+            int pages = rasterizeOutlinePages(doc, new Ordered(pool));
+            long t2 = System.nanoTime();
+            int images = recompressImages(doc, jpegQuality(level), new Ordered(pool));
+            long t3 = System.nanoTime();
+            log.info(
+                    "MUC compression: {} unused layers removed ({} ms), {} pages rasterized ({} ms),"
+                            + " {} images re-encoded ({} ms), {} threads",
+                    layers,
+                    (t1 - t0) / 1_000_000,
+                    pages,
+                    (t2 - t1) / 1_000_000,
+                    images,
+                    (t3 - t2) / 1_000_000,
+                    THREADS);
+            return new Result(layers, images, pages);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    /**
+     * Runs jobs on the pool, at most {@link #THREADS} at a time, and hands each result to its
+     * writer on the calling thread in submission order. A failed job leaves its page or image
+     * as it was, as the single-threaded code did.
+     */
+    private static final class Ordered {
+        interface Writer<T> {
+            void write(T result) throws IOException;
+        }
+
+        private record Job<T>(Future<T> future, Writer<T> writer, String what) {
+            void finish() {
+                try {
+                    T result = future.get();
+                    if (result != null) writer.write(result);
+                } catch (ExecutionException e) {
+                    if (e.getCause() instanceof Error error) throw error;
+                    log.debug("{} left as is: {}", what, e.getCause().getMessage());
+                } catch (IOException | RuntimeException e) {
+                    log.debug("{} left as is: {}", what, e.getMessage());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("compression interrupted", e);
+                }
+            }
+        }
+
+        private final ExecutorService pool;
+        private final ArrayDeque<Job<?>> pending = new ArrayDeque<>();
+
+        Ordered(ExecutorService pool) {
+            this.pool = pool;
+        }
+
+        <T> void submit(Callable<T> work, Writer<T> writer, String what) {
+            if (pending.size() >= THREADS) pending.poll().finish(); // bounds memory in flight
+            pending.add(new Job<>(pool.submit(work), writer, what));
+        }
+
+        void finishAll() {
+            while (!pending.isEmpty()) pending.poll().finish();
+        }
     }
 
     // ---- unused layers -------------------------------------------------------------------
@@ -114,16 +200,24 @@ final class MucCompressor {
         COSArray ocgs = ocp == null ? null : ocp.getCOSArray(COSName.OCGS);
         if (ocgs == null || ocgs.size() == 0) return 0;
 
-        // everything reachable from the catalog except the layer list itself
-        Set<COSBase> used = Collections.newSetFromMap(new IdentityHashMap<>());
+        // everything reachable from the catalog except the layer list itself. Indirect objects are
+        // also recorded by object number, so an unused layer is recognised without loading it:
+        // loading all 395,444 of the test file filled a 4 GB heap and took 159 s, mostly in
+        // garbage collection
+        Reach used =
+                new Reach(Collections.newSetFromMap(new IdentityHashMap<>()), new HashSet<>());
         ArrayDeque<COSBase> todo = new ArrayDeque<>();
         for (Map.Entry<COSName, COSBase> e : catalog.entrySet()) {
             if (!COSName.OCPROPERTIES.equals(e.getKey())) todo.push(e.getValue());
         }
         while (!todo.isEmpty()) {
             COSBase item = todo.pop();
-            if (item instanceof COSObject ref) item = ref.getObject();
-            if (item == null || !used.add(item)) continue;
+            if (item instanceof COSObject ref) {
+                COSObjectKey key = keyOf(ref);
+                if (key != null && !used.keys().add(key)) continue;
+                item = ref.getObject();
+            }
+            if (item == null || !used.objects().add(item)) continue;
             if (item instanceof COSDictionary dict) {
                 for (COSBase v : dict.getValues()) todo.push(v);
             } else if (item instanceof COSArray array) {
@@ -131,6 +225,10 @@ final class MucCompressor {
             }
         }
 
+        Set<COSObjectKey> layerKeys = new HashSet<>();
+        for (COSBase g : ocgs) {
+            if (g instanceof COSObject ref && keyOf(ref) != null) layerKeys.add(keyOf(ref));
+        }
         int before = ocgs.size();
         COSArray keptOcgs = filterRefs(ocgs, used);
         if (keptOcgs.size() == before) return 0;
@@ -151,7 +249,9 @@ final class MucCompressor {
                 if (a != null) config.setItem(COSName.getPDFName(key), filterRefs(a, used));
             }
             COSArray order = config.getCOSArray(COSName.getPDFName("Order"));
-            if (order != null) config.setItem(COSName.getPDFName("Order"), filterOrder(order, used));
+            if (order != null) {
+                config.setItem(COSName.getPDFName("Order"), filterOrder(order, used, layerKeys));
+            }
             COSArray groups = config.getCOSArray(COSName.getPDFName("RBGroups"));
             if (groups != null) {
                 COSArray kept = new COSArray();
@@ -183,23 +283,45 @@ final class MucCompressor {
         return before - keptOcgs.size();
     }
 
-    private static COSArray filterRefs(COSArray array, Set<COSBase> used) {
+    /** What the catalog reaches: direct objects by identity, indirect ones by object number. */
+    private record Reach(Set<COSBase> objects, Set<COSObjectKey> keys) {
+        boolean contains(COSBase entry) {
+            if (entry instanceof COSObject ref) {
+                COSObjectKey key = keyOf(ref);
+                if (key == null) return objects.contains(ref.getObject());
+                return keys.contains(key) || (ref.isDereferenced() && objects.contains(ref.getObject()));
+            }
+            return objects.contains(entry);
+        }
+    }
+
+    private static COSObjectKey keyOf(COSObject ref) {
+        return ref.getObjectNumber() > 0
+                ? new COSObjectKey(ref.getObjectNumber(), ref.getGenerationNumber())
+                : null;
+    }
+
+    private static COSArray filterRefs(COSArray array, Reach used) {
         COSArray kept = new COSArray();
         for (int i = 0; i < array.size(); i++) {
-            if (used.contains(array.getObject(i))) kept.add(array.get(i));
+            if (used.contains(array.get(i))) kept.add(array.get(i));
         }
         return kept;
     }
 
     /** /Order mixes OCGs, label strings and nested arrays. */
-    private static COSArray filterOrder(COSArray order, Set<COSBase> used) {
+    private static COSArray filterOrder(COSArray order, Reach used, Set<COSObjectKey> layerKeys) {
         COSArray kept = new COSArray();
         for (int i = 0; i < order.size(); i++) {
+            if (order.get(i) instanceof COSObject ref && layerKeys.contains(keyOf(ref))) {
+                if (used.contains(ref)) kept.add(ref); // a layer: decided without loading it
+                continue;
+            }
             COSBase v = order.getObject(i);
             if (v instanceof COSArray inner) {
-                COSArray f = filterOrder(inner, used);
+                COSArray f = filterOrder(inner, used, layerKeys);
                 if (f.size() > 0) kept.add(f);
-            } else if (!(v instanceof COSDictionary) || used.contains(v)) {
+            } else if (!(v instanceof COSDictionary) || used.objects().contains(v)) {
                 kept.add(order.get(i));
             }
         }
@@ -208,58 +330,133 @@ final class MucCompressor {
 
     // ---- images engine -------------------------------------------------------------------
 
-    private static int recompressImages(PDDocument doc, float quality) {
+    private static int recompressImages(PDDocument doc, float quality, Ordered jobs) {
         Set<COSBase> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        int count = 0;
+        int[] count = {0};
         for (PDPage page : doc.getPages()) {
-            count += walk(page.getResources(), seen, quality);
+            walk(page.getResources(), seen, quality, jobs, count);
         }
-        return count;
+        jobs.finishAll();
+        return count[0];
     }
 
-    private static int walk(PDResources res, Set<COSBase> seen, float quality) {
-        if (res == null) return 0;
+    private static void walk(
+            PDResources res, Set<COSBase> seen, float quality, Ordered jobs, int[] count) {
+        if (res == null) return;
         COSDictionary xobjects = res.getCOSObject().getCOSDictionary(COSName.XOBJECT);
-        if (xobjects == null) return 0;
-        int count = 0;
+        if (xobjects == null) return;
         for (COSName name : res.getXObjectNames()) {
             if (!seen.add(xobjects.getDictionaryObject(name))) continue;
             try {
                 PDXObject x = res.getXObject(name);
                 if (x instanceof PDImageXObject img) {
-                    if (recompress(img, quality)) count++;
+                    COSStream copy = encodedCopy(img);
+                    if (copy == null) continue;
+                    int w = img.getWidth(), h = img.getHeight();
+                    int components = img.getColorSpace().getNumberOfComponents();
+                    jobs.submit(
+                            () -> encodeJpeg(rawRaster(copy, w, h, components), components, quality),
+                            jpeg -> {
+                                if (replaceWithJpeg(img, jpeg)) count[0]++;
+                            },
+                            "Image " + name.getName());
                 } else if (x instanceof PDFormXObject form) {
-                    count += walk(form.getResources(), seen, quality);
+                    walk(form.getResources(), seen, quality, jobs, count);
                 }
             } catch (IOException | RuntimeException e) {
                 log.debug("Image {} left as is: {}", name.getName(), e.getMessage());
             }
         }
-        return count;
     }
 
-    /** Re-encodes one 8-bit RGB or grey image as JPEG in place, at its original resolution. */
-    static boolean recompress(PDImageXObject img, float quality) throws IOException {
+    /**
+     * For an 8-bit RGB or grey image that may shrink as JPEG: a copy of its encoded data that a
+     * worker thread can decode without touching the document. Null for other images.
+     */
+    static COSStream encodedCopy(PDImageXObject img) throws IOException {
         COSStream stream = img.getCOSObject();
         List<COSName> filters = img.getStream().getFilters();
-        if (filters.size() != 1) return false;
+        if (filters.size() != 1) return null;
         COSName filter = filters.get(0);
         if (!COSName.DCT_DECODE.equals(filter) && !COSName.FLATE_DECODE.equals(filter)) {
-            return false; // CCITT, JBIG2, JPX: bitonal or already efficient, keep sharp
+            return null; // CCITT, JBIG2, JPX: bitonal or already efficient, keep sharp
         }
-        if (img.isStencil() || img.getBitsPerComponent() != 8) return false;
+        if (img.isStencil() || img.getBitsPerComponent() != 8) return null;
         // a colour-key mask matches exact colours, which lossy JPEG would break
-        if (stream.getDictionaryObject(COSName.MASK) instanceof COSArray) return false;
+        if (stream.getDictionaryObject(COSName.MASK) instanceof COSArray) return null;
         PDColorSpace cs = img.getColorSpace();
         if (!(cs instanceof PDDeviceRGB || cs instanceof PDDeviceGray || cs instanceof PDICCBased)) {
-            return false; // CMYK, indexed, spot colours: keep the original
+            return null; // CMYK, indexed, spot colours: keep the original
         }
         int components = cs.getNumberOfComponents();
-        if (components != 1 && components != 3) return false;
+        if (components != 1 && components != 3) return null;
 
-        byte[] jpeg = encodeJpeg(img.getRawRaster(), components, quality);
-        if (jpeg == null || jpeg.length >= stream.getLength()) return false;
+        COSStream copy = new COSStream();
+        for (Map.Entry<COSName, COSBase> e : stream.entrySet()) {
+            COSName key = e.getKey();
+            if (COSName.LENGTH.equals(key)
+                    || COSName.COLORSPACE.equals(key)
+                    || COSName.SMASK.equals(key)
+                    || COSName.MASK.equals(key)
+                    || COSName.METADATA.equals(key)) {
+                continue;
+            }
+            copy.setItem(key, direct(e.getValue(), 0));
+        }
+        try (InputStream in = stream.createRawInputStream();
+                OutputStream out = copy.createRawOutputStream()) {
+            in.transferTo(out);
+        }
+        return copy;
+    }
 
+    /**
+     * The 8-bit samples as a raster, the same layout as PDImageXObject.getRawRaster. Read in one
+     * go: getRawRaster reads them bit by bit, which took most of the image time. Data shorter
+     * than the image fails, so that image is left as it was.
+     */
+    static WritableRaster rawRaster(COSStream encoded, int width, int height, int components)
+            throws IOException {
+        byte[] samples = new byte[Math.multiplyExact(Math.multiplyExact(width, height), components)];
+        int read;
+        try (InputStream in = encoded.createInputStream()) {
+            read = in.readNBytes(samples, 0, samples.length);
+        }
+        if (read < samples.length) throw new IOException("image data is shorter than the image");
+        int[] bands = components == 1 ? new int[] {0} : new int[] {0, 1, 2};
+        return Raster.createInterleavedRaster(
+                new DataBufferByte(samples, samples.length),
+                width,
+                height,
+                width * components,
+                components,
+                bands,
+                null);
+    }
+
+    /** A copy with every indirect reference resolved, so nothing is read from the document later. */
+    private static COSBase direct(COSBase value, int depth) {
+        if (value instanceof COSObject ref) value = ref.getObject();
+        if (value == null || value instanceof COSStream || depth > 8) return COSNull.NULL;
+        if (value instanceof COSDictionary dict) {
+            COSDictionary copy = new COSDictionary();
+            for (Map.Entry<COSName, COSBase> e : dict.entrySet()) {
+                copy.setItem(e.getKey(), direct(e.getValue(), depth + 1));
+            }
+            return copy;
+        }
+        if (value instanceof COSArray array) {
+            COSArray copy = new COSArray();
+            for (COSBase v : array) copy.add(direct(v, depth + 1));
+            return copy;
+        }
+        return value; // names, numbers, strings and booleans are not changed by anyone here
+    }
+
+    /** Writes the JPEG over the image when it is smaller, at its original resolution. */
+    private static boolean replaceWithJpeg(PDImageXObject img, byte[] jpeg) throws IOException {
+        COSStream stream = img.getCOSObject();
+        if (jpeg.length >= stream.getLength()) return false;
         // the colour space and /Decode stay: the samples keep their original meaning
         try (OutputStream out = stream.createRawOutputStream()) {
             out.write(jpeg);
@@ -300,23 +497,35 @@ final class MucCompressor {
 
     // ---- raster engine -------------------------------------------------------------------
 
-    private static int rasterizeOutlinePages(PDDocument doc) throws IOException {
+    private static int rasterizeOutlinePages(PDDocument doc, Ordered jobs) throws IOException {
         PDFRenderer renderer = new PDFRenderer(doc);
         renderer.setAnnotationsFilter(a -> false); // annotations stay live on the page
         PDFTextStripper stripper = new PDFTextStripper();
-        int count = 0;
+        int[] count = {0};
         for (int i = 0; i < doc.getNumberOfPages(); i++) {
             PDPage page = doc.getPage(i);
             long contentBytes = contentBytes(page);
             if (contentBytes < RASTER_MIN_CONTENT_BYTES) continue;
+            BufferedImage rendered;
             try {
                 if (!hasNoText(doc, stripper, i + 1)) continue;
-                if (rasterize(doc, renderer, page, i, contentBytes)) count++;
+                rendered = render(renderer, page, i);
             } catch (IOException | RuntimeException e) {
                 log.debug("Page {} left as is: {}", i + 1, e.getMessage());
+                continue;
             }
+            jobs.submit(
+                    () -> {
+                        Indexed indexed = quantize(rendered, RASTER_COLORS);
+                        return new Packed(indexed, packIndexed(indexed));
+                    },
+                    packed -> {
+                        if (replaceWithImage(doc, page, packed, contentBytes)) count[0]++;
+                    },
+                    "Page " + (i + 1));
         }
-        return count;
+        jobs.finishAll();
+        return count[0];
     }
 
     private static long contentBytes(PDPage page) {
@@ -346,22 +555,25 @@ final class MucCompressor {
         return true;
     }
 
-    private static boolean rasterize(
-            PDDocument doc, PDFRenderer renderer, PDPage page, int index, long contentBytes)
+    private static BufferedImage render(PDFRenderer renderer, PDPage page, int index)
             throws IOException {
         // render unrotated so the image maps onto the crop box; /Rotate stays on the page
         int rotation = page.getRotation();
         page.setRotation(0);
-        BufferedImage rendered;
         try {
-            rendered = renderer.renderImageWithDPI(index, RASTER_DPI, ImageType.RGB);
+            return renderer.renderImageWithDPI(index, RASTER_DPI, ImageType.RGB);
         } finally {
             page.setRotation(rotation);
         }
+    }
 
-        Indexed indexed = quantize(rendered, RASTER_COLORS);
-        COSStream image = indexedImageStream(doc, indexed);
-        if (image.getLength() >= contentBytes) return false;
+    /** A quantised page and its compressed pixel data. */
+    private record Packed(Indexed indexed, byte[] data) {}
+
+    private static boolean replaceWithImage(
+            PDDocument doc, PDPage page, Packed packed, long contentBytes) throws IOException {
+        if (packed.data().length >= contentBytes) return false;
+        COSStream image = indexedImageStream(doc, packed.indexed(), packed.data());
 
         PDRectangle crop = page.getCropBox();
         page.setResources(new PDResources()); // own resources: the old ones may be shared
@@ -378,13 +590,23 @@ final class MucCompressor {
     }
 
     static COSStream indexedImageStream(PDDocument doc, Indexed img) throws IOException {
-        COSStream stream = doc.getDocument().createCOSStream();
+        return indexedImageStream(doc, img, packIndexed(img));
+    }
+
+    /** Flate data for the image with PNG predictors; pure, so it can run on a worker thread. */
+    static byte[] packIndexed(Indexed img) throws IOException {
         int stride = (img.width + 1) / 2;
         // palette images often deflate best unfiltered; keep whichever is smaller
         byte[] filtered = deflate(pngFilter(img.packed, stride, img.height));
         byte[] plain = deflate(noFilter(img.packed, stride, img.height));
+        return filtered.length < plain.length ? filtered : plain;
+    }
+
+    private static COSStream indexedImageStream(PDDocument doc, Indexed img, byte[] data)
+            throws IOException {
+        COSStream stream = doc.getDocument().createCOSStream();
         try (OutputStream out = stream.createRawOutputStream()) {
-            out.write(filtered.length < plain.length ? filtered : plain);
+            out.write(data);
         }
         COSDictionary parms = new COSDictionary();
         parms.setInt(COSName.PREDICTOR, 15);

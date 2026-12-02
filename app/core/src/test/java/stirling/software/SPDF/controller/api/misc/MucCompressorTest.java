@@ -8,8 +8,11 @@ import java.util.Random;
 
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSArray;
+import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.cos.COSDictionary;
 import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.cos.COSObject;
+import org.apache.pdfbox.cos.COSStream;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -96,6 +99,62 @@ class MucCompressorTest {
             assertEquals(1, d.getCOSArray(COSName.getPDFName("ON")).size());
             assertSame(onForm, d.getCOSArray(COSName.getPDFName("Order")).getObject(0));
             assertEquals(0, MucCompressor.pruneUnusedLayers(doc)); // nothing left to remove
+        }
+    }
+
+    @Test
+    void prunesSavedLayersWithoutLoadingTheUnusedOnes() throws Exception {
+        byte[] saved;
+        try (PDDocument doc = new PDDocument()) {
+            PDPage page = new PDPage();
+            doc.addPage(page);
+            COSDictionary onPage = ocg("page");
+            PDResources res = new PDResources();
+            COSDictionary props = new COSDictionary();
+            props.setItem(COSName.getPDFName("L0"), onPage);
+            res.getCOSObject().setItem(COSName.PROPERTIES, props);
+            page.setResources(res);
+            java.util.List<COSBase> all = new java.util.ArrayList<>(java.util.List.of(onPage));
+            for (int i = 0; i < 50; i++) all.add(ocg("orphan" + i));
+            COSDictionary d = new COSDictionary();
+            d.setItem(COSName.getPDFName("Order"), new COSArray(all));
+            COSDictionary ocp = new COSDictionary();
+            ocp.setItem(COSName.OCGS, new COSArray(all));
+            ocp.setItem(COSName.D, d);
+            for (COSBase g : all) ((COSDictionary) g).setDirect(false); // written as objects
+            doc.getDocumentCatalog().getCOSObject().setItem(COSName.OCPROPERTIES, ocp);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            doc.save(out);
+            saved = out.toByteArray();
+        }
+        try (PDDocument doc = Loader.loadPDF(saved)) {
+            COSDictionary ocp =
+                    doc.getDocumentCatalog().getCOSObject().getCOSDictionary(COSName.OCPROPERTIES);
+            COSArray before = ocp.getCOSArray(COSName.OCGS);
+            assertEquals(50, MucCompressor.pruneUnusedLayers(doc));
+            assertEquals(1, ocp.getCOSArray(COSName.OCGS).size());
+            assertEquals(
+                    1, ocp.getCOSDictionary(COSName.D).getCOSArray(COSName.getPDFName("Order")).size());
+            for (int i = 1; i < before.size(); i++) {
+                assertFalse(((COSObject) before.get(i)).isDereferenced(), "orphan " + i + " loaded");
+            }
+        }
+    }
+
+    @Test
+    void rawRasterMatchesPdfBox() throws Exception {
+        BufferedImage img = new BufferedImage(31, 17, BufferedImage.TYPE_INT_RGB);
+        Random r = new Random(5);
+        for (int y = 0; y < 17; y++) for (int x = 0; x < 31; x++) img.setRGB(x, y, r.nextInt());
+        try (PDDocument doc = new PDDocument()) {
+            PDImageXObject image = LosslessFactory.createFromImage(doc, img); // Flate, 8-bit RGB
+            COSStream copy = MucCompressor.encodedCopy(image);
+            assertNotNull(copy);
+            java.awt.image.WritableRaster ours = MucCompressor.rawRaster(copy, 31, 17, 3);
+            java.awt.image.WritableRaster pdfbox = image.getRawRaster();
+            assertArrayEquals(
+                    pdfbox.getPixels(0, 0, 31, 17, (int[]) null),
+                    ours.getPixels(0, 0, 31, 17, (int[]) null));
         }
     }
 
