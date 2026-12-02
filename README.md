@@ -119,7 +119,7 @@ cd desktop; npm install; $env:ARKIVON_URL = "http://127.0.0.1:5173"; npm start
 
 If `npm ci` fails while downloading Chrome for Puppeteer, set `PUPPETEER_SKIP_DOWNLOAD=true`; that browser is not needed to run or test the app.
 
-The GitHub Actions workflow (`.github/workflows/build-windows.yml`) runs only when started by hand (**Actions → Run workflow**).
+The GitHub Actions workflow (`.github/workflows/build-windows.yml`) runs only when started by hand (**Actions → Run workflow**). It asks for a new release number (for example `arkivon.2`), builds and tests the installer on a Windows runner, and uploads the release files to the server's staging folder over SFTP (secrets `ARKIVON_DEPLOY_KEY` and `ARKIVON_KNOWN_HOSTS`). Publishing stays a manual step on the server: `php artisan arkivon:release:publish <version>`. Without a licence on the runner, the tool checks of the runtime test are skipped; run them on a licensed computer.
 
 ## About and licences
 
