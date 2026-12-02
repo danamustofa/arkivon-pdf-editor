@@ -16,17 +16,25 @@
 
 | Group | Tools |
 |---|---|
-| Pages | Merge, split, rotate, delete and reorder pages, crop, page numbers, booklet, PDF Multi Tool |
-| Security | Password, permissions, watermark, stamp, redact, sanitize, flatten, signatures and certificates, signature validation |
-| Conversion | PDF to and from images, PDF to text, CSV, Markdown, JSON, CBZ |
-| OCR | Makes scanned PDFs searchable and copyable, in Indonesian and English (Tesseract included) |
-| Compression | Shrinks PDFs for document submissions, see [Compression](#compression) |
+| Pages | Merge, split (by page, size, count, chapters or sections, and automatic split), rotate, crop, reorder, remove pages, remove blank pages, extract pages, page numbers, adjust page size and scale, multi-page layout, booklet, PDF to a single large page, PDF Multi Tool |
+| Security | Add and remove passwords, change permissions, watermark, stamp, redact (manual and automatic), sanitise, flatten, unlock PDF forms |
+| Signing | Draw or type a signature, sign with a certificate, remove a certificate signature, validate a signature |
 | Mask Data | Hides confidential data (NIK, NPWP, NITKU, tax invoice numbers, NOP PBB, NTPN, client, company and personal names, and more) before a PDF is shared, see [Mask Data](#mask-data) |
-| Other | Compare, edit metadata, attachments, form filling, table of contents, text editor (alpha), Automate |
+| Compression | Shrinks PDFs for document submissions, see [Compression](#compression) |
+| OCR | Makes scanned PDFs searchable and copyable, in Indonesian and English (Tesseract included) |
+| Conversion | PDF to and from images, JSON and CBZ; PDF to text, CSV and video |
+| Editing | Text editor (alpha), add text, add images, annotate, fill forms, remove annotations, remove images, adjust colours and contrast, overlay PDFs, add attachments |
+| Information | Compare two PDFs, get all info on a PDF, change metadata, edit the table of contents, extract images |
+| Automation | Automate (chain several tools and save them as a template), auto rename files by their content |
 
 The interface is available in Indonesian and English. It has a light theme only, in the Arkivon colours (navy `#1B3558`, blue `#3274A6`) with the Plus Jakarta Sans font.
 
-Some features were left out on purpose: Office conversion (Word, Excel, PowerPoint), HTML, URL and EPUB to PDF, PDF timestamping (it contacts an outside server), developer tools, dark mode, scanning from a phone, and Japanese, Korean and Chinese fonts for watermarks, stamps and the text editor.
+Some features were left out on purpose:
+
+- Conversions to or from Office (Word, Excel, PowerPoint, RTF), HTML, URL, Markdown, EPUB, email, XML, PDF/A and vector formats.
+- PDF timestamping, because it contacts an outside server.
+- Repair, scanner effect, colour replacement and JavaScript viewing.
+- Developer tools and API documentation, dark mode, scanning from a phone, and Japanese, Korean and Chinese fonts for watermarks, stamps and the text editor.
 
 ## Compression
 
