@@ -1,4 +1,4 @@
-// MUC PDF Editor desktop shell (Electron). Starts the bundled PDF engine (Java + Tesseract, see
+// Arkivon PDF Editor desktop shell (Electron). Starts the bundled PDF engine (Java + Tesseract, see
 // scripts/muc/package.ps1) on 127.0.0.1 and shows it in the app's own window, so users get an
 // installed program instead of a browser tab. Hardening follows the MUC Tad build: no Node.js in
 // the page, sandboxed renderer, no navigation away, no permissions, no spell-check downloads, and
@@ -12,11 +12,11 @@ const { presetBounds } = require('./windowSize');
 
 const PORT = 8766; // must match -Dserver.port in package.ps1
 const ENGINE_ORIGIN = `http://127.0.0.1:${PORT}`;
-// development: MUCPDF_URL=http://127.0.0.1:5173 shows the dev server of dev.ps1 instead
-const APP_URL = process.env.MUCPDF_URL || `${ENGINE_ORIGIN}/`;
+// development: ARKIVON_URL=http://127.0.0.1:5173 shows the dev server of dev.ps1 instead
+const APP_URL = process.env.ARKIVON_URL || `${ENGINE_ORIGIN}/`;
 const APP_ORIGIN = new URL(APP_URL).origin;
 const STARTUP_TIMEOUT_MS = 180000;
-const LOG_HINT = '%LOCALAPPDATA%\\MUC-PDF\\logs\\info.log';
+const LOG_HINT = '%LOCALAPPDATA%\\Arkivon\\logs\\info.log';
 
 // started "as administrator" by the licence unlock (see muc:unlock-licences): the elevation itself
 // is the answer, so leave at once, before the instance lock, the engine or any window
@@ -26,8 +26,8 @@ if (process.argv.includes(VERIFY_ADMIN)) {
   return;
 }
 
-// the app was called "MUC PDF" before: keep its profile (recent files, language, onboarding)
-app.setPath('userData', path.join(app.getPath('appData'), 'MUC PDF'));
+// profile (recent files, language, onboarding) under a fixed name, independent of the exe name
+app.setPath('userData', path.join(app.getPath('appData'), 'Arkivon PDF Editor'));
 
 let engine = null;
 let mainWindow = null;
@@ -121,16 +121,16 @@ function engineAnswers() {
 }
 
 async function startEngine() {
-  if (process.env.MUCPDF_URL) return; // dev server already running
+  if (process.env.ARKIVON_URL) return; // dev server already running
   // shortcut: an engine left on the port (e.g. after a crash) is reused; a different program on
   // port 8766 would be shown instead. Move to a per-launch port if that is ever reported.
   if (await engineAnswers()) return;
-  const exe = path.join(process.resourcesPath, 'engine', 'MUC PDF Engine.exe');
+  const exe = path.join(process.resourcesPath, 'engine', 'Arkivon Engine.exe');
   engine = spawn(exe, [], { windowsHide: true, stdio: 'ignore' });
   engine.on('exit', (code) => {
     engine = null;
     if (!quitting) {
-      dialog.showErrorBox('MUC PDF Editor', `The PDF engine stopped (code ${code}).\nMesin PDF berhenti.\n\nLog: ${LOG_HINT}`);
+      dialog.showErrorBox('Arkivon PDF Editor', `The PDF engine stopped (code ${code}).\nMesin PDF berhenti.\n\nLog: ${LOG_HINT}`);
       app.quit();
     }
   });
@@ -159,7 +159,7 @@ async function openExternally(url) {
     buttons: ['Open / Buka', 'Cancel / Batal'],
     defaultId: 1,
     cancelId: 1,
-    title: 'MUC PDF Editor',
+    title: 'Arkivon PDF Editor',
     message: 'Open this link in your web browser?\nBuka tautan ini di browser?',
     detail: url,
   });
@@ -224,7 +224,7 @@ function createMainWindow() {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    title: 'MUC PDF Editor',
+    title: 'Arkivon PDF Editor',
     backgroundColor: '#f4f7fb', // the window and taskbar use the exe icon set by electron-builder
     // no dark Windows title bar: a light strip (titlebar.html) moves the window and Windows draws
     // its own minimize, maximize and close buttons over the right end of it
@@ -291,7 +291,7 @@ if (!app.requestSingleInstanceLock()) {
     try {
       await startEngine();
     } catch {
-      dialog.showErrorBox('MUC PDF Editor', `The PDF engine did not start within 3 minutes.\nMesin PDF tidak menyala dalam 3 menit.\n\nLog: ${LOG_HINT}`);
+      dialog.showErrorBox('Arkivon PDF Editor', `The PDF engine did not start within 3 minutes.\nMesin PDF tidak menyala dalam 3 menit.\n\nLog: ${LOG_HINT}`);
       quitting = true;
       stopEngine();
       app.quit();

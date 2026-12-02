@@ -64,7 +64,7 @@ public class InstallationPathConfig {
         if (Boolean.getBoolean("mucpdf.desktop")) {
             String localAppData = System.getenv("LOCALAPPDATA");
             String root = localAppData != null ? localAppData : System.getProperty("user.home");
-            return root + File.separator + "MUC-PDF" + File.separator;
+            return root + File.separator + "Arkivon" + File.separator;
         }
         return "." + File.separator;
     }

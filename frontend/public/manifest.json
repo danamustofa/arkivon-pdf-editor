@@ -1,19 +1,19 @@
 {
-  "short_name": "MUC PDF Editor",
-  "name": "MUC PDF Editor",
+  "short_name": "Arkivon PDF Editor",
+  "name": "Arkivon PDF Editor",
   "icons": [
     {
-      "src": "muc-logo/favicon.ico",
+      "src": "arkivon-logo/favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
     },
     {
-      "src": "muc-logo/logo192.png",
+      "src": "arkivon-logo/logo192.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "muc-logo/logo512.png",
+      "src": "arkivon-logo/logo512.png",
       "type": "image/png",
       "sizes": "512x512"
     }

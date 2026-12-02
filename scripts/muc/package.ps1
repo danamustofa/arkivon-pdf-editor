@@ -1,17 +1,17 @@
-# MUC: build the Windows installer of "MUC PDF Editor". The GitHub Actions workflow runs this same
+# MUC: build the Windows installer of "Arkivon PDF Editor". The GitHub Actions workflow runs this same
 # script, so a local run gives the same result as CI.
 #
 # Output in build\muc\:
-#   MUC-PDF-Editor-Setup-<version>.exe     Windows installer (desktop window + PDF engine + Tesseract OCR)
+#   Arkivon-PDF-Editor-Setup-<version>.exe     Windows installer (desktop window + PDF engine + Tesseract OCR)
 #   SHA256SUMS.txt
-#   MUC PDF Engine\                  the engine alone (Java runtime, Tesseract), used by runtime-test.ps1
+#   Arkivon Engine\                  the engine alone (Java runtime, Tesseract), used by runtime-test.ps1
 #   desktop\win-unpacked\            the installed layout, unpacked
 #
 # Usage (PowerShell, from the repo root):
 #   .\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
 param(
     [string]$JavaHome = $env:JAVA_HOME,
-    [string]$MucBuild = 'muc.2'
+    [string]$MucBuild = 'arkivon.1'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -86,13 +86,13 @@ $modules = @(
 ) -join ','
 
 Invoke-Native 'jpackage' {
-& "$JavaHome\bin\jpackage.exe" --type app-image --name "MUC PDF Engine" --dest $out `
+& "$JavaHome\bin\jpackage.exe" --type app-image --name "Arkivon Engine" --dest $out `
     --input "$out\input" --main-jar mucpdf.jar `
     --add-modules $modules `
     --jlink-options "--strip-native-commands --strip-debug --no-man-pages --no-header-files --include-locales=en,id" `
     --icon "$root\app\core\src\main\resources\static\favicon.ico" `
-    --app-version $version --vendor "PT Multi Utama Consultindo - IT Support" `
-    --description "MUC PDF Editor engine (internal build of Stirling-PDF core)" `
+    --app-version $version --vendor "Arkivon" `
+    --description "Arkivon PDF Editor engine (internal build of Stirling-PDF core)" `
     --java-options "-Dmucpdf.desktop=true" `
     --java-options "-Dserver.port=8766" `
     --java-options "-DBROWSER_OPEN=false"
@@ -100,8 +100,8 @@ Invoke-Native 'jpackage' {
 
 # 4. Tesseract OCR engine next to the launcher (found through jpackage.app-path)
 & "$PSScriptRoot\fetch-tesseract.ps1"
-Copy-Item -Recurse "$root\build\tesseract" "$out\MUC PDF Engine\tesseract"
-if (-not (Test-Path "$out\MUC PDF Engine\tesseract\tesseract.exe")) { throw "Tesseract was not copied into the engine" }
+Copy-Item -Recurse "$root\build\tesseract" "$out\Arkivon Engine\tesseract"
+if (-not (Test-Path "$out\Arkivon Engine\tesseract\tesseract.exe")) { throw "Tesseract was not copied into the engine" }
 
 # 4b. Licence files in the installation folder (licenses\). The licence details in Settings > About
 # are locked behind an administrator prompt, so the MIT notice of Stirling-PDF must also be here.
@@ -112,9 +112,9 @@ Copy-Item "$root\frontend\src\assets\fonts\OFL-PlusJakartaSans.txt" "$licences\O
 Copy-Item "$root\frontend\src\assets\3rdPartyLicenses.json" "$licences\third-party-interface.json"
 Copy-Item "$root\app\core\src\main\resources\static\3rdPartyLicenses.json" "$licences\third-party-engine.json"
 @"
-MUC PDF Editor - licences
-=========================
-MUC PDF Editor is an internal build of PT Multi Utama Consultindo (MUC Consulting), based on
+Arkivon PDF Editor - licences
+=============================
+Arkivon PDF Editor is published by Arkivon and is based on
 Stirling-PDF (c) 2025 Stirling PDF Inc. Only the MIT-licensed parts of Stirling-PDF are included.
 
 Stirling-PDF-LICENSE.txt     licence of Stirling-PDF (MIT)
@@ -141,13 +141,13 @@ try {
     $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false' # no code-signing certificate yet
     Invoke-Native 'electron-builder' { npx electron-builder --win nsis --publish=never "-c.extraMetadata.version=$appVersion" }
 } finally { Pop-Location }
-$setup = "$out\desktop\MUC-PDF-Editor-Setup-$appVersion.exe"
+$setup = "$out\desktop\Arkivon-PDF-Editor-Setup-$appVersion.exe"
 if (-not (Test-Path $setup)) { throw "Installer not found: $setup" }
-Invoke-Native 'fuse check' { node "$PSScriptRoot\check-fuses.js" "$out\desktop\win-unpacked\MUC PDF Editor.exe" }
+Invoke-Native 'fuse check' { node "$PSScriptRoot\check-fuses.js" "$out\desktop\win-unpacked\Arkivon PDF Editor.exe" }
 
 # 6. Installer next to its SHA-256
 Copy-Item $setup $out
-$hash = (Get-FileHash "$out\MUC-PDF-Editor-Setup-$appVersion.exe" -Algorithm SHA256).Hash.ToLower()
-"$hash  MUC-PDF-Editor-Setup-$appVersion.exe" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
-Write-Host "Done: $out\MUC-PDF-Editor-Setup-$appVersion.exe"
+$hash = (Get-FileHash "$out\Arkivon-PDF-Editor-Setup-$appVersion.exe" -Algorithm SHA256).Hash.ToLower()
+"$hash  Arkivon-PDF-Editor-Setup-$appVersion.exe" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
+Write-Host "Done: $out\Arkivon-PDF-Editor-Setup-$appVersion.exe"
 Write-Host "SHA-256: $hash"

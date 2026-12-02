@@ -5,7 +5,7 @@ import { useAppConfig } from '@app/contexts/AppConfigContext';
 import { useLogoAssets } from '@app/hooks/useLogoAssets';
 import frontendLicenses from '../../../../../assets/3rdPartyLicenses.json'; // eslint-disable-line no-restricted-imports -- Outside app paths
 
-// MUC: Settings > About. Identity of the internal build plus the attribution, licence and
+// Settings > About. Identity of Arkivon PDF Editor plus the attribution, licence and
 // third-party notices of Stirling-PDF. All text here is plain (not passed through t()), so the
 // i18n brand rename never alters the upstream names, copyright or licence wording.
 
@@ -13,33 +13,25 @@ const UPSTREAM_VERSION = '2.9.2';
 const LINKS = {
   stirlingSite: 'https://www.stirling.com',
   stirlingSource: 'https://github.com/Stirling-Tools/Stirling-PDF',
-  mucSource: 'https://github.com/mucitdev-source/stirling-muc',
-  itSupport: 'https://it-support.mucsystem.net/',
 };
 
 // Plain copy in both supported languages (not translation keys, see the note above)
 const COPY = {
   en: {
-    title: 'About MUC PDF Editor',
-    subtitle:
-      'PDF tools for internal use at MUC Consulting (PT Multi Utama Consultindo). For MUC staff only, not for distribution outside the company.',
+    title: 'About Arkivon PDF Editor',
+    subtitle: 'PDF tools that run entirely on this computer. Published by Arkivon.',
     version: 'Version',
-    internal: 'Internal use only',
     offline: 'Runs offline',
-    maintainerTitle: 'Maintainer',
-    maintainer:
-      'MUC PDF Editor is maintained for MUC Consulting by Dana Mustofa Alhasyimi (IT Support). Report problems or request changes through IT Support.',
     privacyTitle: 'Privacy',
     privacy:
-      'MUC PDF Editor runs only on this laptop. Your files are processed locally and are never sent to another computer or service. There is no account, no analytics and no update check. New versions are distributed by IT Support.',
-    basedTitle: 'Based on Stirling-PDF, adapted for MUC Consulting',
+      'Arkivon PDF Editor runs only on this computer. Your files are processed locally and are never sent to another computer or service. There is no account, no analytics and no update check.',
+    basedTitle: 'Based on Stirling-PDF',
     based: (v: string) =>
-      `MUC PDF Editor uses Stirling-PDF ${v}, an open-source project by Stirling PDF Inc., as its base. It has been adapted to the internal needs and work of MUC Consulting: tools that are not needed were removed, it works offline without an account, OCR reads Indonesian and English, compression keeps documents small enough to submit, and the look follows the MUC brand. Only the MIT-licensed parts of Stirling-PDF are included; its commercial parts (login and enterprise features, AI engine, desktop and cloud editions) are not.`,
+      `Arkivon PDF Editor uses Stirling-PDF ${v}, an open-source project by Stirling PDF Inc., as its base. It works offline without an account, OCR reads Indonesian and English, and compression keeps documents small enough to submit. Only the MIT-licensed parts of Stirling-PDF are included; its commercial parts (login and enterprise features, AI engine, desktop and cloud editions) are not.`,
     trademark:
-      '"Stirling PDF" is a name of Stirling PDF Inc. MUC PDF Editor is an internal build of PT Multi Utama Consultindo and is not affiliated with or endorsed by Stirling PDF Inc.',
+      '"Stirling PDF" is a name of Stirling PDF Inc. Arkivon PDF Editor is not affiliated with or endorsed by Stirling PDF Inc.',
     linkSite: 'Stirling PDF website',
     linkSource: 'Stirling-PDF source code',
-    linkMuc: 'MUC PDF Editor source code',
     licence: 'Stirling-PDF licence (MIT)',
     thirdUi: 'Third-party components: interface',
     thirdEngine: 'Third-party components: PDF engine',
@@ -51,29 +43,23 @@ const COPY = {
     lockedHint: 'Administrator permission is needed. The licence files are also in the licenses folder of the installation.',
     openLicences: 'Open licences',
     unlockFailed: 'Not opened. Administrator permission was not given.',
-    appOnly: 'Open MUC PDF Editor to view this part.',
+    appOnly: 'Open Arkivon PDF Editor to view this part.',
   },
   id: {
-    title: 'Tentang MUC PDF Editor',
-    subtitle:
-      'Alat PDF untuk penggunaan internal MUC Consulting (PT Multi Utama Consultindo). Khusus karyawan MUC, tidak untuk diedarkan ke luar perusahaan.',
+    title: 'Tentang Arkivon PDF Editor',
+    subtitle: 'Alat PDF yang sepenuhnya berjalan di komputer ini. Diterbitkan oleh Arkivon.',
     version: 'Versi',
-    internal: 'Khusus internal',
     offline: 'Berjalan offline',
-    maintainerTitle: 'Pemelihara',
-    maintainer:
-      'MUC PDF Editor dipelihara untuk MUC Consulting oleh Dana Mustofa Alhasyimi (IT Support). Laporkan masalah atau ajukan perubahan melalui IT Support.',
     privacyTitle: 'Privasi',
     privacy:
-      'MUC PDF Editor hanya berjalan di laptop ini. Berkas Anda diproses secara lokal dan tidak pernah dikirim ke komputer atau layanan lain. Tidak ada akun, analitik, maupun pengecekan pembaruan. Versi baru dibagikan oleh IT Support.',
-    basedTitle: 'Berbasis Stirling-PDF, disesuaikan untuk MUC Consulting',
+      'Arkivon PDF Editor hanya berjalan di komputer ini. Berkas Anda diproses secara lokal dan tidak pernah dikirim ke komputer atau layanan lain. Tidak ada akun, analitik, maupun pengecekan pembaruan.',
+    basedTitle: 'Berbasis Stirling-PDF',
     based: (v: string) =>
-      `MUC PDF Editor menggunakan Stirling-PDF ${v}, proyek open source milik Stirling PDF Inc., sebagai dasarnya. Aplikasi ini telah disesuaikan dengan kebutuhan dan fungsi internal MUC Consulting: alat yang tidak diperlukan dihapus, berjalan offline tanpa akun, OCR membaca bahasa Indonesia dan Inggris, kompresi menjaga ukuran dokumen tetap kecil untuk keperluan submit, dan tampilannya mengikuti identitas MUC. Hanya bagian Stirling-PDF berlisensi MIT yang disertakan; bagian komersialnya (login dan fitur enterprise, AI engine, edisi desktop dan cloud) tidak.`,
+      `Arkivon PDF Editor menggunakan Stirling-PDF ${v}, proyek open source milik Stirling PDF Inc., sebagai dasarnya. Aplikasi ini berjalan offline tanpa akun, OCR membaca bahasa Indonesia dan Inggris, dan kompresi menjaga ukuran dokumen tetap kecil untuk keperluan submit. Hanya bagian Stirling-PDF berlisensi MIT yang disertakan; bagian komersialnya (login dan fitur enterprise, AI engine, edisi desktop dan cloud) tidak.`,
     trademark:
-      '"Stirling PDF" adalah nama milik Stirling PDF Inc. MUC PDF Editor adalah build internal PT Multi Utama Consultindo dan tidak berafiliasi dengan maupun didukung oleh Stirling PDF Inc.',
+      '"Stirling PDF" adalah nama milik Stirling PDF Inc. Arkivon PDF Editor tidak berafiliasi dengan maupun didukung oleh Stirling PDF Inc.',
     linkSite: 'Situs Stirling PDF',
     linkSource: 'Kode sumber Stirling-PDF',
-    linkMuc: 'Kode sumber MUC PDF Editor',
     licence: 'Lisensi Stirling-PDF (MIT, teks asli)',
     thirdUi: 'Komponen pihak ketiga: antarmuka',
     thirdEngine: 'Komponen pihak ketiga: mesin PDF',
@@ -85,7 +71,7 @@ const COPY = {
     lockedHint: 'Perlu izin administrator. File lisensinya juga ada di folder licenses pada instalasi.',
     openLicences: 'Buka lisensi',
     unlockFailed: 'Tidak dibuka. Izin administrator tidak diberikan.',
-    appOnly: 'Buka MUC PDF Editor untuk melihat bagian ini.',
+    appOnly: 'Buka Arkivon PDF Editor untuk melihat bagian ini.',
   },
 };
 
@@ -200,7 +186,7 @@ const AboutSection: React.FC = () => {
         {/* brand rule: logo top-left; colour logo on light, white logo on dark */}
         <img
           src={colorScheme === 'dark' ? wordmark.white : wordmark.black}
-          alt="MUC Consulting"
+          alt="Arkivon PDF Editor"
           style={{ height: 44, width: 'auto', display: 'block', marginBottom: 'var(--space-md)' }}
         />
         <Title order={3}>{c.title}</Title>
@@ -209,7 +195,6 @@ const AboutSection: React.FC = () => {
         </Text>
         <Group gap="xs" mt="sm">
           <Badge variant="light">{c.version} {config?.appVersion ?? UPSTREAM_VERSION}</Badge>
-          <Badge variant="light" color="primary">{c.internal}</Badge>
           <Badge variant="light" color="green">{c.offline}</Badge>
         </Group>
       </div>
@@ -218,13 +203,6 @@ const AboutSection: React.FC = () => {
         <Title order={5}>{c.privacyTitle}</Title>
         <Text size="sm" mt={4}>
           {c.privacy}
-        </Text>
-      </div>
-
-      <div>
-        <Title order={5}>{c.maintainerTitle}</Title>
-        <Text size="sm" mt={4}>
-          {c.maintainer}
         </Text>
       </div>
 
@@ -248,8 +226,6 @@ const AboutSection: React.FC = () => {
         <Group gap="lg" mt="sm">
           <ExternalLink href={LINKS.stirlingSite}>{c.linkSite}</ExternalLink>
           <ExternalLink href={LINKS.stirlingSource}>{c.linkSource}</ExternalLink>
-          <ExternalLink href={LINKS.mucSource}>{c.linkMuc}</ExternalLink>
-          <ExternalLink href={LINKS.itSupport}>IT Support</ExternalLink>
         </Group>
       </div>
 

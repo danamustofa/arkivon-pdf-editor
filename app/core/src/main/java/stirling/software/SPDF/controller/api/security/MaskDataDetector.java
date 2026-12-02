@@ -89,12 +89,6 @@ final class MaskDataDetector {
                     + "){0,3},? +(?:Pte\\.? +Ltd|Sdn\\.? +Bhd|Co\\., +Ltd|Ltd|Inc|LLC|GmbH|Corp"
                     + "|Corporation|Limited)\\b\\.?";
 
-    /** MUC's own name is not masked in its own documents. */
-    static boolean isOwnCompany(String value) {
-        String k = key(value);
-        return k.contains("multi utama consultindo") || k.contains("muc consulting");
-    }
-
     /** Order matters: a value found by an earlier type is not reported again by a later one. */
     enum DataType {
         NTPN("ntpn", "NTPN", "(?<=NTPN[\\s:.]{0,4})[A-Z0-9]{16}(?![A-Z0-9])", null),
@@ -127,7 +121,7 @@ final class MaskDataDetector {
                 null),
         CLIENT_NAME("clientName", "KLIEN", null, null),
         // after the typed client names, so those keep their [KLIEN-n] label; case-sensitive
-        COMPANY("company", "PERUSAHAAN", COMPANY_REGEX, v -> !isOwnCompany(v)),
+        COMPANY("company", "PERUSAHAAN", COMPANY_REGEX, null),
         PERSON("person", "NAMA", PERSON_REGEX, v -> v.replaceAll("[^A-Za-z]", "").length() >= 3),
         CUSTOM("custom", "DATA", null, null);
 

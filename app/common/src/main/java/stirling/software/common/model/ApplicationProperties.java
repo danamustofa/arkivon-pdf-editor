@@ -56,7 +56,7 @@ import stirling.software.common.util.ValidationUtils;
 public class ApplicationProperties {
 
     /** MUC: product name in the app, the window and PDF metadata. */
-    public static final String MUC_APP_NAME = "MUC PDF Editor";
+    public static final String MUC_APP_NAME = "Arkivon PDF Editor";
 
     private Legal legal = new Legal();
     private Security security = new Security();
@@ -811,7 +811,7 @@ public class ApplicationProperties {
         private boolean defaultHideUnavailableConversions = false;
         private HideDisabledTools hideDisabledTools = new HideDisabledTools();
 
-        // MUC: fixed name, so an older settings.yml ("MUC PDF") cannot bring the old name back
+        // fixed name, so a settings.yml with another name cannot change it
         public String getAppNameNavbar() {
             return MUC_APP_NAME;
         }

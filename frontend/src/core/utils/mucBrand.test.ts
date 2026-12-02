@@ -3,11 +3,11 @@ import { mucBrand } from './mucBrand';
 
 describe('mucBrand', () => {
   it('renames every form of the product name', () => {
-    expect(mucBrand('Welcome to Stirling PDF')).toBe('Welcome to MUC PDF Editor');
-    expect(mucBrand("Sign with Stirling-PDF")).toBe('Sign with MUC PDF Editor');
-    expect(mucBrand('Welcome to Stirling')).toBe('Welcome to MUC PDF Editor');
-    expect(mucBrand("Stirling's suite of tools")).toBe("MUC PDF Editor's suite of tools");
-    expect(mucBrand('StirlingPDF and Stirling PDF')).toBe('MUC PDF Editor and MUC PDF Editor');
+    expect(mucBrand('Welcome to Stirling PDF')).toBe('Welcome to Arkivon PDF Editor');
+    expect(mucBrand("Sign with Stirling-PDF")).toBe('Sign with Arkivon PDF Editor');
+    expect(mucBrand('Welcome to Stirling')).toBe('Welcome to Arkivon PDF Editor');
+    expect(mucBrand("Stirling's suite of tools")).toBe("Arkivon PDF Editor's suite of tools");
+    expect(mucBrand('StirlingPDF and Stirling PDF')).toBe('Arkivon PDF Editor and Arkivon PDF Editor');
   });
 
   it('leaves other text alone', () => {

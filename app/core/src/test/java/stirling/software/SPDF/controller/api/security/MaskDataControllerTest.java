@@ -172,7 +172,7 @@ class MaskDataControllerTest {
             "Vendor: PT Sumber Makmur Abadi Tbk NPWP 02.345.678.9-123.000",
             "Mitra CV Maju Jaya dan PT. Bank Rakyat Indonesia (Persero) Tbk",
             "Induk usaha Nippon Steel Co., Ltd di Tokyo",
-            "Disusun oleh PT Multi Utama Consultindo",
+            "Disusun oleh Arkivon",
             "Kepada Yth. Direksi PT Contoh Sejahtera",
             "pt kecil tidak dihitung, begitu pula Nama Wajib Pajak",
         };

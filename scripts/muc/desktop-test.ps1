@@ -1,6 +1,6 @@
 # MUC: check the desktop app (Electron window + engine) as installed. Used by CI after
 # runtime-test.ps1; can also be run locally after package.ps1:
-#   .\scripts\muc\desktop-test.ps1 -DesktopExe "build\muc\desktop\win-unpacked\MUC PDF Editor.exe"
+#   .\scripts\muc\desktop-test.ps1 -DesktopExe "build\muc\desktop\win-unpacked\Arkivon PDF Editor.exe"
 param(
     [Parameter(Mandatory = $true)][string]$DesktopExe,
     [int]$Port = 8766,
@@ -45,9 +45,9 @@ try {
     Test-Check 'desktop app starts its PDF engine' $ready "engine on 127.0.0.1:$Port"
 
     $tree = Get-Tree $proc.Id
-    $engine = @(Get-CimInstance Win32_Process | Where-Object { ($tree -contains [int]$_.ProcessId) -and $_.Name -eq 'MUC PDF Engine.exe' })
+    $engine = @(Get-CimInstance Win32_Process | Where-Object { ($tree -contains [int]$_.ProcessId) -and $_.Name -eq 'Arkivon Engine.exe' })
     # the jpackage launcher may run as two processes; all of them must be the bundled copy
-    $bundledEngine = Join-Path (Split-Path $DesktopExe) 'resources\engine\MUC PDF Engine.exe'
+    $bundledEngine = Join-Path (Split-Path $DesktopExe) 'resources\engine\Arkivon Engine.exe'
     $foreign = @($engine | Where-Object { $_.ExecutablePath -ne $bundledEngine })
     Test-Check 'engine is the bundled copy, started by the app' (($engine.Count -ge 1) -and ($foreign.Count -eq 0)) "$($engine.Count) process(es) from $bundledEngine"
 
@@ -55,7 +55,7 @@ try {
     for ($i = 0; $i -lt 30; $i++) {
         Start-Sleep -Seconds 2
         $titles = @(Get-Process -Id $tree -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object MainWindowTitle)
-        if ($titles -match 'MUC PDF Editor') { $window = $true; break }
+        if ($titles -match 'Arkivon PDF Editor') { $window = $true; break }
     }
     Test-Check 'app window opens (not a browser tab)' $window ($titles -join ' | ')
     # only count browsers (or rundll32, the old way the engine opened one) launched by the app or
@@ -75,16 +75,16 @@ try {
     Test-Check "no outbound connections from the app or engine in $WatchSeconds s" ($seen.Count -eq 0) (($seen.Keys) -join ', ')
 
     # closing the window must also stop the engine (no Java left running in the background)
-    $main = Get-Process -Id $tree -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match 'MUC PDF Editor' } | Select-Object -First 1
+    $main = Get-Process -Id $tree -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match 'Arkivon PDF Editor' } | Select-Object -First 1
     if ($main) { [void]$main.CloseMainWindow() }
     $stopped = $false
     for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Seconds 1; if (-not (Test-Engine)) { $stopped = $true; break } }
     Start-Sleep -Seconds 2
-    $left = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('MUC PDF Engine.exe', 'tesseract.exe') })
+    $left = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('Arkivon Engine.exe', 'tesseract.exe') })
     Test-Check 'closing the window stops the engine' ($stopped -and $left.Count -eq 0) "left running: $($left.Count)"
 } finally {
     # every process started from the tested build, even if the app is stuck on an error dialog
-    $engineExe = Join-Path (Split-Path $DesktopExe) 'resources\engine\MUC PDF Engine.exe'
+    $engineExe = Join-Path (Split-Path $DesktopExe) 'resources\engine\Arkivon Engine.exe'
     Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -in @($DesktopExe, $engineExe) } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }

@@ -367,7 +367,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
             {header.logo || (
               <img
                 src={tooltipLogo}
-                alt="MUC PDF Editor"
+                alt="Arkivon PDF Editor"
                 style={{ width: '1.4rem', height: '1.4rem', display: 'block' }}
               />
             )}

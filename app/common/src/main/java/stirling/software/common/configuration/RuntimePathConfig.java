@@ -159,11 +159,11 @@ public class RuntimePathConfig {
 
     /**
      * MUC: folder of the Tesseract copy shipped with the app. In the packaged app it sits next to
-     * "MUC PDF Engine.exe" (jpackage sets jpackage.app-path); dev.ps1 points to it with
-     * MUCPDF_TESSERACT_DIR. Returns null when neither is set.
+     * "Arkivon Engine.exe" (jpackage sets jpackage.app-path); dev.ps1 points to it with
+     * ARKIVON_TESSERACT_DIR. Returns null when neither is set.
      */
     static Path bundledTesseractDir() {
-        String override = java.lang.System.getenv("MUCPDF_TESSERACT_DIR");
+        String override = java.lang.System.getenv("ARKIVON_TESSERACT_DIR");
         if (StringUtils.isNotBlank(override)) {
             return Paths.get(override);
         }

@@ -58,7 +58,7 @@ export const useConfigNavSections = (
     },
     {
       // MUC: plain text label, so the brand rename does not touch it
-      title: 'MUC PDF Editor',
+      title: 'Arkivon PDF Editor',
       items: [
         {
           key: 'about',

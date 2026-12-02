@@ -123,10 +123,10 @@ class ApplicationPropertiesLogicTest {
         // MUC: an older settings.yml with "MUC PDF" or an empty value must not change the name
         ApplicationProperties.Ui ui = new ApplicationProperties.Ui();
         ui.setAppNameNavbar(null);
-        assertEquals("MUC PDF Editor", ui.getAppNameNavbar());
+        assertEquals("Arkivon PDF Editor", ui.getAppNameNavbar());
 
         ui.setAppNameNavbar("MUC PDF");
-        assertEquals("MUC PDF Editor", ui.getAppNameNavbar());
+        assertEquals("Arkivon PDF Editor", ui.getAppNameNavbar());
     }
 
     @Test
@@ -171,8 +171,8 @@ class ApplicationPropertiesLogicTest {
         ApplicationProperties.EnterpriseEdition.CustomMetadata eMeta = ee.getCustomMetadata();
         eMeta.setCreator("  ");
         eMeta.setProducer(null);
-        assertEquals("MUC PDF Editor", eMeta.getCreator());
-        assertEquals("MUC PDF Editor", eMeta.getProducer());
+        assertEquals("Arkivon PDF Editor", eMeta.getCreator());
+        assertEquals("Arkivon PDF Editor", eMeta.getProducer());
     }
 
     @Test
@@ -181,8 +181,8 @@ class ApplicationPropertiesLogicTest {
         Premium.ProFeatures.CustomMetadata pMeta = pf.getCustomMetadata();
         pMeta.setCreator("");
         pMeta.setProducer("");
-        assertEquals("MUC PDF Editor", pMeta.getCreator());
-        assertEquals("MUC PDF Editor", pMeta.getProducer());
+        assertEquals("Arkivon PDF Editor", pMeta.getCreator());
+        assertEquals("Arkivon PDF Editor", pMeta.getProducer());
     }
 
     @Test

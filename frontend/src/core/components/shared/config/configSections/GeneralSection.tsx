@@ -33,7 +33,7 @@ interface GeneralSectionProps {
   hideAdminBanner?: boolean;
 }
 
-// MUC: no "enable login / enterprise features" banner and no update check (updates come from IT Support)
+// MUC: no "enable login / enterprise features" banner and no update check
 const GeneralSection: React.FC<GeneralSectionProps> = ({ hideTitle = false, hideUpdateSection = true, hideAdminBanner = true }) => {
   const { t } = useTranslation();
   const { preferences, updatePreference } = usePreferences();

@@ -4,12 +4,12 @@ import { SlideConfig } from '@app/types/types';
 import styles from '@app/components/onboarding/InitialOnboardingModal/InitialOnboardingModal.module.css';
 import { UNIFIED_CIRCLE_CONFIG } from '@app/components/onboarding/slides/unifiedBackgroundConfig';
 
-// MUC: internal welcome text (plain, not the upstream release notes), English or Indonesian
+// welcome text (plain, not the upstream release notes), English or Indonesian
 const useIndonesian = () => useTranslation().i18n.language?.startsWith('id') ?? false;
 
 function WelcomeSlideTitle() {
   const id = useIndonesian();
-  return <span className={styles.welcomeTitleContainer}>{id ? 'Selamat datang di MUC PDF Editor' : 'Welcome to MUC PDF Editor'}</span>;
+  return <span className={styles.welcomeTitleContainer}>{id ? 'Selamat datang di Arkivon PDF Editor' : 'Welcome to Arkivon PDF Editor'}</span>;
 }
 
 const WelcomeSlideBody = () => {
@@ -17,8 +17,8 @@ const WelcomeSlideBody = () => {
   return (
     <span>
       {id
-        ? 'Alat PDF untuk karyawan MUC. Semua berjalan di laptop ini, jadi berkas Anda tidak pernah keluar. Tidak perlu akun.'
-        : 'PDF tools for MUC staff. Everything runs on this laptop, so your files never leave it. No account is needed.'}
+        ? 'Semua berjalan di komputer ini, jadi berkas Anda tidak pernah keluar. Tidak perlu akun.'
+        : 'Everything runs on this computer, so your files never leave it. No account is needed.'}
     </span>
   );
 };

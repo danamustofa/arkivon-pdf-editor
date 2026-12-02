@@ -1,9 +1,9 @@
 {
-  "name": "mucpdf-desktop",
-  "productName": "MUC PDF Editor",
-  "version": "2.9.2-muc.2",
-  "description": "MUC PDF Editor, internal PDF tools of MUC Consulting (built on Stirling-PDF, MIT)",
-  "author": "PT Multi Utama Consultindo - IT Support",
+  "name": "arkivon-desktop",
+  "productName": "Arkivon PDF Editor",
+  "version": "2.9.2-arkivon.1",
+  "description": "Arkivon PDF Editor, offline PDF tools (built on Stirling-PDF, MIT)",
+  "author": "Arkivon",
   "license": "MIT",
   "private": true,
   "main": "main.js",
@@ -17,9 +17,9 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "net.mucsystem.mucpdf",
-    "productName": "MUC PDF Editor",
-    "copyright": "PT Multi Utama Consultindo. Built on Stirling-PDF (MIT), (c) 2025 Stirling PDF Inc.",
+    "appId": "app.arkivon.pdfeditor",
+    "productName": "Arkivon PDF Editor",
+    "copyright": "Arkivon. Built on Stirling-PDF (MIT), (c) 2025 Stirling PDF Inc.",
     "publish": null,
     "npmRebuild": false,
     "electronLanguages": ["en-US", "id"],
@@ -46,7 +46,7 @@
     ],
     "extraResources": [
       {
-        "from": "../build/muc/MUC PDF Engine",
+        "from": "../build/muc/Arkivon Engine",
         "to": "engine"
       }
     ],
@@ -60,8 +60,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MUC PDF Editor",
-      "artifactName": "MUC-PDF-Editor-Setup-${version}.${ext}"
+      "shortcutName": "Arkivon PDF Editor",
+      "artifactName": "Arkivon-PDF-Editor-Setup-${version}.${ext}"
     }
   }
 }

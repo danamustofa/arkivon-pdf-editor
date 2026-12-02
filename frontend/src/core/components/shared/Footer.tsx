@@ -10,15 +10,10 @@ interface FooterProps {
   forceLightMode?: boolean;
 }
 
-// MUC: internal footer. The upstream links (survey, Discord, GitHub, Stirling legal pages) are
-// replaced by MUC Consulting and IT Support; the Stirling-PDF attribution and licences are in
-// Settings > About. Plain text on purpose, so the i18n brand rename does not touch it.
-const MUC_URL = 'https://muc.co.id/en';
-const IT_SUPPORT_URL = 'https://it-support.mucsystem.net/';
-
+// Arkivon: the upstream links (survey, Discord, GitHub, Stirling legal pages) are removed; the
+// Stirling-PDF attribution and licences are in Settings > About. Plain text on purpose, so the
+// i18n brand rename does not touch it.
 export default function Footer({ forceLightMode = false }: FooterProps) {
-  const linkStyle = { color: 'inherit' };
-
   return (
     <div style={{
       height: 'var(--footer-height)',
@@ -39,15 +34,7 @@ export default function Footer({ forceLightMode = false }: FooterProps) {
           color: forceLightMode ? '#62666d' : 'var(--text-secondary)',
         }}
       >
-        <span className="px-3">
-          MUC PDF Editor ·{' '}
-          <a className="footer-link" style={linkStyle} target="_blank" rel="noopener noreferrer" href={MUC_URL}>
-            MUC Consulting
-          </a>
-        </span>
-        <a className="footer-link px-3" style={linkStyle} target="_blank" rel="noopener noreferrer" href={IT_SUPPORT_URL}>
-          IT Support
-        </a>
+        <span className="px-3">Arkivon PDF Editor</span>
       </Flex>
     </div>
   );
