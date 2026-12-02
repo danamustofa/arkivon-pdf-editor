@@ -16,6 +16,7 @@ export const VALID_NAV_KEYS = [
   'api-keys',
   'hotkeys',
   'about', // MUC: Settings > About (identity, Stirling-PDF attribution, licences)
+  'license', // Arkivon: Settings > Licence (subscription)
   'adminGeneral',
   'adminSecurity',
   'adminConnections',

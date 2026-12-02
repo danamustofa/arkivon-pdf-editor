@@ -9,6 +9,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { presetBounds } = require('./windowSize');
+const license = require('./license');
 
 const PORT = 8766; // must match -Dserver.port in package.ps1
 const ENGINE_ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -106,6 +107,11 @@ ipcMain.handle('muc:unlock-licences', (event) => {
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true }, (err) => resolve(!err));
   });
 });
+
+// Settings > Licence: the page asks, this process talks to the licence server (license.js)
+ipcMain.handle('muc:license-activate', (event, key) => (fromAppPage(event) ? license.activate(String(key)) : null));
+ipcMain.handle('muc:license-refresh', (event) => (fromAppPage(event) ? license.refresh() : null));
+ipcMain.handle('muc:license-deactivate', (event) => (fromAppPage(event) ? license.deactivate() : null));
 
 const isLocalHost = (host) => host === '127.0.0.1' || host === 'localhost' || host === '[::1]';
 
@@ -297,6 +303,9 @@ if (!app.requestSingleInstanceLock()) {
       app.quit();
       return;
     }
+    license.init({ origin: APP_ORIGIN, userData: app.getPath('userData'), version: app.getVersion() });
+    // the saved token reaches the engine before the page asks for the status
+    await license.start().catch(() => {});
     if (!quitting) createMainWindow();
   });
   app.on('before-quit', () => { quitting = true; stopEngine(); });

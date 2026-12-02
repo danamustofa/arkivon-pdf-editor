@@ -9,8 +9,9 @@ import { FileId } from '@app/types/file';
 import { ToolId } from "@app/types/toolId";
 import type { EndpointDisableReason } from '@app/types/endpointAvailability';
 import { isRemovedInMuc } from '@app/constants/mucRemovedEndpoints';
+import { useArkivonLicense } from '@app/hooks/useArkivonLicense';
 
-export type ToolDisableCause = 'disabledByAdmin' | 'missingDependency' | 'unknown' | 'selfHostedOffline';
+export type ToolDisableCause = 'disabledByAdmin' | 'missingDependency' | 'unknown' | 'selfHostedOffline' | 'licenseRequired';
 
 export interface ToolAvailabilityInfo {
   available: boolean;
@@ -55,8 +56,13 @@ export const useToolManagement = (): ToolManagementResult => {
     [baseRegistry]
   );
   const selfHostedOfflineIds = useSelfHostedToolAvailability(toolEndpointList);
+  // Arkivon: without an active licence only reading stays available (the engine refuses the rest)
+  const licence = useArkivonLicense();
+  const readOnly = licence !== null && !licence.toolsAllowed;
+  const lockedByLicence = useCallback((toolKey: string) => readOnly && toolKey !== 'read', [readOnly]);
 
   const isToolAvailable = useCallback((toolKey: string): boolean => {
+    if (lockedByLicence(toolKey)) return false;
     // Self-hosted offline check must come before the loading gate:
     // in self-hosted offline mode endpointsLoading stays true indefinitely
     // (health check never resolves), so checking it first would wrongly
@@ -77,9 +83,12 @@ export const useToolManagement = (): ToolManagementResult => {
     if (!hasLocalSupport && isSaaSMode) return true;
 
     return hasLocalSupport;
-  }, [endpointsLoading, endpointStatus, baseRegistry, isSaaSMode, selfHostedOfflineIds]);
+  }, [endpointsLoading, endpointStatus, baseRegistry, isSaaSMode, selfHostedOfflineIds, lockedByLicence]);
 
   const deriveToolDisableReason = useCallback((toolKey: ToolId): ToolDisableCause => {
+    if (lockedByLicence(toolKey)) {
+      return 'licenseRequired';
+    }
     if (selfHostedOfflineIds.has(toolKey)) {
       return 'selfHostedOffline';
     }
@@ -103,7 +112,7 @@ export const useToolManagement = (): ToolManagementResult => {
       return 'unknown';
     }
     return 'unknown';
-  }, [baseRegistry, endpointDetails, endpointStatus, selfHostedOfflineIds]);
+  }, [baseRegistry, endpointDetails, endpointStatus, selfHostedOfflineIds, lockedByLicence]);
 
   const toolAvailability = useMemo(() => {
     // Skip computation during loading UNLESS some tools are already known offline.
@@ -135,7 +144,9 @@ export const useToolManagement = (): ToolManagementResult => {
       // Check if tool is "coming soon" (has no component and no link)
       const isComingSoon = !baseTool.component && !baseTool.link && toolKey !== 'read' && toolKey !== 'multiTool';
 
-      if (preferences.hideUnavailableTools && (!isAvailable || isComingSoon)) {
+      // Arkivon: tools locked by the licence stay visible (greyed), so users see what a licence unlocks
+      const lockedOnly = availabilityInfo?.reason === 'licenseRequired';
+      if (preferences.hideUnavailableTools && ((!isAvailable && !lockedOnly) || isComingSoon)) {
         return;
       }
       availableToolRegistry[toolKey] = {

@@ -7532,6 +7532,7 @@ selfHostedOffline = "Memerlukan server Stirling-PDF Anda (saat ini offline):"
 showDetails = "Tampilkan Detail"
 unavailable = "Dinonaktifkan oleh admin server:"
 unavailableDependency = "Tidak tersedia - alat yang diperlukan tidak ada di server:"
+licenseRequired = "Perlu lisensi aktif:"
 unfavorite = "Hapus dari Favorit"
 
 [toolPanel.modePrompt]

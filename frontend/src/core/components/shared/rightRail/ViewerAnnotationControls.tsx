@@ -14,6 +14,7 @@ import { useRightRailTooltipSide } from '@app/hooks/useRightRailTooltipSide';
 import { useRedactionMode, useRedaction } from '@app/contexts/RedactionContext';
 import { defaultParameters, RedactParameters } from '@app/hooks/tools/redact/useRedactParameters';
 import { RedactionMode } from '@embedpdf/plugin-redaction';
+import { useArkivonLicense } from '@app/hooks/useArkivonLicense';
 
 interface ViewerAnnotationControlsProps {
   currentView: string;
@@ -21,6 +22,9 @@ interface ViewerAnnotationControlsProps {
 }
 
 export default function ViewerAnnotationControls({ currentView, disabled = false }: ViewerAnnotationControlsProps) {
+  // Arkivon: redaction edits the file, so it is not offered in read-only mode
+  const licence = useArkivonLicense();
+  const readOnly = licence !== null && !licence.toolsAllowed;
   const { t } = useTranslation();
   const { sidebarRefs } = useSidebarContext();
   const { setLeftPanelView, setSidebarsVisible } = useToolWorkflow();
@@ -149,6 +153,7 @@ export default function ViewerAnnotationControls({ currentView, disabled = false
   return (
     <>
       {/* Redaction Mode Toggle */}
+      {!readOnly && (
       <Tooltip content={isRedactMode ? t('rightRail.exitRedaction', 'Exit Redaction Mode') : t('rightRail.redact', 'Redact')} position={tooltipPosition} offset={tooltipOffset} arrow portalTarget={document.body}>
         <ActionIcon
           variant={isRedactMode ? 'filled' : 'subtle'}
@@ -165,6 +170,7 @@ export default function ViewerAnnotationControls({ currentView, disabled = false
           />
         </ActionIcon>
       </Tooltip>
+      )}
 
       {/* Annotation Visibility Toggle */}
       <Tooltip content={t('rightRail.toggleAnnotations', 'Toggle Annotations Visibility')} position={tooltipPosition} offset={tooltipOffset} arrow portalTarget={document.body}>

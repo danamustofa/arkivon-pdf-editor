@@ -4,7 +4,7 @@
 
 # Arkivon PDF Editor
 
-**PDF tools that run entirely on your own computer.** Arkivon PDF Editor is a Windows desktop application. It works without a login or an account, and it does not send files anywhere.
+**PDF tools that run entirely on your own computer.** Arkivon PDF Editor is a Windows desktop application with a subscription licence. It works without a login or an account, and it does not send files anywhere.
 
 [Download and install](#download-and-install) · [About and licences](#about-and-licences) · [Hardening notes](MUC-HARDENING.md)
 
@@ -64,12 +64,21 @@ The **Mask Data** tool (in the *Recommended* group) hides confidential data befo
 ## Privacy and security
 
 - The application listens only on `127.0.0.1` and cannot be reached from another computer.
-- There is no analytics, tracking or update check. These are disabled in the code, not only in the settings.
+- There is no analytics or tracking. These are disabled in the code, not only in the settings.
+- The only connection to the internet is the licence check, made by the desktop window itself (the app page and the PDF engine stay offline). It sends the licence key, a SHA-256 hash of the Windows machine ID, the computer name, the Windows version and the app version. Documents are never sent.
 - A Content Security Policy makes the browser refuse connections to any host other than the application itself.
 - Requests from other websites open in the browser (DNS rebinding, cross-site) are rejected.
 - The application window (Electron) is hardened: no Node.js in the page, sandboxing, locked navigation, and every request that does not go to the local machine is cancelled.
 - The installer adds Windows Firewall rules that block all network traffic for `Arkivon PDF Editor.exe`, the PDF engine and `tesseract.exe`.
 - Every build runs automated tests: runtime checks of the engine (including OCR and compression) and of the desktop application, including a check that it makes no outbound connections.
+
+## Licence
+
+Without an active licence the app is read-only: PDFs can be opened and read, and every tool is locked. A licence is activated under **Settings → Licence**.
+
+- The PDF engine checks the licence itself (an Ed25519-signed token bound to this computer), so starting the engine on its own does not unlock the tools.
+- The app works offline for up to 14 days after its last check, then it needs a connection once.
+- **Release this computer** frees the licence for another computer.
 
 ## Download and install
 

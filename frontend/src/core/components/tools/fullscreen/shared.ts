@@ -24,7 +24,7 @@ export const getIconStyle = (): Record<string, string> => {
   return {};
 };
 
-export type ToolDisabledReason = 'comingSoon' | 'disabledByAdmin' | 'missingDependency' | 'unknownUnavailable' | 'requiresPremium' | 'selfHostedOffline' | null;
+export type ToolDisabledReason = 'comingSoon' | 'disabledByAdmin' | 'missingDependency' | 'unknownUnavailable' | 'requiresPremium' | 'selfHostedOffline' | 'licenseRequired' | null;
 
 export const getToolDisabledReason = (
   id: string,
@@ -46,6 +46,9 @@ export const getToolDisabledReason = (
     if (availabilityInfo.reason === 'selfHostedOffline') {
       return 'selfHostedOffline';
     }
+    if (availabilityInfo.reason === 'licenseRequired') {
+      return 'licenseRequired';
+    }
     if (availabilityInfo.reason === 'missingDependency') {
       return 'missingDependency';
     }
@@ -65,6 +68,12 @@ export const getDisabledLabel = (
     return {
       key: 'toolPanel.premiumFeature',
       fallback: 'Premium feature:'
+    };
+  }
+  if (disabledReason === 'licenseRequired') {
+    return {
+      key: 'toolPanel.fullscreen.licenseRequired',
+      fallback: 'Needs an active licence:'
     };
   }
   if (disabledReason === 'selfHostedOffline') {

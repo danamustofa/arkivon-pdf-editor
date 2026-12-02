@@ -4,6 +4,7 @@ import { NavKey } from '@app/components/shared/config/types';
 import HotkeysSection from '@app/components/shared/config/configSections/HotkeysSection';
 import GeneralSection from '@app/components/shared/config/configSections/GeneralSection';
 import AboutSection from '@app/components/shared/config/configSections/AboutSection';
+import LicenseSection from '@app/components/shared/config/configSections/LicenseSection';
 
 export interface ConfigNavItem {
   key: NavKey;
@@ -60,6 +61,12 @@ export const useConfigNavSections = (
       // MUC: plain text label, so the brand rename does not touch it
       title: 'Arkivon PDF Editor',
       items: [
+        {
+          key: 'license',
+          label: i18n.language?.startsWith('id') ? 'Lisensi' : 'Licence',
+          icon: 'key-rounded',
+          component: <LicenseSection />
+        },
         {
           key: 'about',
           label: i18n.language?.startsWith('id') ? 'Tentang & lisensi' : 'About & licences',

@@ -17,6 +17,7 @@ import FullscreenToolSurface from '@app/components/tools/FullscreenToolSurface';
 import { useToolPanelGeometry } from '@app/hooks/tools/useToolPanelGeometry';
 import { useRightRail } from '@app/contexts/RightRailContext';
 import { Tooltip } from '@app/components/shared/Tooltip';
+import ReadOnlyNotice from '@app/components/shared/ReadOnlyNotice';
 import '@app/components/tools/ToolPanel.css';
 
 // No props needed - component uses context
@@ -159,6 +160,7 @@ export default function ToolPanel() {
               </Tooltip>
             )}
           </div>
+          <ReadOnlyNotice />
 
                 {searchQuery.trim().length > 0 ? (
                   <div className="flex-1 flex flex-col overflow-y-auto">

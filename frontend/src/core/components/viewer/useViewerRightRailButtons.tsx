@@ -20,12 +20,15 @@ import LayersIcon from '@mui/icons-material/Layers';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import StopIcon from '@mui/icons-material/Stop';
 import { useViewerReadAloud } from '@app/components/viewer/useViewerReadAloud';
+import { useArkivonLicense } from '@app/hooks/useArkivonLicense';
 
 export function useViewerRightRailButtons(
   isRulerActive?: boolean,
   setIsRulerActive?: (v: boolean) => void,
 ) {
   const { t, i18n } = useTranslation();
+  const licence = useArkivonLicense();
+  const readOnly = licence !== null && !licence.toolsAllowed;
   const viewer = useViewer();
   const { isThumbnailSidebarVisible, isBookmarkSidebarVisible, isAttachmentSidebarVisible, isLayerSidebarVisible, hasLayers, isCommentsSidebarVisible, toggleCommentsSidebar, isSearchInterfaceVisible, registerImmediatePanUpdate } = viewer;
   const [isPanning, setIsPanning] = useState<boolean>(() => viewer.getPanState()?.isPanning ?? false);
@@ -432,8 +435,10 @@ export function useViewerRightRailButtons(
       },
     ];
 
-    return buttons;
+    // Arkivon: annotating and form filling edit the file, so read-only mode leaves them out
+    return readOnly ? buttons.filter((b) => b.id !== 'viewer-annotations' && b.id !== 'viewer-form-fill') : buttons;
   }, [
+    readOnly,
     t,
     i18n.language,
     viewer,

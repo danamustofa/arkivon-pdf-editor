@@ -24,7 +24,7 @@ const COPY = {
     offline: 'Runs offline',
     privacyTitle: 'Privacy',
     privacy:
-      'Arkivon PDF Editor runs only on this computer. Your files are processed locally and are never sent to another computer or service. There is no account, no analytics and no update check.',
+      'Your files are processed on this computer and are never sent to another computer or service. The only connection is the licence check, which sends the licence key, a coded ID of this computer, its name, the Windows version and the app version. There is no account and no analytics.',
     basedTitle: 'Based on Stirling-PDF',
     based: (v: string) =>
       `Arkivon PDF Editor uses Stirling-PDF ${v}, an open-source project by Stirling PDF Inc., as its base. It works offline without an account, OCR reads Indonesian and English, and compression keeps documents small enough to submit. Only the MIT-licensed parts of Stirling-PDF are included; its commercial parts (login and enterprise features, AI engine, desktop and cloud editions) are not.`,
@@ -52,7 +52,7 @@ const COPY = {
     offline: 'Berjalan offline',
     privacyTitle: 'Privasi',
     privacy:
-      'Arkivon PDF Editor hanya berjalan di komputer ini. Berkas Anda diproses secara lokal dan tidak pernah dikirim ke komputer atau layanan lain. Tidak ada akun, analitik, maupun pengecekan pembaruan.',
+      'Berkas Anda diproses di komputer ini dan tidak pernah dikirim ke komputer atau layanan lain. Satu-satunya koneksi adalah pengecekan lisensi, yang mengirim kunci lisensi, ID komputer ini dalam bentuk kode, nama komputer, versi Windows, dan versi aplikasi. Tidak ada akun maupun analitik.',
     basedTitle: 'Berbasis Stirling-PDF',
     based: (v: string) =>
       `Arkivon PDF Editor menggunakan Stirling-PDF ${v}, proyek open source milik Stirling PDF Inc., sebagai dasarnya. Aplikasi ini berjalan offline tanpa akun, OCR membaca bahasa Indonesia dan Inggris, dan kompresi menjaga ukuran dokumen tetap kecil untuk keperluan submit. Hanya bagian Stirling-PDF berlisensi MIT yang disertakan; bagian komersialnya (login dan fitur enterprise, AI engine, edisi desktop dan cloud) tidak.`,
