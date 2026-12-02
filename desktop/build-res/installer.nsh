@@ -17,7 +17,8 @@
 
 !macro customInstall
   !insertmacro arkivonRule "Arkivon PDF Editor - block outbound" "out" "$INSTDIR\Arkivon PDF Editor.exe" "${ARKIVON_OTHER_IPV4}"
-  !insertmacro arkivonRule "Arkivon PDF Editor - block outbound IPv6" "out" "$INSTDIR\Arkivon PDF Editor.exe" "::/0"
+  ; every IPv6 address as two halves: netsh rejects "::/0" (rule silently missing in 2.9.2-arkivon.1)
+  !insertmacro arkivonRule "Arkivon PDF Editor - block outbound IPv6" "out" "$INSTDIR\Arkivon PDF Editor.exe" "::/1,8000::/1"
   !insertmacro arkivonRule "Arkivon PDF Editor - block inbound" "in" "$INSTDIR\Arkivon PDF Editor.exe" "any"
   !insertmacro arkivonRule "Arkivon Engine - block outbound" "out" "$INSTDIR\resources\engine\Arkivon Engine.exe" "any"
   !insertmacro arkivonRule "Arkivon Engine - block inbound" "in" "$INSTDIR\resources\engine\Arkivon Engine.exe" "any"

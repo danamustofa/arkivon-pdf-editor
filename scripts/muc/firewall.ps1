@@ -20,7 +20,7 @@ function Set-BlockRule($name, $dir, $program, $remote) {
 }
 
 Set-BlockRule 'Arkivon PDF Editor - block outbound' Outbound $AppExe (Get-ArkivonOtherIpv4 $server)
-Set-BlockRule 'Arkivon PDF Editor - block outbound IPv6' Outbound $AppExe '::/0'
+Set-BlockRule 'Arkivon PDF Editor - block outbound IPv6' Outbound $AppExe @('::/1', '8000::/1')
 Set-BlockRule 'Arkivon PDF Editor - block inbound' Inbound $AppExe 'Any'
 
 # the PDF engine and the OCR engine run as their own processes and stay fully offline
