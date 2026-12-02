@@ -11,7 +11,6 @@ import { useFileManagerContext } from '@app/contexts/FileManagerContext';
 const DesktopLayout: React.FC = () => {
   const {
     activeSource,
-    recentFiles,
     modalHeight,
   } = useFileManagerContext();
 
@@ -19,8 +18,8 @@ const DesktopLayout: React.FC = () => {
     <Grid gutter="xs" h="100%" grow={false} style={{ flexWrap: 'nowrap', minWidth: 0 }}>
       {/* Column 1: File Sources */}
       <Grid.Col span="content" p="lg" style={{
-        minWidth: '13.625rem',
-        width: '13.625rem',
+        minWidth: '11.5rem', // MUC: two sources only (Recent, Upload)
+        width: '11.5rem',
         flexShrink: 0,
         height: '100%',
       }} data-tour="file-sources">
@@ -63,14 +62,11 @@ const DesktopLayout: React.FC = () => {
           )}
 
           <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+            {/* MUC: same height when empty, so the box does not shrink to the empty message */}
             <FileListArea
-              scrollAreaHeight={activeSource === 'recent' && recentFiles.length > 0
-                ? `calc(${modalHeight} - 7rem)`
-                : '100%'}
+              scrollAreaHeight={activeSource === 'recent' ? `calc(${modalHeight} - 7rem)` : '100%'}
               scrollAreaStyle={{
-                height: activeSource === 'recent' && recentFiles.length > 0
-                  ? `calc(${modalHeight} - 7rem)`
-                  : '100%',
+                height: activeSource === 'recent' ? `calc(${modalHeight} - 7rem)` : '100%',
                 backgroundColor: 'transparent',
                 border: 'none',
                 borderRadius: 0
@@ -81,12 +77,12 @@ const DesktopLayout: React.FC = () => {
       </Grid.Col>
 
       {/* Column 3: File Details */}
-      <Grid.Col p="xl" span="content" style={{
-        minWidth: '25rem',
-        width: '25rem',
+      {/* MUC: 18rem. Upstream set min 25rem with max 18rem; the min won and squeezed the list in 4:3 */}
+      <Grid.Col p="lg" span="content" style={{
+        minWidth: '18rem',
+        width: '18rem',
         flexShrink: 0,
         height: '100%',
-        maxWidth: '18rem'
       }}>
         <div style={{ height: '100%', overflow: 'hidden' }}>
           <FileDetails />

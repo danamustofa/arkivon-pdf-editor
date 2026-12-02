@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
-import { Button, Group, Text, Stack, useMantineColorScheme } from '@mantine/core';
+import { Button, Text, Stack } from '@mantine/core';
 import HistoryIcon from '@mui/icons-material/History';
 import { useTranslation } from 'react-i18next';
 import { useFileManagerContext } from '@app/contexts/FileManagerContext';
 import LocalIcon from '@app/components/shared/LocalIcon';
-import { useLogoAssets } from '@app/hooks/useLogoAssets';
 import { useFileActionTerminology } from '@app/hooks/useFileActionTerminology';
 import { useFileActionIcons } from '@app/hooks/useFileActionIcons';
 
 const EmptyFilesState: React.FC = () => {
   const { t } = useTranslation();
-  const { colorScheme } = useMantineColorScheme();
   const { onLocalFileClick } = useFileManagerContext();
   const [isUploadHover, setIsUploadHover] = useState(false);
-  const { wordmark } = useLogoAssets();
   const terminology = useFileActionTerminology();
   const icons = useFileActionIcons();
 
@@ -29,20 +26,20 @@ const EmptyFilesState: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '2rem'
+        padding: '1rem'
       }}
     >
       {/* Container */}
       <div
         style={{
           backgroundColor: 'transparent',
-          padding: '3rem 2rem',
+          padding: '2rem 1rem',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '1.5rem',
-          minWidth: '20rem',
+          // MUC: no min width, 20rem overflowed the list column in a 4:3 window
           maxWidth: '28rem',
           width: '100%'
         }}
@@ -54,15 +51,6 @@ const EmptyFilesState: React.FC = () => {
             {t('fileManager.noRecentFiles', 'No recent files')}
           </Text>
         </Stack>
-
-        {/* Stirling PDF Logo */}
-        <Group gap="xs" align="center">
-          <img
-            src={colorScheme === 'dark' ? wordmark.white : wordmark.grey}
-            alt="MUC PDF Editor"
-            style={{ height: '2.2rem', width: 'auto' }}
-          />
-        </Group>
 
         {/* Upload Button */}
         <div
