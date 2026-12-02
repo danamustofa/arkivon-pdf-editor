@@ -1,7 +1,7 @@
-# MUC: block all network traffic of "Arkivon PDF Editor.exe", its PDF engine and OCR engine (as Administrator).
-# The installer already adds these rules (desktop/build-res/installer.nsh); this script re-adds them.
-# The window talks to the engine over 127.0.0.1, and Windows Firewall does not filter loopback,
-# so the app keeps working while every connection to another machine is blocked.
+# Arkivon: re-add the Windows Firewall rules of the installer (desktop/build-res/installer.nsh), as
+# Administrator. The PDF engine and OCR engine may not reach any other machine; the app window may
+# reach only the licence and update server from desktop/license-config.json. The window talks to
+# the engine over 127.0.0.1, which Windows Firewall does not filter.
 #
 # Usage:  .\firewall.ps1 -AppExe "C:\Program Files\Arkivon PDF Editor\Arkivon PDF Editor.exe"
 param(
@@ -10,18 +10,25 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $AppExe)) { throw "Not found: $AppExe" }
 $AppExe = (Resolve-Path $AppExe).Path
+. "$PSScriptRoot\server-ip.ps1"
+$server = Get-ArkivonServerIp
 
-# the PDF engine and the OCR engine run as their own processes, so they get the same rules
-$programs = @{ 'Arkivon PDF Editor' = $AppExe }
+function Set-BlockRule($name, $dir, $program, $remote) {
+    Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+    New-NetFirewallRule -DisplayName $name -Direction $dir -Program $program -Action Block -Profile Any -RemoteAddress $remote | Out-Null
+    Write-Host "Rule added: $name ($program, blocked: $($remote -join ', '))"
+}
+
+Set-BlockRule 'Arkivon PDF Editor - block outbound' Outbound $AppExe (Get-ArkivonOtherIpv4 $server)
+Set-BlockRule 'Arkivon PDF Editor - block outbound IPv6' Outbound $AppExe '::/0'
+Set-BlockRule 'Arkivon PDF Editor - block inbound' Inbound $AppExe 'Any'
+
+# the PDF engine and the OCR engine run as their own processes and stay fully offline
 $engineDir = Join-Path (Split-Path $AppExe) 'resources\engine'
-if (Test-Path "$engineDir\Arkivon Engine.exe") { $programs['Arkivon Engine'] = "$engineDir\Arkivon Engine.exe" }
-if (Test-Path "$engineDir\tesseract\tesseract.exe") { $programs['Arkivon OCR'] = "$engineDir\tesseract\tesseract.exe" }
-
-foreach ($label in $programs.Keys) {
+$offline = @{ 'Arkivon Engine' = "$engineDir\Arkivon Engine.exe"; 'Arkivon OCR' = "$engineDir\tesseract\tesseract.exe" }
+foreach ($label in $offline.Keys) {
+    if (-not (Test-Path $offline[$label])) { continue }
     foreach ($dir in 'Outbound', 'Inbound') {
-        $name = "$label - block $dir"
-        Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule
-        New-NetFirewallRule -DisplayName $name -Direction $dir -Program $programs[$label] -Action Block -Profile Any | Out-Null
-        Write-Host "Rule added: $name ($($programs[$label]))"
+        Set-BlockRule "$label - block $dir" $dir $offline[$label] 'Any'
     }
 }

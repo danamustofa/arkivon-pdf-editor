@@ -10,6 +10,7 @@ const http = require('http');
 const path = require('path');
 const { presetBounds } = require('./windowSize');
 const license = require('./license');
+const { autoUpdater } = require('electron-updater');
 
 const PORT = 8766; // must match -Dserver.port in package.ps1
 const ENGINE_ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -206,6 +207,45 @@ function hardenSession() {
   });
 }
 
+// Updates: electron-updater reads latest.yml from the server's /updates/win/ (package.json "publish"),
+// downloads in the background and installs when the app closes. It uses its own network session,
+// so the page's network lock stays as it is; that session trusts only the server's certificate.
+const UPDATE_CHECK_MS = 6 * 3600 * 1000;
+const pemBody = (pem) => String(pem || '').replace(/-----[^-]+-----|\s/g, '');
+
+function setupUpdates() {
+  // no feed for dev runs; desktop-test.ps1 sets ARKIVON_NO_UPDATE so the test makes no connection
+  if (!app.isPackaged || process.env.ARKIVON_NO_UPDATE || !license.config.serverUrl) return;
+  const serverHost = new URL(license.config.serverUrl).hostname;
+  session.fromPartition('electron-updater', { cache: false }).setCertificateVerifyProc((req, callback) => {
+    const trusted = req.hostname === serverHost && pemBody(req.certificate.data) === pemBody(license.config.serverCa);
+    callback(trusted ? 0 : -2);
+  });
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('error', () => { /* offline or server down: the next check tries again */ });
+  autoUpdater.on('update-downloaded', async (info) => {
+    if (!mainWindow) return;
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      buttons: ['Restart now / Mulai ulang', 'Later / Nanti'],
+      defaultId: 0,
+      cancelId: 1,
+      title: 'Arkivon PDF Editor',
+      message: `Version ${info.version} is ready.\nVersi ${info.version} siap dipasang.`,
+      detail: 'Otherwise it is installed when you close the app.\nJika tidak, versi baru dipasang saat aplikasi ditutup.',
+    });
+    if (response === 0) {
+      quitting = true;
+      stopEngine();
+      autoUpdater.quitAndInstall();
+    }
+  });
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, 30000);
+  setInterval(check, UPDATE_CHECK_MS).unref();
+}
+
 function createSplash() {
   splash = new BrowserWindow({
     width: 440,
@@ -306,7 +346,10 @@ if (!app.requestSingleInstanceLock()) {
     license.init({ origin: APP_ORIGIN, userData: app.getPath('userData'), version: app.getVersion() });
     // the saved token reaches the engine before the page asks for the status
     await license.start().catch(() => {});
-    if (!quitting) createMainWindow();
+    if (!quitting) {
+      createMainWindow();
+      setupUpdates();
+    }
   });
   app.on('before-quit', () => { quitting = true; stopEngine(); });
   app.on('window-all-closed', () => app.quit());

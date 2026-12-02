@@ -24,7 +24,7 @@ const COPY = {
     offline: 'Runs offline',
     privacyTitle: 'Privacy',
     privacy:
-      'Your files are processed on this computer and are never sent to another computer or service. The only connection is the licence check, which sends the licence key, a coded ID of this computer, its name, the Windows version and the app version. There is no account and no analytics.',
+      'Your files are processed on this computer and are never sent to another computer or service. The app connects only to the Arkivon server: to check the licence (it sends the licence key, a coded ID of this computer, its name, the Windows version and the app version) and to download updates. There is no account and no analytics.',
     basedTitle: 'Based on Stirling-PDF',
     based: (v: string) =>
       `Arkivon PDF Editor uses Stirling-PDF ${v}, an open-source project by Stirling PDF Inc., as its base. It works offline without an account, OCR reads Indonesian and English, and compression keeps documents small enough to submit. Only the MIT-licensed parts of Stirling-PDF are included; its commercial parts (login and enterprise features, AI engine, desktop and cloud editions) are not.`,
@@ -52,7 +52,7 @@ const COPY = {
     offline: 'Berjalan offline',
     privacyTitle: 'Privasi',
     privacy:
-      'Berkas Anda diproses di komputer ini dan tidak pernah dikirim ke komputer atau layanan lain. Satu-satunya koneksi adalah pengecekan lisensi, yang mengirim kunci lisensi, ID komputer ini dalam bentuk kode, nama komputer, versi Windows, dan versi aplikasi. Tidak ada akun maupun analitik.',
+      'Berkas Anda diproses di komputer ini dan tidak pernah dikirim ke komputer atau layanan lain. Aplikasi hanya terhubung ke server Arkivon: untuk mengecek lisensi (mengirim kunci lisensi, ID komputer ini dalam bentuk kode, nama komputer, versi Windows, dan versi aplikasi) dan untuk mengunduh pembaruan. Tidak ada akun maupun analitik.',
     basedTitle: 'Berbasis Stirling-PDF',
     based: (v: string) =>
       `Arkivon PDF Editor menggunakan Stirling-PDF ${v}, proyek open source milik Stirling PDF Inc., sebagai dasarnya. Aplikasi ini berjalan offline tanpa akun, OCR membaca bahasa Indonesia dan Inggris, dan kompresi menjaga ukuran dokumen tetap kecil untuk keperluan submit. Hanya bagian Stirling-PDF berlisensi MIT yang disertakan; bagian komersialnya (login dan fitur enterprise, AI engine, edisi desktop dan cloud) tidak.`,

@@ -130,6 +130,15 @@ LICENSE.electron.txt, LICENSES.chromium.html   Electron and Chromium
 
 # 5. Desktop window (Electron) + Windows installer (NSIS), with the engine as a resource
 $appVersion = "$version-$MucBuild"
+# the installer's firewall rules must leave exactly the licence server open (license-config.json)
+. "$PSScriptRoot\server-ip.ps1"
+$serverIp = Get-ArkivonServerIp
+$nsh = Get-Content "$root\desktop\build-res\installer.nsh" -Raw
+if ($nsh -notmatch [regex]::Escape("!define ARKIVON_OTHER_IPV4 ""$((Get-ArkivonOtherIpv4 $serverIp) -join ',')""")) {
+    throw "desktop\build-res\installer.nsh: ARKIVON_OTHER_IPV4 does not match the server $serverIp in license-config.json"
+}
+$feed = (Get-Content "$root\desktop\package.json" -Raw | ConvertFrom-Json).build.publish[0].url
+if (([Uri]$feed).Host -ne "$serverIp") { throw "desktop\package.json: update feed $feed is not on the server $serverIp" }
 Push-Location "$root\desktop"
 try {
     Invoke-Native 'npm ci (desktop)' { npm ci --no-audit --no-fund }
@@ -145,9 +154,15 @@ $setup = "$out\desktop\Arkivon-PDF-Editor-Setup-$appVersion.exe"
 if (-not (Test-Path $setup)) { throw "Installer not found: $setup" }
 Invoke-Native 'fuse check' { node "$PSScriptRoot\check-fuses.js" "$out\desktop\win-unpacked\Arkivon PDF Editor.exe" }
 
-# 6. Installer next to its SHA-256
+# 6. Installer next to its SHA-256, plus the update files (upload all four to the server's
+#    /srv/arkivon/releases/<version>/, then "php artisan arkivon:release:publish <version>")
 Copy-Item $setup $out
+foreach ($f in "$setup.blockmap", "$out\desktop\latest.yml") {
+    if (-not (Test-Path $f)) { throw "Update file not found: $f" }
+    Copy-Item $f $out
+}
 $hash = (Get-FileHash "$out\Arkivon-PDF-Editor-Setup-$appVersion.exe" -Algorithm SHA256).Hash.ToLower()
 "$hash  Arkivon-PDF-Editor-Setup-$appVersion.exe" | Out-File -Encoding ascii "$out\SHA256SUMS.txt"
 Write-Host "Done: $out\Arkivon-PDF-Editor-Setup-$appVersion.exe"
 Write-Host "SHA-256: $hash"
+Write-Host "Release files: Arkivon-PDF-Editor-Setup-$appVersion.exe, .exe.blockmap, latest.yml, SHA256SUMS.txt"

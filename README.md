@@ -65,11 +65,11 @@ The **Mask Data** tool (in the *Recommended* group) hides confidential data befo
 
 - The application listens only on `127.0.0.1` and cannot be reached from another computer.
 - There is no analytics or tracking. These are disabled in the code, not only in the settings.
-- The only connection to the internet is the licence check, made by the desktop window itself (the app page and the PDF engine stay offline). It sends the licence key, a SHA-256 hash of the Windows machine ID, the computer name, the Windows version and the app version. Documents are never sent.
+- The only connections to the internet are the licence check and the update check, both to the Arkivon server and both made by the desktop window itself (the app page and the PDF engine stay offline). The licence check sends the licence key, a SHA-256 hash of the Windows machine ID, the computer name, the Windows version and the app version. Documents are never sent.
 - A Content Security Policy makes the browser refuse connections to any host other than the application itself.
 - Requests from other websites open in the browser (DNS rebinding, cross-site) are rejected.
 - The application window (Electron) is hardened: no Node.js in the page, sandboxing, locked navigation, and every request that does not go to the local machine is cancelled.
-- The installer adds Windows Firewall rules that block all network traffic for `Arkivon PDF Editor.exe`, the PDF engine and `tesseract.exe`.
+- The installer adds Windows Firewall rules: the PDF engine and `tesseract.exe` are fully blocked, and `Arkivon PDF Editor.exe` may reach only the Arkivon server.
 - Every build runs automated tests: runtime checks of the engine (including OCR and compression) and of the desktop application, including a check that it makes no outbound connections.
 
 ## Licence
@@ -98,7 +98,7 @@ Open **Arkivon PDF Editor** from the shortcut. The splash screen stays up while 
 
 The window opens at a **4:3** size instead of full screen, which makes it easy to drag and drop files from other applications. You can change this under **Settings → General → Window size** (4:3, 16:9 or Full screen).
 
-To update, run the installer of the new version. To uninstall, go to **Settings → Apps → Arkivon PDF Editor → Uninstall**. The firewall rules are removed too. User settings in `%LOCALAPPDATA%\Arkivon` are kept, and you can delete them by hand.
+Updates are downloaded in the background and installed when the app closes (or right away after **Restart now**). Running the installer of a new version also works. To uninstall, go to **Settings → Apps → Arkivon PDF Editor → Uninstall**. The firewall rules are removed too. User settings in `%LOCALAPPDATA%\Arkivon` are kept, and you can delete them by hand.
 
 ## For developers
 

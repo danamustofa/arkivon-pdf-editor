@@ -20,9 +20,18 @@
     "appId": "app.arkivon.pdfeditor",
     "productName": "Arkivon PDF Editor",
     "copyright": "Arkivon. Built on Stirling-PDF (MIT), (c) 2025 Stirling PDF Inc.",
-    "publish": null,
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://49.128.190.104/updates/win/",
+        "channel": "latest"
+      }
+    ],
     "npmRebuild": false,
-    "electronLanguages": ["en-US", "id"],
+    "electronLanguages": [
+      "en-US",
+      "id"
+    ],
     "afterPack": "./afterPack.js",
     "directories": {
       "output": "../build/muc/desktop",
@@ -65,5 +74,8 @@
       "shortcutName": "Arkivon PDF Editor",
       "artifactName": "Arkivon-PDF-Editor-Setup-${version}.${ext}"
     }
+  },
+  "dependencies": {
+    "electron-updater": "6.2.1"
   }
 }

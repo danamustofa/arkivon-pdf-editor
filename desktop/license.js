@@ -136,4 +136,4 @@ async function deactivate() {
   return { ok: true };
 }
 
-module.exports = { init, start, activate, refresh, deactivate };
+module.exports = { init, start, activate, refresh, deactivate, config };

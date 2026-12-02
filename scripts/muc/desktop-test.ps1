@@ -37,8 +37,11 @@ $licenceFile = Join-Path (Split-Path $DesktopExe) 'licenses\Stirling-PDF-LICENSE
 Test-Check 'licence files are in the installation folder' ((Test-Path $licenceFile) -and ((Get-Content $licenceFile -Raw) -match 'Stirling PDF Inc')) $licenceFile
 
 $saved = $env:ELECTRON_RUN_AS_NODE; $env:ELECTRON_RUN_AS_NODE = $null # VS Code sets it; the fuse ignores it anyway
+# no update check during the test, so "no outbound connections" below stays a strict check
+$env:ARKIVON_NO_UPDATE = '1'
 $proc = Start-Process -FilePath $DesktopExe -PassThru
 $env:ELECTRON_RUN_AS_NODE = $saved
+Remove-Item Env:ARKIVON_NO_UPDATE
 try {
     $ready = $false
     for ($i = 0; $i -lt $StartupSeconds; $i += 3) { Start-Sleep -Seconds 3; if (Test-Engine) { $ready = $true; break } }

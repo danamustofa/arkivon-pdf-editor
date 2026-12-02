@@ -1,24 +1,33 @@
-; Arkivon: the installer blocks all network traffic of Arkivon PDF Editor and its engine (Windows Firewall).
-; The window talks to the engine over 127.0.0.1, which Windows Firewall does not filter, so the
-; app keeps working while every connection to another machine is blocked. Rules are removed on
-; uninstall. Installation is per machine (administrator), so netsh is allowed.
+; Arkivon: Windows Firewall rules added by the installer and removed on uninstall.
+; - The PDF engine and the OCR engine may not reach any other machine.
+; - The app window may reach only the licence and update server (desktop/license-config.json):
+;   its outbound rule blocks every other address. Block rules always win in Windows Firewall, so
+;   "block everything except the server" is written as two blocked address ranges around it.
+; The window talks to the engine over 127.0.0.1, which Windows Firewall does not filter.
+; Installation is per machine (administrator), so netsh is allowed.
+; package.ps1 checks that ARKIVON_SERVER_IP matches the serverUrl in license-config.json.
 
-!macro mucpdfRule NAME DIR PROGRAM
+!define ARKIVON_SERVER_IP "49.128.190.104"
+!define ARKIVON_OTHER_IPV4 "0.0.0.0-49.128.190.103,49.128.190.105-255.255.255.255"
+
+!macro arkivonRule NAME DIR PROGRAM REMOTE
   nsExec::Exec 'netsh advfirewall firewall delete rule name="${NAME}"'
-  nsExec::Exec 'netsh advfirewall firewall add rule name="${NAME}" dir=${DIR} action=block program="${PROGRAM}" enable=yes profile=any'
+  nsExec::Exec 'netsh advfirewall firewall add rule name="${NAME}" dir=${DIR} action=block program="${PROGRAM}" remoteip=${REMOTE} enable=yes profile=any'
 !macroend
 
 !macro customInstall
-  !insertmacro mucpdfRule "Arkivon PDF Editor - block outbound" "out" "$INSTDIR\Arkivon PDF Editor.exe"
-  !insertmacro mucpdfRule "Arkivon PDF Editor - block inbound" "in" "$INSTDIR\Arkivon PDF Editor.exe"
-  !insertmacro mucpdfRule "Arkivon Engine - block outbound" "out" "$INSTDIR\resources\engine\Arkivon Engine.exe"
-  !insertmacro mucpdfRule "Arkivon Engine - block inbound" "in" "$INSTDIR\resources\engine\Arkivon Engine.exe"
-  !insertmacro mucpdfRule "Arkivon OCR - block outbound" "out" "$INSTDIR\resources\engine\tesseract\tesseract.exe"
-  !insertmacro mucpdfRule "Arkivon OCR - block inbound" "in" "$INSTDIR\resources\engine\tesseract\tesseract.exe"
+  !insertmacro arkivonRule "Arkivon PDF Editor - block outbound" "out" "$INSTDIR\Arkivon PDF Editor.exe" "${ARKIVON_OTHER_IPV4}"
+  !insertmacro arkivonRule "Arkivon PDF Editor - block outbound IPv6" "out" "$INSTDIR\Arkivon PDF Editor.exe" "::/0"
+  !insertmacro arkivonRule "Arkivon PDF Editor - block inbound" "in" "$INSTDIR\Arkivon PDF Editor.exe" "any"
+  !insertmacro arkivonRule "Arkivon Engine - block outbound" "out" "$INSTDIR\resources\engine\Arkivon Engine.exe" "any"
+  !insertmacro arkivonRule "Arkivon Engine - block inbound" "in" "$INSTDIR\resources\engine\Arkivon Engine.exe" "any"
+  !insertmacro arkivonRule "Arkivon OCR - block outbound" "out" "$INSTDIR\resources\engine\tesseract\tesseract.exe" "any"
+  !insertmacro arkivonRule "Arkivon OCR - block inbound" "in" "$INSTDIR\resources\engine\tesseract\tesseract.exe" "any"
 !macroend
 
 !macro customUnInstall
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Arkivon PDF Editor - block outbound"'
+  nsExec::Exec 'netsh advfirewall firewall delete rule name="Arkivon PDF Editor - block outbound IPv6"'
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Arkivon PDF Editor - block inbound"'
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Arkivon Engine - block outbound"'
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Arkivon Engine - block inbound"'
