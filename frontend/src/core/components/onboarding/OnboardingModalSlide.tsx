@@ -17,8 +17,8 @@ import AnimatedSlideBackground from '@app/components/onboarding/slides/AnimatedS
 import OnboardingStepper from '@app/components/onboarding/OnboardingStepper';
 import { SlideButtons } from '@app/components/onboarding/InitialOnboardingModal/renderButtons';
 
-// MUC: every slide uses the brand gradient --grad-deep (Dark Blue to Submarine Blue)
-const MUC_SLIDE_GRADIENT: [string, string] = ['#2E3192', '#054DA2'];
+// every slide uses the brand gradient: Arkivon navy to blue
+const MUC_SLIDE_GRADIENT: [string, string] = ['#1B3558', '#3274A6'];
 import LocalIcon from '@app/components/shared/LocalIcon';
 import { BASE_PATH } from '@app/constants/app';
 import { Z_INDEX_OVER_FULLSCREEN_SURFACE } from '@app/styles/zIndex';

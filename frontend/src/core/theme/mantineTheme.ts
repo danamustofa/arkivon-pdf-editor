@@ -57,9 +57,9 @@ export const mantineTheme = createTheme({
   // Primary color
   primaryColor: 'primary',
 
-  // MUC: brand font District Pro (self-hosted, see styles/muc-brand.css)
-  fontFamily: "'District Pro', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  headings: { fontFamily: "'District Pro', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" },
+  // MUC: brand font Plus Jakarta Sans, SIL OFL 1.1 (self-hosted, see styles/arkivon-brand.css)
+  fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+  headings: { fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" },
 
   // Color palette
   colors: {

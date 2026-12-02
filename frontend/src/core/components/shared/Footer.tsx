@@ -22,7 +22,7 @@ export default function Footer({ forceLightMode = false }: FooterProps) {
   return (
     <div style={{
       height: 'var(--footer-height)',
-      backgroundColor: forceLightMode ? '#f6f8fb' : 'var(--bg-raised)',
+      backgroundColor: forceLightMode ? '#f4f7fb' : 'var(--bg-raised)',
       borderTop: forceLightMode ? '1px solid #e2e8f0' : '1px solid var(--border-default)',
       display: 'flex',
       flexDirection: 'column',
@@ -36,7 +36,7 @@ export default function Footer({ forceLightMode = false }: FooterProps) {
         wrap="wrap"
         style={{
           fontSize: '0.75rem',
-          color: forceLightMode ? '#4a5a72' : 'var(--text-secondary)',
+          color: forceLightMode ? '#62666d' : 'var(--text-secondary)',
         }}
       >
         <span className="px-3">

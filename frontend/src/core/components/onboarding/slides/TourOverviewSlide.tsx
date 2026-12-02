@@ -19,7 +19,7 @@ export default function TourOverviewSlide(): SlideConfig {
       </span>
     ),
     background: {
-      gradientStops: ['#2E3192', '#054DA2'],
+      gradientStops: ['#1B3558', '#3274A6'],
       circles: UNIFIED_CIRCLE_CONFIG,
     },
   };

@@ -13,7 +13,7 @@ import Onboarding from "@app/components/onboarding/Onboarding";
 import "@app/styles/tailwind.css";
 import "@app/styles/cookieconsent.css";
 import "@app/styles/index.css";
-import "@app/styles/muc-brand.css"; // MUC: brand colours, District Pro, radius, shadows
+import "@app/styles/arkivon-brand.css"; // Arkivon: brand colours, Plus Jakarta Sans, radius, shadows
 
 // Import file ID debugging helpers (development only)
 import "@app/utils/fileIdSafety";

@@ -108,6 +108,7 @@ if (-not (Test-Path "$out\MUC PDF Engine\tesseract\tesseract.exe")) { throw "Tes
 $licences = "$out\licenses"
 New-Item -ItemType Directory -Force $licences | Out-Null
 Copy-Item "$root\LICENSE" "$licences\Stirling-PDF-LICENSE.txt"
+Copy-Item "$root\frontend\src\assets\fonts\OFL-PlusJakartaSans.txt" "$licences\OFL-PlusJakartaSans.txt"
 Copy-Item "$root\frontend\src\assets\3rdPartyLicenses.json" "$licences\third-party-interface.json"
 Copy-Item "$root\app\core\src\main\resources\static\3rdPartyLicenses.json" "$licences\third-party-engine.json"
 @"
@@ -119,6 +120,7 @@ Stirling-PDF (c) 2025 Stirling PDF Inc. Only the MIT-licensed parts of Stirling-
 Stirling-PDF-LICENSE.txt     licence of Stirling-PDF (MIT)
 third-party-interface.json   components of the app window (name, version, licence)
 third-party-engine.json      components of the PDF engine (name, version, licence)
+OFL-PlusJakartaSans.txt      font Plus Jakarta Sans (SIL Open Font License 1.1)
 
 Other components carry their licences in their own folders:
 resources\engine\tesseract\licenses\   Tesseract OCR (Apache License 2.0)

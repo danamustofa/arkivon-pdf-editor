@@ -1,0 +1,286 @@
+/* ============================================================
+   Arkivon PDF Editor: brand layer on top of the upstream theme.css
+   Navy #1B3558 and blue #3274A6 are taken from the Arkivon logo.
+   Only token values are overridden here; upstream theme.css stays
+   untouched so upstream updates merge cleanly.
+   The app is light only (theme locked in preferencesService.ts),
+   so dark mode keeps upstream's values.
+   ============================================================ */
+
+/* Plus Jakarta Sans (SIL OFL 1.1, see assets/fonts/OFL-PlusJakartaSans.txt), self-hosted.
+   Latin subset; other scripts fall back to the system font. */
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('../../assets/fonts/plus-jakarta-sans-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('../../assets/fonts/plus-jakarta-sans-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('../../assets/fonts/plus-jakarta-sans-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('../../assets/fonts/plus-jakarta-sans-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  /* ---- Navy: primary (logo) ---- */
+  --ark-navy-50: #f2f7fe;
+  --ark-navy-100: #e4eefb;
+  --ark-navy-200: #ccdcf2;
+  --ark-navy-300: #a9c0de;
+  --ark-navy-400: #839dc1;
+  --ark-navy-500: #647fa4;
+  --ark-navy-600: #4b688e;
+  --ark-navy-700: #345178;
+  --ark-navy-800: #1b3558;   /* brand navy: primary buttons, header */
+  --ark-navy-900: #0d2648;   /* hover, headings, body text */
+  --ark-navy-950: #041833;
+
+  /* ---- Blue: accent (logo). Active selection, links, focus ---- */
+  --ark-blue-50: #eff8ff;
+  --ark-blue-100: #ddf0ff;
+  --ark-blue-200: #c0dffa;
+  --ark-blue-300: #95c4eb;
+  --ark-blue-400: #66a2d2;
+  --ark-blue-500: #4083b7;
+  --ark-blue-600: #3274a6;   /* brand blue */
+  --ark-blue-700: #1b547d;
+  --ark-blue-800: #103e5f;
+
+  /* ---- Slate: neutrals ---- */
+  --ark-slate-50: #f4f7fb;
+  --ark-slate-100: #eaedf1;
+  --ark-slate-200: #d8dbdf;
+  --ark-slate-300: #b9bec6;
+  --ark-slate-400: #979ca3;
+  --ark-slate-500: #797e85;  /* 4.1:1 on white: icons and disabled text only */
+  --ark-slate-600: #62666d;
+  --ark-slate-700: #4c5056;
+
+  /* ---- Status ---- */
+  --ark-success: #1e7f4f;
+  --ark-warning: #a16207;
+  --ark-danger: #b42318;
+
+  --ark-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* tool categories: brand colours instead of a rainbow (red kept for removal) */
+  --category-color-removal: var(--ark-danger);
+  --category-color-security: var(--ark-navy-800);
+  --category-color-formatting: var(--ark-blue-700);
+  --category-color-extraction: var(--ark-blue-500);
+  --category-color-signing: var(--ark-success);
+  --category-color-general: var(--ark-navy-600);
+  --category-color-verification: var(--ark-navy-700);
+  --category-color-automation: var(--ark-blue-800);
+  --category-color-developer: var(--ark-slate-500);
+  --category-color-default: var(--ark-slate-500);
+  --special-color-favorites: #dc8916;
+  --special-color-recommended: var(--ark-blue-600);
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+/* Light mode. The :not() keeps these values out of dark mode: this file loads after theme.css,
+   so a plain :root block would override upstream's dark values. */
+:root:not([data-mantine-color-scheme="dark"]) {
+  /* ---- Mantine primary = navy (filled = 6, hover = 7) ---- */
+  --color-primary-50: #f2f7fe;
+  --color-primary-100: #e4eefb;
+  --color-primary-200: #ccdcf2;
+  --color-primary-300: #a9c0de;
+  --color-primary-400: #647fa4;
+  --color-primary-500: #345178;
+  --color-primary-600: #1b3558;
+  --color-primary-700: #0d2648;
+  --color-primary-800: #041833;
+  --color-primary-900: #041833;
+
+  /* success */
+  --color-green-50: #e6fced;
+  --color-green-100: #cef3da;
+  --color-green-200: #a9e5bf;
+  --color-green-300: #7cd09d;
+  --color-green-400: #4db67c;
+  --color-green-500: #309d65;
+  --color-green-600: #1e7f4f;
+  --color-green-700: #13653d;
+  --color-green-800: #0f4c2e;
+  --color-green-900: #0b341f;
+
+  /* warning / favourites = amber */
+  --color-yellow-50: #fff1d9;
+  --color-yellow-100: #ffdfb7;
+  --color-yellow-200: #ffc684;
+  --color-yellow-300: #f6a74d;
+  --color-yellow-400: #dc8916;
+  --color-yellow-500: #c17000;
+  --color-yellow-600: #a16207;
+  --color-yellow-700: #7d4600;
+  --color-yellow-800: #5f3400;
+  --color-yellow-900: #422300;
+
+  /* neutrals = slate */
+  --color-gray-50: #f4f7fb;
+  --color-gray-100: #eaedf1;
+  --color-gray-200: #d8dbdf;
+  --color-gray-300: #b9bec6;
+  --color-gray-400: #979ca3;
+  --color-gray-500: #797e85;
+  --color-gray-600: #62666d;
+  --color-gray-700: #4c5056;
+  --color-gray-800: #373b41;
+  --color-gray-900: #23272c;
+  --gray-50: 244 247 251;
+  --gray-100: 234 237 241;
+  --gray-200: 216 219 223;
+  --gray-300: 185 190 198;
+  --gray-400: 151 156 163;
+  --gray-500: 121 126 133;
+  --gray-600: 98 102 109;
+  --gray-700: 76 80 86;
+  --gray-800: 55 59 65;
+  --gray-900: 35 39 44;
+  --background: 244 247 251;
+  --border: 216 219 223;
+
+  /* elevation: navy-tinted, never neutral grey or black */
+  --shadow-xs: 0 1px 2px rgba(27, 53, 88, 0.06);
+  --shadow-sm: 0 2px 8px rgba(27, 53, 88, 0.07);
+  --shadow-md: 0 8px 24px rgba(27, 53, 88, 0.10);
+  --shadow-lg: 0 18px 48px rgba(27, 53, 88, 0.14);
+  --shadow-xl: 0 18px 48px rgba(27, 53, 88, 0.14);
+  --drop-shadow-color: rgba(27, 53, 88, 0.08);
+  --drop-shadow-color-strong: rgba(27, 53, 88, 0.04);
+  --drop-shadow-filter: drop-shadow(0 0.2rem 0.4rem rgba(27, 53, 88, 0.08)) drop-shadow(0 0.6rem 0.6rem rgba(27, 53, 88, 0.06)) drop-shadow(0 1.2rem 1rem rgba(27, 53, 88, 0.04));
+
+  /* surfaces and text */
+  --bg-surface: #ffffff;
+  --bg-raised: var(--ark-slate-50);
+  --bg-muted: var(--ark-slate-100);
+  --bg-background: var(--ark-slate-50);
+  --bg-toolbar: #ffffff;
+  --bg-file-manager: var(--ark-slate-50);
+  --bg-file-list: #ffffff;
+  --btn-open-file: var(--ark-navy-800);
+  --text-primary: var(--ark-navy-900);
+  --text-secondary: var(--ark-slate-600);
+  --text-muted: var(--ark-slate-600);
+  --text-always-dark: var(--ark-navy-900);
+  --text-always-dark-muted: var(--ark-slate-600);
+  --border-subtle: var(--ark-slate-100);
+  --border-default: var(--ark-slate-200);
+  --border-strong: var(--ark-slate-400);
+  --hover-bg: var(--ark-slate-50);
+  --active-bg: var(--ark-blue-50);
+  --file-active-bg: rgba(50, 116, 166, 0.08);
+  --file-active-badge-bg: rgba(30, 127, 79, 0.12);
+  --file-active-badge-fg: #13653d;
+  --file-active-badge-border: rgba(30, 127, 79, 0.30);
+
+  /* left navigation icons */
+  --icon-user-bg: var(--ark-slate-500);
+  --icon-notifications-bg: var(--ark-slate-500);
+  --icon-tools-bg: var(--ark-navy-800);
+  --icon-read-bg: var(--ark-blue-700);
+  --icon-sign-bg: var(--ark-success);
+  --icon-automate-bg: var(--ark-navy-600);
+  --icon-files-bg: var(--ark-blue-50);
+  --icon-files-color: var(--ark-navy-800);
+  --icon-activity-bg: var(--ark-blue-50);
+  --icon-activity-color: var(--ark-navy-800);
+  --icon-config-bg: var(--ark-slate-500);
+  --icon-inactive-bg: var(--ark-slate-500);
+
+  /* right rail */
+  --right-rail-bg: var(--ark-slate-50);
+  --right-rail-foreground: var(--ark-slate-200);
+  --right-rail-icon: var(--ark-slate-600);
+  --right-rail-icon-disabled: var(--ark-slate-300);
+  --right-rail-pan-active-bg: var(--ark-slate-200);
+
+  /* tooltips, tool picker, interactive text */
+  --tooltip-title-bg: var(--ark-blue-50);
+  --tooltip-title-color: var(--ark-navy-800);
+  --tooltip-header-bg: var(--ark-navy-800);
+  --tools-text-and-icon-color: var(--ark-slate-700);
+  --tool-header-bg: var(--ark-blue-50);
+  --tool-header-border: var(--ark-blue-100);
+  --tool-header-text: var(--ark-navy-800);
+  --tool-header-badge-bg: var(--ark-blue-100);
+  --tool-header-badge-text: var(--ark-blue-800);
+  --tool-subcategory-text-color: var(--ark-slate-600);
+  --tool-subcategory-rule-color: var(--ark-slate-200);
+  --accent-interactive: var(--ark-blue-600);
+  --text-instruction: var(--ark-navy-800);
+  --text-brand: var(--ark-navy-900);
+  --text-brand-accent: var(--ark-blue-600);
+  --pdf-selection-bg: rgba(50, 116, 166, 0.2);
+  --pdf-selection-ring: rgba(50, 116, 166, 0.18);
+  --search-text-and-icon-color: var(--ark-slate-600);
+  --tool-panel-search-bg: var(--ark-slate-100);
+  --tool-panel-search-border-bottom: var(--ark-slate-100);
+
+  /* landing / drop zone */
+  --landing-inner-paper-bg: var(--ark-navy-50);
+  --landing-inner-paper-border: var(--ark-navy-100);
+  --landing-button-border: var(--ark-slate-200);
+  --landing-button-hover-bg: var(--ark-slate-50);
+  --landing-drop-paper-bg: var(--ark-navy-50);
+  --landing-drop-inner-paper-bg: var(--ark-blue-100);
+  --landing-drop-inner-paper-border: var(--ark-blue-400);
+
+  /* selection: active items are blue, primary actions navy */
+  --header-selected-bg: var(--ark-navy-800);
+  --header-hover-bg: var(--ark-navy-900);
+  --card-selected-border: var(--ark-blue-600);
+  --checkbox-border: var(--ark-navy-800);
+  --checkbox-checked-bg: var(--ark-navy-800);
+  --accordion-item-bg: var(--ark-slate-100);
+  --information-text-bg: var(--ark-slate-100);
+  --information-text-color: var(--ark-slate-600);
+
+  /* settings modal */
+  --modal-nav-bg: var(--ark-slate-50);
+  --modal-nav-section-title: var(--ark-slate-600);
+  --modal-nav-item: var(--ark-slate-700);
+  --modal-nav-item-active: var(--ark-blue-700);
+  --modal-nav-item-active-bg: rgba(50, 116, 166, 0.10);
+
+  /* onboarding */
+  --onboarding-title: var(--ark-navy-900);
+  --onboarding-body: var(--ark-slate-600);
+  --onboarding-primary-button-bg: var(--ark-navy-800);
+  --onboarding-step-active: var(--ark-blue-600);
+  --onboarding-step-inactive: var(--ark-slate-300);
+
+  /* PDF reports (RGB triplets) */
+  --pdf-light-header-bg: 239 248 255;
+  --pdf-light-accent: 27 53 88;
+  --pdf-light-text-primary: 13 38 72;
+  --pdf-light-text-muted: 98 102 109;
+  --pdf-light-success: 30 127 79;
+}
+
+/* Plus Jakarta Sans everywhere (Mantine reads --mantine-font-family from the theme as well) */
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--ark-font);
+}
+
+/* Upstream pairs a separate icon with a text-only wordmark. The brand wordmark already contains the
+   mark, so the separate icon would show the logo twice (fullscreen tool picker, mobile header). */
+.tool-panel__fullscreen-brand-icon,
+.mobile-brand-icon {
+  display: none;
+}
+
+/* the full logo needs more height than upstream's text-only wordmark to stay legible */
+.tool-panel__fullscreen-brand-text {
+  height: 2rem;
+}
+
+/* Focus: 3px blue ring, at least 3:1 against white */
+:focus-visible {
+  outline: 3px solid var(--ark-blue-500);
+  outline-offset: 1px;
+}

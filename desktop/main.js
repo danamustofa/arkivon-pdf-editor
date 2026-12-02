@@ -225,11 +225,11 @@ function createMainWindow() {
     minHeight: 640,
     show: false,
     title: 'MUC PDF Editor',
-    backgroundColor: '#f6f8fb', // the window and taskbar use the exe icon set by electron-builder
+    backgroundColor: '#f4f7fb', // the window and taskbar use the exe icon set by electron-builder
     // no dark Windows title bar: a light strip (titlebar.html) moves the window and Windows draws
     // its own minimize, maximize and close buttons over the right end of it
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#f6f8fb', symbolColor: '#14233b', height: TITLEBAR_HEIGHT },
+    titleBarOverlay: { color: '#f4f7fb', symbolColor: '#0d2648', height: TITLEBAR_HEIGHT },
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, devTools: false },
   });
   appView = new WebContentsView({
