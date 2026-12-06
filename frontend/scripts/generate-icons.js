@@ -115,6 +115,12 @@ function scanForUsedIcons() {
             }
           });
         }
+
+        // MUC: any 'lucide:<name>' literal, wherever it sits (e.g. uploadIconName: 'lucide:upload'
+        // in useFileActionIcons). The prefix is unambiguous; an unknown name still fails the build.
+        for (const m of content.matchAll(/(['"`])lucide:([a-z0-9-]+)\1/g)) {
+          usedIcons.add(`lucide:${m[2]}`);
+        }
       }
     });
   }

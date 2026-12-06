@@ -153,8 +153,6 @@ const ToolPicker = ({ selectedToolKey, onSelect, filteredTools, isSearching = fa
 
         {!quickSection && !allSection && <NoToolsFound />}
 
-        {/* bottom spacer to allow scrolling past the last row */}
-        <div aria-hidden style={{ height: 200 }} />
           </>
         )}
       </Box>
