@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { computeReadAloudHighlightRect } from '@app/components/viewer/readAloudHighlight';
+import { computeReadAloudHighlightRect, computeWordSpan } from '@app/components/viewer/readAloudHighlight';
 import { useFileState } from '@app/contexts/FileContext';
 import { useViewer } from '@app/contexts/ViewerContext';
 import { useStopReadAloudOnNavigation } from '@app/components/viewer/useStopReadAloudOnNavigation';
@@ -31,7 +31,17 @@ function isTextItem(value: unknown): value is {
   );
 }
 
-function createHighlightElement(item: TextItemWithGeometry, pageEl: HTMLElement): HTMLElement | null {
+// Rendered width of a string, so a word's place inside a text item follows the glyph widths
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+function measureText(s: string): number {
+  if (measureCtx === undefined) {
+    measureCtx = document.createElement('canvas').getContext('2d');
+    if (measureCtx) measureCtx.font = '16px Arial, sans-serif';
+  }
+  return measureCtx ? measureCtx.measureText(s).width : s.length;
+}
+
+function createHighlightElement(item: TextItemWithGeometry, pageEl: HTMLElement, wordIndex?: number): HTMLElement | null {
   const highlightRect = computeReadAloudHighlightRect({
     viewportTransform: item.viewportTransform,
     textTransform: item.transform,
@@ -39,6 +49,14 @@ function createHighlightElement(item: TextItemWithGeometry, pageEl: HTMLElement)
     itemHeight: item.height,
   });
   if (!highlightRect) return null;
+
+  // MUC: narrow the box from the whole text item (often a full line) to the spoken word
+  const span = wordIndex === undefined ? null : computeWordSpan(item.str, wordIndex, measureText);
+  if (span) {
+    const full = highlightRect.width;
+    highlightRect.left += full * span.start;
+    highlightRect.width = Math.max(full * span.width, 8);
+  }
 
   const highlight = document.createElement('div');
   highlight.style.position = 'absolute';
@@ -226,7 +244,7 @@ export function useViewerReadAloud(defaultLanguage?: string) {
         const subWords = itemText.split(/\s+/);
         for (let i = 0; i < subWords.length; i++) {
           if (currentWordCount === wordIndex && subWords[i].toLowerCase() === wordToFind.toLowerCase()) {
-            const highlight = createHighlightElement(item, pageEl);
+            const highlight = createHighlightElement(item, pageEl, i);
             if (highlight) {
               highlightedElementsRef.current.push(highlight);
             }

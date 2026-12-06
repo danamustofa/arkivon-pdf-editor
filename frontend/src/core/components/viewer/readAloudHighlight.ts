@@ -50,3 +50,31 @@ export function computeReadAloudHighlightRect({
     height,
   };
 }
+
+export interface WordSpan {
+  /** start of the word, as a fraction of the text item's width */
+  start: number;
+  /** width of the word, as a fraction of the text item's width */
+  width: number;
+}
+
+/**
+ * MUC: where word `wordIndex` sits inside a text item. A PDF text item is often a whole line,
+ * so highlighting the item froze the highlight for the full line while the voice moved on.
+ * `measure` gives a string's rendered width; character count is the fallback.
+ */
+export function computeWordSpan(
+  text: string,
+  wordIndex: number,
+  measure: (s: string) => number = (s) => s.length,
+): WordSpan | null {
+  const trimmed = text.trim();
+  const words = [...trimmed.matchAll(/\S+/g)];
+  const word = words[wordIndex];
+  const total = measure(trimmed);
+  if (!word || word.index === undefined || total <= 0) return null;
+  return {
+    start: measure(trimmed.slice(0, word.index)) / total,
+    width: measure(word[0]) / total,
+  };
+}

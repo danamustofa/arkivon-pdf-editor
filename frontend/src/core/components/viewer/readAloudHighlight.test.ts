@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeReadAloudHighlightRect } from '@app/components/viewer/readAloudHighlight';
+import { computeReadAloudHighlightRect, computeWordSpan } from '@app/components/viewer/readAloudHighlight';
 
 describe('computeReadAloudHighlightRect', () => {
   it('returns page-relative coordinates for an unrotated text item', () => {
@@ -59,5 +59,17 @@ describe('computeReadAloudHighlightRect', () => {
       width: 80,
       height: 20,
     });
+  });
+});
+
+describe('computeWordSpan', () => {
+  it('locates a word inside a line-long text item', () => {
+    expect(computeWordSpan('  one two three ', 1)).toEqual({ start: 4 / 13, width: 3 / 13 });
+    expect(computeWordSpan('one two three', 0)).toEqual({ start: 0, width: 3 / 13 });
+  });
+
+  it('returns null when the word is not there', () => {
+    expect(computeWordSpan('one two', 2)).toBeNull();
+    expect(computeWordSpan('   ', 0)).toBeNull();
   });
 });

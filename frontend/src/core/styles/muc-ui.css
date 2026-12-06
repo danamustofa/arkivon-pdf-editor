@@ -190,6 +190,26 @@
   height: 100%;
   min-height: 0;
 }
+/* Slim scrollbars without arrows or track: the document's classic scrollbar sat right against the
+   tool panel's and read as one doubled bar. :where keeps zero specificity so .no-scrollbar and
+   other per-element rules still win. */
+:where(.muc-shell) ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+:where(.muc-shell) ::-webkit-scrollbar-track,
+:where(.muc-shell) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+:where(.muc-shell) ::-webkit-scrollbar-thumb {
+  background: var(--color-gray-400);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+:where(.muc-shell) ::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+}
 .muc-shell__main {
   flex: 1;
   min-height: 0;
