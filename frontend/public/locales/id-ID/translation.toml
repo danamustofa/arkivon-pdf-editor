@@ -4936,6 +4936,7 @@ apply = "Terapkan Perubahan"
 download = "Unduh PDF"
 
 [rightRail]
+toolbar = "Alat dokumen"
 closeSelected = "Tutup File Terpilih"
 selectAll = "Pilih Semua"
 deselectAll = "Batalkan Semua Pilihan"
@@ -5829,6 +5830,8 @@ title = "Cetak File"
 2 = "Masukkan Nama Printer"
 
 [quickAccess]
+navigation = "Utama"
+open = "Buka"
 access = "Akses"
 accessAddPerson = "Tambah orang lain"
 accessBack = "Kembali"
@@ -7515,7 +7518,62 @@ tags = "CSV, Ekstraksi Tabel, ekstrak, konversi"
 [theme]
 toggle = "Alihkan Tema"
 
+[toolGroups.automate]
+hint = "Jalankan beberapa tool sekaligus"
+label = "Otomatisasi"
+
+[toolGroups.convert]
+hint = "Ubah ke format lain atau jadikan hasil scan bisa dicari"
+label = "Konversi dan OCR"
+
+[toolGroups.edit]
+hint = "Ubah teks, tambahkan tanda, atau keluarkan isi"
+label = "Edit dan tambah"
+
+[toolGroups.inspect]
+hint = "Baca, bandingkan, dan lihat isi dokumen"
+label = "Periksa"
+
+[toolGroups.more]
+hint = "Semua yang lain"
+label = "Tool lainnya"
+
+[toolGroups.optimize]
+hint = "Kecilkan ukuran berkas, perbaiki, atau atur tampilannya"
+label = "Optimalkan dan perbaiki"
+
+[toolGroups.organize]
+hint = "Ubah halaman yang ada di berkas dan susunannya"
+label = "Atur halaman"
+
+[toolGroups.protect]
+hint = "Atur siapa yang bisa membuka, menyalin, atau membaca isi"
+label = "Lindungi"
+
+[toolGroups.sign]
+hint = "Tambahkan tanda tangan dan periksa yang sudah ada"
+label = "Tanda tangan dan verifikasi"
+
+[toolGroups.page]
+close = "Tutup"
+empty = "Tidak ada tool yang cocok. Coba kata lain, misalnya \"kompres\" atau \"password\"."
+favourites = "Favorit"
+favouritesHint = "Beri bintang pada tool agar muncul di sini"
+recommended = "Rekomendasi"
+recommendedHint = "Tool yang paling sering dipakai"
+searchPlaceholder = "Cari tool, misalnya \"kompres\" atau \"password\""
+title = "Semua tool"
+
+[workbench]
+closeFile = "Tutup {{name}}"
+files = "Berkas"
+openFiles = "Berkas terbuka"
+pages = "Halaman"
+view = "Lihat"
+viewSwitcher = "Tampilan ruang kerja"
+
 [toolPanel]
+backToTools = "Semua tool"
 alpha = "Alpha"
 comingSoon = "Segera hadir:"
 placeholder = "Pilih alat untuk memulai"
