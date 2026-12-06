@@ -23,7 +23,7 @@ export function useFileEditorRightRailButtons({
   const buttons = useMemo<RightRailButtonWithAction[]>(() => [
     {
       id: 'file-select-all',
-      icon: <LocalIcon icon="select-all" width="1.5rem" height="1.5rem" />,
+      icon: <LocalIcon icon="lucide:check-check" width="1.25rem" height="1.25rem" />,
       tooltip: t('rightRail.selectAll', 'Select All'),
       ariaLabel: typeof t === 'function' ? t('rightRail.selectAll', 'Select All') : 'Select All',
       section: 'top' as const,
@@ -34,7 +34,7 @@ export function useFileEditorRightRailButtons({
     },
     {
       id: 'file-deselect-all',
-      icon: <LocalIcon icon="crop-square-outline" width="1.5rem" height="1.5rem" />,
+      icon: <LocalIcon icon="lucide:square" width="1.25rem" height="1.25rem" />,
       tooltip: t('rightRail.deselectAll', 'Deselect All'),
       ariaLabel: typeof t === 'function' ? t('rightRail.deselectAll', 'Deselect All') : 'Deselect All',
       section: 'top' as const,
@@ -45,7 +45,7 @@ export function useFileEditorRightRailButtons({
     },
     {
       id: 'file-close-selected',
-      icon: <LocalIcon icon="close-rounded" width="1.5rem" height="1.5rem" />,
+      icon: <LocalIcon icon="lucide:x" width="1.25rem" height="1.25rem" />,
       tooltip: t('rightRail.closeSelected', 'Close Selected Files'),
       ariaLabel: typeof t === 'function' ? t('rightRail.closeSelected', 'Close Selected Files') : 'Close Selected Files',
       section: 'top' as const,

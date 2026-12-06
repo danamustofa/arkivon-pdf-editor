@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Box, Stack } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { ToolRegistryEntry } from "@app/data/toolsTaxonomy";
@@ -11,7 +11,7 @@ import { renderToolButtons } from "@app/components/tools/shared/renderToolButton
 import ToolButton from "@app/components/tools/toolPicker/ToolButton";
 import { useToolWorkflow } from "@app/contexts/ToolWorkflowContext";
 import { ToolId } from "@app/types/toolId";
-import { getSubcategoryLabel } from "@app/data/toolsTaxonomy";
+import { groupToolsByTask } from "@app/data/mucToolGroups";
 import { ToolPickerFooterExtensions } from "@app/components/tools/toolPicker/ToolPickerFooterExtensions";
 
 interface ToolPickerProps {
@@ -48,20 +48,18 @@ const ToolPicker = ({ selectedToolKey, onSelect, filteredTools, isSearching = fa
     [visibleSections]
   );
 
+  // MUC: the rest of the tools grouped by task instead of Stirling's subcategories
+  const taskGroups = useMemo(() => {
+    if (!allSection) return [];
+    const entries: Array<{ id: string; tool: ToolRegistryEntry }> = [];
+    allSection.subcategories.forEach((sc: SubcategoryGroup) => sc.tools.forEach((e) => entries.push(e)));
+    return groupToolsByTask(entries, (e) => e.id as ToolId, t);
+  }, [allSection, t]);
+
   // Build flat list by subcategory for search mode
   const emptyFilteredTools: ToolPickerProps['filteredTools'] = [];
   const effectiveFilteredForSearch: ToolPickerProps['filteredTools'] = isSearching ? filteredTools : emptyFilteredTools;
   const { searchGroups } = useToolSections(effectiveFilteredForSearch);
-  const headerTextStyle: React.CSSProperties = {
-    fontSize: "0.75rem",
-    fontWeight: 500,
-    padding: "0.5rem 0 0.25rem 0.5rem",
-    textTransform: "none",
-    color: "var(--text-secondary, rgba(0, 0, 0, 0.6))",
-    opacity: 0.7
-  };
-  const toTitleCase = (s: string) =>
-    s.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
 
   return (
     <Box
@@ -98,7 +96,7 @@ const ToolPicker = ({ selectedToolKey, onSelect, filteredTools, isSearching = fa
         <Stack p="sm" gap="xs">
           {favoriteToolItems.length > 0 && (
             <Box w="100%">
-              <div style={headerTextStyle}>
+              <div className="muc-picker__heading">
                 {t('toolPanel.fullscreen.favorites', 'Favourites')}
               </div>
               <div>
@@ -117,7 +115,7 @@ const ToolPicker = ({ selectedToolKey, onSelect, filteredTools, isSearching = fa
           )}
           {recommendedItems.length > 0 && (
             <Box w="100%">
-              <div style={headerTextStyle}>
+              <div className="muc-picker__heading">
                 {t('toolPanel.fullscreen.recommended', 'Recommended')}
               </div>
               <div>
@@ -134,12 +132,21 @@ const ToolPicker = ({ selectedToolKey, onSelect, filteredTools, isSearching = fa
               </div>
             </Box>
           )}
-          {allSection && allSection.subcategories.map((sc: SubcategoryGroup) => (
-            <Box key={sc.subcategoryId} w="100%">
-              <div style={headerTextStyle}>
-                {toTitleCase(getSubcategoryLabel(t, sc.subcategoryId))}
+          {taskGroups.map((group) => (
+            <Box key={group.id} w="100%">
+              <div className="muc-picker__heading">{group.label}</div>
+              <div>
+                {group.items.map(({ id, tool }) => (
+                  <ToolButton
+                    key={`${group.id}-${id}`}
+                    id={id as ToolId}
+                    tool={tool}
+                    isSelected={selectedToolKey === id}
+                    onSelect={onSelect}
+                    hasStars
+                  />
+                ))}
               </div>
-              {renderToolButtons(t, sc, selectedToolKey, onSelect, false, false, undefined, true)}
             </Box>
           ))}
         </Stack>

@@ -14,11 +14,6 @@ import { useToolWorkflow } from '@app/contexts/ToolWorkflowContext';
 import { useNavigationState, useNavigationGuard } from '@app/contexts/NavigationContext';
 import { BASE_PATH, withBasePath } from '@app/constants/app';
 import { useRedaction, useRedactionMode } from '@app/contexts/RedactionContext';
-import TextFieldsIcon from '@mui/icons-material/TextFields';
-import StraightenIcon from '@mui/icons-material/Straighten';
-import LayersIcon from '@mui/icons-material/Layers';
-import VolumeUpIcon from '@mui/icons-material/VolumeUp';
-import StopIcon from '@mui/icons-material/Stop';
 import { useViewerReadAloud } from '@app/components/viewer/useViewerReadAloud';
 import { useArkivonLicense } from '@app/hooks/useArkivonLicense';
 
@@ -139,7 +134,7 @@ export function useViewerRightRailButtons(
                     aria-label={searchLabel}
                     onClick={viewer.searchInterfaceActions.toggle}
                   >
-                    <LocalIcon icon="search" width="1.5rem" height="1.5rem" />
+                    <LocalIcon icon="lucide:search" width="1.25rem" height="1.25rem" />
                   </ActionIcon>
                 </div>
               </Popover.Target>
@@ -154,7 +149,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-pan-mode',
-        icon: <LocalIcon icon="pan-tool-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:hand" width="1.25rem" height="1.25rem" />,
         tooltip: (!isPanning && pendingCount > 0 && redactionActiveType !== null) ? applyRedactionsLabel : panLabel,
         ariaLabel: (!isPanning && pendingCount > 0 && redactionActiveType !== null) ? applyRedactionsLabel : panLabel,
         section: 'top' as const,
@@ -168,7 +163,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-ruler',
-        icon: <StraightenIcon sx={{ fontSize: '1.5rem' }} />,
+        icon: <LocalIcon icon="lucide:ruler" width="1.25rem" height="1.25rem" />,
         tooltip: rulerLabel,
         ariaLabel: rulerLabel,
         section: 'top' as const,
@@ -185,7 +180,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-rotate-left',
-        icon: <LocalIcon icon="rotate-left" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:rotate-ccw" width="1.25rem" height="1.25rem" />,
         tooltip: rotateLeftLabel,
         ariaLabel: rotateLeftLabel,
         section: 'top' as const,
@@ -196,7 +191,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-rotate-right',
-        icon: <LocalIcon icon="rotate-right" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:rotate-cw" width="1.25rem" height="1.25rem" />,
         tooltip: rotateRightLabel,
         ariaLabel: rotateRightLabel,
         section: 'top' as const,
@@ -207,7 +202,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-toggle-sidebar',
-        icon: <LocalIcon icon="view-list" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:panel-left" width="1.25rem" height="1.25rem" />,
         tooltip: sidebarLabel,
         ariaLabel: sidebarLabel,
         section: 'top' as const,
@@ -219,7 +214,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-toggle-bookmarks',
-        icon: <LocalIcon icon="bookmark-add-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:bookmark" width="1.25rem" height="1.25rem" />,
         tooltip: bookmarkLabel,
         ariaLabel: bookmarkLabel,
         section: 'top' as const,
@@ -231,7 +226,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-toggle-attachments',
-        icon: <LocalIcon icon="attachment-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:paperclip" width="1.25rem" height="1.25rem" />,
         tooltip: attachmentLabel,
         ariaLabel: attachmentLabel,
         section: 'top' as const,
@@ -243,7 +238,7 @@ export function useViewerRightRailButtons(
       },
       ...(hasLayers ? [{
         id: 'viewer-toggle-layers',
-        icon: <LayersIcon sx={{ fontSize: '1.5rem' }} />,
+        icon: <LocalIcon icon="lucide:layers" width="1.25rem" height="1.25rem" />,
         tooltip: layersLabel,
         ariaLabel: layersLabel,
         section: 'top' as const,
@@ -255,7 +250,7 @@ export function useViewerRightRailButtons(
       }] : []),
       {
         id: 'viewer-toggle-comments',
-        icon: <LocalIcon icon="comment" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:message-square" width="1.25rem" height="1.25rem" />,
         tooltip: commentsLabel,
         ariaLabel: commentsLabel,
         section: 'top' as const,
@@ -267,7 +262,7 @@ export function useViewerRightRailButtons(
       },
       {
         id: 'viewer-print',
-        icon: <LocalIcon icon="print" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:printer" width="1.25rem" height="1.25rem" />,
         tooltip: printLabel,
         ariaLabel: printLabel,
         section: 'top' as const,
@@ -305,7 +300,7 @@ export function useViewerRightRailButtons(
                     onClick={handleReadAloud}
                     color={isReadingAloud ? 'blue' : undefined}
                   >
-                    {isReadingAloud ? <StopIcon sx={{ fontSize: '1.5rem' }} /> : <VolumeUpIcon sx={{ fontSize: '1.5rem' }} />}
+                    {isReadingAloud ? <LocalIcon icon="lucide:square" width="1.25rem" height="1.25rem" /> : <LocalIcon icon="lucide:volume-2" width="1.25rem" height="1.25rem" />}
                   </ActionIcon>
                 </Tooltip>
               </div>
@@ -391,7 +386,7 @@ export function useViewerRightRailButtons(
               aria-pressed={isAnnotationsActive}
               color={isAnnotationsActive ? 'blue' : undefined}
             >
-              <LocalIcon icon="edit" width="1.5rem" height="1.5rem" />
+              <LocalIcon icon="lucide:pencil" width="1.25rem" height="1.25rem" />
             </ActionIcon>
           </Tooltip>
         )
@@ -428,7 +423,7 @@ export function useViewerRightRailButtons(
               aria-pressed={isFormFillActive}
               color={isFormFillActive ? 'blue' : undefined}
             >
-              <TextFieldsIcon sx={{ fontSize: '1.5rem' }} />
+              <LocalIcon icon="lucide:text-cursor-input" width="1.25rem" height="1.25rem" />
             </ActionIcon>
           </Tooltip>
         )

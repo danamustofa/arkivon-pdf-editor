@@ -262,7 +262,7 @@ export default function RightRail({ orientation = 'vertical' }: { orientation?: 
                 (currentView !== 'viewer' && (totalItems === 0 || allButtonsDisabled))
               }
             >
-              <LocalIcon icon={icons.downloadIconName} width="1.5rem" height="1.5rem" />
+              <LocalIcon icon={icons.downloadIconName} width="1.25rem" height="1.25rem" />
             </ActionIcon>,
             downloadTooltip,
             tooltipPosition,

@@ -164,9 +164,9 @@ export default function ViewerAnnotationControls({ currentView, disabled = false
           disabled={disabled || currentView !== 'viewer'}
         >
           <LocalIcon
-            icon="scan-delete-rounded"
-            width="1.5rem"
-            height="1.5rem"
+            icon="lucide:square-dashed-mouse-pointer"
+            width="1.25rem"
+            height="1.25rem"
           />
         </ActionIcon>
       </Tooltip>
@@ -185,9 +185,9 @@ export default function ViewerAnnotationControls({ currentView, disabled = false
           aria-pressed={annotationsHidden}
         >
           <LocalIcon
-            icon={viewerContext?.isAnnotationsVisible ? "visibility" : "preview-off-rounded"}
-            width="1.5rem"
-            height="1.5rem"
+            icon={viewerContext?.isAnnotationsVisible ? "lucide:eye" : "lucide:eye-off"}
+            width="1.25rem"
+            height="1.25rem"
           />
         </ActionIcon>
       </Tooltip>

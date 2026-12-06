@@ -3885,7 +3885,7 @@ sortBy = "Sort by:"
 [home.addAttachments]
 desc = "Add or remove embedded files (attachments) to/from a PDF"
 tags = "embed,attach,include,attachments,attach files,embed files,include files,add files,file attachment,associated files,supplementary files"
-title = "Add Attachments"
+title = "Attachments"
 
 [home.addImage]
 desc = "Adds a image onto a set location on the PDF"
@@ -3895,17 +3895,17 @@ title = "Add image"
 [home.addPageNumbers]
 desc = "Add Page numbers throughout a document in a set location"
 tags = "number,pagination,count,add page numbers,page numbering,page numbers,footer,header,number pages,sequential,pagination tool"
-title = "Add Page Numbers"
+title = "Page numbers"
 
 [home.addPassword]
 desc = "Add password protection and restrictions to PDF files"
 tags = "encrypt,password,lock,secure,protect,security,encryption,safeguard,confidential,private,restrict access"
-title = "Add Password"
+title = "Add password"
 
 [home.addStamp]
 desc = "Add text or add image stamps at set locations"
 tags = "stamp,mark,seal,approved,rejected,confidential,stamp tool,rubber stamp,date stamp,approval stamp,received,void,copy,original"
-title = "Add Stamp to PDF"
+title = "Add stamp"
 
 [home.addText]
 desc = "Add custom text anywhere in your PDF"
@@ -3915,7 +3915,7 @@ title = "Add Text"
 [home.adjustContrast]
 desc = "Adjust Colors/Contrast, Saturation and Brightness of a PDF"
 tags = "contrast,brightness,saturation,adjust colors,color correction,enhance,lighten,darken,improve quality,color balance,hue,vibrance"
-title = "Adjust Colours/Contrast"
+title = "Colours and contrast"
 
 [home.annotate]
 desc = "Highlight, draw, add notes and shapes in the viewer"
@@ -3934,7 +3934,7 @@ title = "Fill Form"
 [home.autoRename]
 desc = "Auto renames a PDF file based on its detected header"
 tags = "auto-detect,header-based,organize,relabel,auto rename,automatic rename,smart rename,rename by content,filename,file naming,detect title"
-title = "Auto Rename PDF File"
+title = "Auto rename"
 
 [home.autoSizeSplitPDF]
 desc = "Automatically split PDFs by file size or page count"
@@ -3949,22 +3949,22 @@ title = "Auto Split Pages"
 [home.bookletImposition]
 desc = "Create booklets with proper page ordering and multi-page layout for printing and binding"
 tags = "booklet,print,binding,imposition,booklet printing,saddle stitch,fold,pamphlet,brochure,print booklet,duplex,two-sided,signature,book layout,page imposition,print layout"
-title = "Booklet Imposition"
+title = "Booklet"
 
 [home.certSign]
 desc = "Signs a PDF with a Certificate/Key (PEM/P12)"
 tags = "authenticate,PEM,P12,official,encrypt,sign,certificate,PKCS12,JKS,server,manual,auto,digital certificate,certificate signature,PKI,cryptographic signature,trusted signature"
-title = "Sign with Certificate"
+title = "Sign with certificate"
 
 [home.changeMetadata]
 desc = "Change/Remove/Add metadata from a PDF document"
 tags = "edit,modify,update,metadata,properties,document properties,author,title,subject,keywords,creator,producer,info,document info,file properties"
-title = "Change Metadata"
+title = "Edit metadata"
 
 [home.changePermissions]
 desc = "Change document restrictions and permissions"
 tags = "permissions,restrictions,rights,access control,allow,deny,printing,copying,editing,modify permissions,security settings,user rights"
-title = "Change Permissions"
+title = "Change permissions"
 
 [home.compare]
 desc = "Compares and shows the differences between 2 PDF Documents"
@@ -3984,7 +3984,7 @@ title = "Convert"
 [home.crop]
 desc = "Crop a PDF to reduce its size (maintains text!)"
 tags = "trim,cut,resize,crop,crop PDF,trim PDF,trim margins,remove margins,cut edges,trim borders,remove white space,crop pages,trim pages,reduce margins,set margins"
-title = "Crop PDF"
+title = "Crop"
 
 [home.devAirgapped]
 desc = "Link to air-gapped setup guide"
@@ -4009,17 +4009,17 @@ title = "SSO Guide"
 [home.editTableOfContents]
 desc = "Add or edit bookmarks and table of contents in PDF documents"
 tags = "bookmarks,contents,edit,table of contents,TOC,outline,navigation,chapters,sections,add bookmarks,edit bookmarks,PDF outline"
-title = "Edit Table of Contents"
+title = "Table of contents"
 
 [home.extractImages]
 desc = "Extracts all images from a PDF and saves them to zip"
 tags = "pull,save,export,extract images,get images,save images,export images,extract photos,extract pictures,pull images,download images,rip images,extract graphics,save photos"
-title = "Extract Images"
+title = "Extract images"
 
 [home.extractPages]
 desc = "Extract specific pages from a PDF document"
 tags = "pull,select,copy,extract,extract pages,get pages,pull out,save pages,export pages,copy pages,select pages,specific pages"
-title = "Extract Pages"
+title = "Extract pages"
 
 [home.flatten]
 desc = "Remove all interactive elements and forms from a PDF"
@@ -4029,7 +4029,7 @@ title = "Flatten"
 [home.getPdfInfo]
 desc = "Grabs any and all information possible on PDFs"
 tags = "info,metadata,details,PDF info,document info,properties,file info,get info,show info,view properties,document properties,statistics,page count,file details,inspect"
-title = "Get ALL Info on PDF"
+title = "Document info"
 
 [home.manageCertificates]
 desc = "Import, export, or delete digital certificate files used for signing PDFs."
@@ -4054,12 +4054,12 @@ workspace = "Workspace"
 [home.multiTool]
 desc = "Merge, Rotate, Rearrange, Split, and Remove pages"
 tags = "multiple,tools,multi-tool,all-in-one,swiss army,page organizer,page editor,edit pages,manage pages,organize,reorganize"
-title = "PDF Multi Tool"
+title = "Multi-tool"
 
 [home.ocr]
 desc = "Cleanup scans and detects text from images within a PDF and re-adds it as text."
 tags = "extract,scan,OCR,optical character recognition,text recognition,scan to text,image to text,scanned document,searchable PDF,make searchable,extract text,recognize text,read scanned"
-title = "OCR / Cleanup scans"
+title = "OCR"
 
 [home.overlay-pdfs]
 desc = "Overlay one PDF on top of another"
@@ -4069,7 +4069,7 @@ title = "Overlay PDFs"
 [home.pageLayout]
 desc = "Merge multiple pages of a PDF document into a single page"
 tags = "layout,arrange,combine,N-up,2-up,4-up,multiple per page,pages per sheet,layout pages,tile,grid layout,multi-page layout,combine on page,handout"
-title = "Multi-Page Layout"
+title = "Pages per sheet"
 
 [home.pdfOrganiser]
 desc = "Remove/Rearrange pages in any order"
@@ -4079,12 +4079,12 @@ title = "Organise"
 [home.pdfTextEditor]
 desc = "Edit existing text and images inside PDFs"
 tags = "edit text,modify text,change text,edit content,update text,rewrite,correct,amend,redline,revise,text editor,content editor"
-title = "PDF Text Editor"
+title = "Text editor"
 
 [home.pdfToSinglePage]
 desc = "Merges all PDF pages into one large single page"
 tags = "combine,merge,single,single page,one page,merge to single,combine all,stitch pages,concatenate vertical,long page,poster"
-title = "PDF to Single Large Page"
+title = "Single long page"
 
 [home.read]
 desc = "View and annotate PDFs. Highlight text, draw, or insert comments for review and collaboration."
@@ -4099,37 +4099,37 @@ title = "Redact"
 [home.removeAnnotations]
 desc = "Removes all comments/annotations from a PDF"
 tags = "delete,clean,strip,remove annotations,remove comments,delete comments,remove markup,remove highlights,clean annotations,strip comments,remove notes,delete markup,clear comments"
-title = "Remove Annotations"
+title = "Remove annotations"
 
 [home.removeBlanks]
 desc = "Detects and removes blank pages from a document"
 tags = "delete,clean,empty,remove blank,delete blank pages,empty pages,white pages,remove empty,clean up,cleanup blank"
-title = "Remove Blank pages"
+title = "Remove blank pages"
 
 [home.removeCertSign]
 desc = "Remove certificate signature from PDF"
 tags = "remove,delete,unlock,remove certificate,remove signature,delete signature,unsigned,remove digital signature,strip signature,remove cert,unsign"
-title = "Remove Certificate Sign"
+title = "Remove certificate signature"
 
 [home.removeImage]
 desc = "Remove image from PDF to reduce file size"
 tags = "remove,delete,clean,remove image,delete image,strip images,remove pictures,delete photos,clean images,reduce size,remove graphics"
-title = "Remove image"
+title = "Remove images"
 
 [home.removePages]
 desc = "Remove specific pages from a PDF document"
 tags = "delete,extract,exclude,remove pages,delete pages,remove page,delete page,exclude pages,take out pages,discard pages,drop pages"
-title = "Remove Pages"
+title = "Delete pages"
 
 [home.removePassword]
 desc = "Remove password protection from your PDF document."
 tags = "unlock,remove password,unlock PDF,decrypt,remove encryption,unprotect,open protected PDF,password removal,unlock protected,disable password,remove security,remove owner password"
-title = "Remove Password"
+title = "Remove password"
 
 [home.reorganizePages]
 desc = "Rearrange, duplicate, or delete PDF pages with visual drag-and-drop control."
 tags = "rearrange,reorder,organize,reorganize,move pages,page order,sort pages,arrange pages,shuffle,resequence"
-title = "Reorganize Pages"
+title = "Reorder pages"
 
 [home.repair]
 desc = "Tries to repair a corrupt/broken PDF"
@@ -4139,7 +4139,7 @@ title = "Repair"
 [home.replaceColor]
 desc = "Replace or invert colours in PDF documents"
 tags = "replace color,invert color,color replacement,swap colors,change color,invert,negative,color swap,find and replace color,convert color,color change"
-title = "Replace & Invert Colour"
+title = "Replace colours"
 
 [home.rotate]
 desc = "Easily rotate your PDFs."
@@ -4154,22 +4154,22 @@ title = "Sanitise"
 [home.scalePages]
 desc = "Change the size/scale of a page and/or its contents."
 tags = "resize,adjust,scale,page size,resize page,scale page,change size,adjust size,enlarge,shrink page,fit to page,A4,letter size"
-title = "Adjust page size/scale"
+title = "Page size and scale"
 
 [home.scannerEffect]
 desc = "Create a PDF that looks like it was scanned"
 tags = "scan,simulate,create,fake scan,look scanned,scanner effect,make look scanned,photocopy effect,simulate scanner,realistic scan"
-title = "Scanner Effect"
+title = "Scanner effect"
 
 [home.scannerImageSplit]
 desc = "Detect and split scanned photos into separate pages"
 tags = "detect,split,photos,auto detect,detect photos,split photos,separate photos,split scanned images,multiple photos,auto split,photo detection,image detection,scan separation"
-title = "Detect & Split Scanned Photos"
+title = "Split scanned photos"
 
 [home.showJS]
 desc = "Searches and displays any JS injected into a PDF"
 tags = "javascript,code,script,show javascript,show JS,find javascript,detect javascript,view javascript,embedded scripts,malware,security,inspect,debug"
-title = "Show Javascript"
+title = "Show JavaScript"
 
 [home.sign]
 desc = "Adds signature to PDF by drawing, text or image"
@@ -4179,7 +4179,7 @@ title = "Sign"
 [home.timestampPdf]
 desc = "Add an RFC 3161 document timestamp to prove when your PDF existed"
 tags = "timestamp,RFC 3161,TSA,time stamp authority,document timestamp,proof of existence,timestamp token,trusted timestamp,sign timestamp,notarise"
-title = "Timestamp PDF"
+title = "Timestamp"
 
 [home.split]
 desc = "Split PDFs into multiple documents"
@@ -4204,12 +4204,12 @@ title = "API Documentation"
 [home.unlockPDFForms]
 desc = "Remove read-only property of form fields in a PDF document."
 tags = "unlock,enable,edit,unlock forms,enable forms,editable forms,remove read only,make editable,unlock fields,enable editing,form fields,fillable,unprotect forms"
-title = "Unlock PDF Forms"
+title = "Unlock forms"
 
 [home.validateSignature]
 desc = "Verify digital signatures and certificates in PDF documents"
 tags = "validate,verify,certificate,validate signature,verify signature,check signature,digital signature,certificate verification,signature validation,authentic,trust,signed,verify certificate"
-title = "Validate PDF Signature"
+title = "Validate signature"
 
 [home.viewPdf]
 desc = "View, annotate, draw, add text or images"
@@ -4218,7 +4218,7 @@ title = "View/Edit PDF"
 [home.watermark]
 desc = "Add a custom watermark to your PDF document."
 tags = "stamp,mark,overlay,watermark,branding,logo,confidential,draft,copyright,trademark,text overlay,image overlay,background text"
-title = "Add Watermark"
+title = "Add watermark"
 
 [HTMLToPDF]
 credit = "Uses WeasyPrint"
@@ -7477,6 +7477,52 @@ tags = "CSV,Table Extraction,extract,convert"
 [theme]
 toggle = "Toggle Theme"
 
+[toolGroups.automate]
+hint = "Run several tools in one go"
+label = "Automate"
+
+[toolGroups.convert]
+hint = "Turn files into other formats or make scans searchable"
+label = "Convert and OCR"
+
+[toolGroups.edit]
+hint = "Change text, add marks or take content out"
+label = "Edit and add"
+
+[toolGroups.inspect]
+hint = "Read, compare and look inside documents"
+label = "Inspect"
+
+[toolGroups.more]
+hint = "Everything else"
+label = "More tools"
+
+[toolGroups.optimize]
+hint = "Make files smaller, fix them or adjust how they look"
+label = "Optimise and repair"
+
+[toolGroups.organize]
+hint = "Change which pages are in the file and how they sit"
+label = "Organise pages"
+
+[toolGroups.protect]
+hint = "Control who can open, copy or read the content"
+label = "Protect"
+
+[toolGroups.sign]
+hint = "Add signatures and check the ones already there"
+label = "Sign and verify"
+
+[toolGroups.page]
+close = "Close"
+empty = "No tool matches that search. Try another word, for example \"smaller\" or \"password\"."
+favourites = "Favourites"
+favouritesHint = "Star a tool to keep it here"
+recommended = "Recommended"
+recommendedHint = "The tools people use most"
+searchPlaceholder = "Search tools, for example \"smaller\" or \"password\""
+title = "All tools"
+
 [toolPanel]
 alpha = "Alpha"
 backToTools = "All tools"
@@ -8559,7 +8605,7 @@ description = "Google Drive App ID from Google Cloud Console"
 [home.maskData]
 desc = "Hide client data such as NIK, NPWP and names before sharing a PDF"
 tags = "mask,masking,redact,hide,confidential,client,nik,npwp,nitku,faktur,tax,privacy,anonymise"
-title = "Mask Data"
+title = "Mask data"
 
 [maskData]
 clientNames = "Client names"

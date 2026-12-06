@@ -10,8 +10,8 @@ export function useFileActionIcons() {
   return {
     upload: UploadIcon,
     download: DownloadOutlinedIcon,
-    uploadIconName: 'upload' as const,
-    downloadIconName: 'download' as const,
+    uploadIconName: 'lucide:upload' as const,
+    downloadIconName: 'lucide:download' as const,
     // Web builds do not expose a Save As icon — the button is hidden when this is undefined.
     // Desktop builds override this file and return a real icon name.
     saveAsIconName: undefined as string | undefined,

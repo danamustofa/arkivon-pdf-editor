@@ -161,7 +161,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       ...proprietaryTools,
       // Recommended Tools in order
       pdfTextEditor: {
-        icon: <LocalIcon icon="edit-square-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:file-pen-line" width="1.25rem" height="1.25rem" />,
         name: t("home.pdfTextEditor.title", "PDF Text Editor"),
         component: PdfTextEditor,
         description: t(
@@ -178,7 +178,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         versionStatus: "alpha",
       },
       multiTool: {
-        icon: <LocalIcon icon="dashboard-customize-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:layout-dashboard" width="1.25rem" height="1.25rem" />,
         name: t("home.multiTool.title", "Multi-Tool"),
         component: null,
         workbench: "pageEditor",
@@ -192,7 +192,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       merge: {
-        icon: <LocalIcon icon="library-add-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:files" width="1.25rem" height="1.25rem" />,
         name: t("home.merge.title", "Merge"),
         component: Merge,
         description: t("home.merge.desc", "Merge multiple PDFs into a single document"),
@@ -206,7 +206,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       },
       // Signing
       certSign: {
-        icon: <LocalIcon icon="workspace-premium-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:award" width="1.25rem" height="1.25rem" />,
         name: t("home.certSign.title", "Certificate Sign"),
         component: CertSign,
         description: t("home.certSign.desc", "Sign PDF documents using digital certificates"),
@@ -219,7 +219,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: CertSignAutomationSettings,
       },
       timestampPdf: {
-        icon: <LocalIcon icon="schedule-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:clock" width="1.25rem" height="1.25rem" />,
         name: t("home.timestampPdf.title", "Timestamp PDF"),
         component: TimestampPdf,
         description: t("home.timestampPdf.desc", "Add an RFC 3161 document timestamp to prove when your PDF existed"),
@@ -232,7 +232,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "timestampPdf"),
       },
       sign: {
-        icon: <LocalIcon icon="signature-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:signature" width="1.25rem" height="1.25rem" />,
         name: t("home.sign.title", "Sign"),
         component: Sign,
         description: t("home.sign.desc", "Adds signature to PDF by drawing, text or image"),
@@ -245,7 +245,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         supportsAutomate: false, //TODO make support Sign
       },
       addText: {
-        icon: <LocalIcon icon="text-fields-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:type" width="1.25rem" height="1.25rem" />,
         name: t('home.addText.title', 'Add Text'),
         component: AddText,
         description: t('home.addText.desc', 'Add custom text anywhere in your PDF'),
@@ -258,7 +258,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         supportsAutomate: false,
       },
       addImage: {
-        icon: <LocalIcon icon="image-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:image-plus" width="1.25rem" height="1.25rem" />,
         name: t('home.addImage.title', 'Add Image'),
         component: AddImage,
         description: t('home.addImage.desc', 'Add images anywhere in your PDF'),
@@ -271,7 +271,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         supportsAutomate: false,
       },
       annotate: {
-        icon: <LocalIcon icon="edit" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:pencil" width="1.25rem" height="1.25rem" />,
         name: t('home.annotate.title', 'Annotate'),
         component: Annotate,
         description: t('home.annotate.desc', 'Highlight, draw, add notes, and shapes directly in the viewer'),
@@ -288,7 +288,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Document Security
 
       addPassword: {
-        icon: <LocalIcon icon="password-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:key-round" width="1.25rem" height="1.25rem" />,
         name: t("home.addPassword.title", "Add Password"),
         component: AddPassword,
         description: t("home.addPassword.desc", "Add password protection and restrictions to PDF files"),
@@ -301,7 +301,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "addPassword")
      },
       watermark: {
-        icon: <LocalIcon icon="branding-watermark-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:droplet" width="1.25rem" height="1.25rem" />,
         name: t("home.watermark.title", "Add Watermark"),
         component: AddWatermark,
         maxFiles: -1,
@@ -314,7 +314,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "watermark")
       },
       addStamp: {
-        icon: <LocalIcon icon="approval-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:stamp" width="1.25rem" height="1.25rem" />,
         name: t("home.addStamp.title", "Add Stamp to PDF"),
         component: AddStamp,
         description: t("home.addStamp.desc", "Add text or add image stamps at set locations"),
@@ -327,7 +327,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: AddStampAutomationSettings,
       },
       sanitize: {
-        icon: <LocalIcon icon="cleaning-services-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:brush" width="1.25rem" height="1.25rem" />,
         name: t("home.sanitize.title", "Sanitize"),
         component: Sanitize,
         maxFiles: -1,
@@ -341,7 +341,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       },
       // MUC: Redact sits in Document Security; Mask Data took its place in Recommended
       redact: {
-        icon: <LocalIcon icon="visibility-off-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:eye-off" width="1.25rem" height="1.25rem" />,
         name: t("home.redact.title", "Redact"),
         component: Redact,
         description: t("home.redact.desc", "Permanently remove sensitive information from PDF documents"),
@@ -354,7 +354,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "redact")
       },
       flatten: {
-        icon: <LocalIcon icon="layers-clear-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:layers-2" width="1.25rem" height="1.25rem" />,
         name: t("home.flatten.title", "Flatten"),
         component: Flatten,
         description: t("home.flatten.desc", "Remove all interactive elements and forms from a PDF"),
@@ -367,7 +367,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "flatten")
       },
       unlockPDFForms: {
-        icon: <LocalIcon icon="preview-off-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:lock-keyhole-open" width="1.25rem" height="1.25rem" />,
         name: t("home.unlockPDFForms.title", "Unlock PDF Forms"),
         component: UnlockPdfForms,
         description: t("home.unlockPDFForms.desc", "Remove read-only property of form fields in a PDF document."),
@@ -380,7 +380,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       formFill: {
-        icon: <LocalIcon icon="text-fields-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:text-cursor-input" width="1.25rem" height="1.25rem" />,
         name: t('home.formFill.title', 'Fill Form'),
         component: FormFill,
         description: t('home.formFill.desc', 'Fill PDF form fields interactively with a visual editor'),
@@ -393,7 +393,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: ['form', 'fill', 'fillable', 'input', 'field', 'acroform'],
       },
       changePermissions: {
-        icon: <LocalIcon icon="lock-outline" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:shield-ellipsis" width="1.25rem" height="1.25rem" />,
         name: t("home.changePermissions.title", "Change Permissions"),
         component: ChangePermissions,
         description: t("home.changePermissions.desc", "Change document restrictions and permissions"),
@@ -406,7 +406,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "changePermissions"),
       },
       getPdfInfo: {
-        icon: <LocalIcon icon="fact-check-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:info" width="1.25rem" height="1.25rem" />,
         name: t("home.getPdfInfo.title", "Get ALL Info on PDF"),
         component: GetPdfInfo,
         description: t("home.getPdfInfo.desc", "Grabs any and all information possible on PDFs"),
@@ -419,7 +419,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         maxFiles: 1,
       },
       validateSignature: {
-        icon: <LocalIcon icon="verified-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:shield-check" width="1.25rem" height="1.25rem" />,
         name: t("home.validateSignature.title", "Validate PDF Signature"),
         component: ValidateSignature,
         description: t("home.validateSignature.desc", "Verify digital signatures and certificates in PDF documents"),
@@ -434,7 +434,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Document Review
 
       read: {
-        icon: <LocalIcon icon="article-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:book-open-text" width="1.25rem" height="1.25rem" />,
         name: t("home.read.title", "Read"),
         component: null,
         workbench: "viewer",
@@ -450,7 +450,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       changeMetadata: {
-        icon: <LocalIcon icon="assignment-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:tags" width="1.25rem" height="1.25rem" />,
         name: t("home.changeMetadata.title", "Change Metadata"),
         component: ChangeMetadata,
         description: t("home.changeMetadata.desc", "Change/Remove/Add metadata from a PDF document"),
@@ -463,7 +463,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "changeMetadata")
       },
       editTableOfContents: {
-        icon: <LocalIcon icon="toc-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:list-tree" width="1.25rem" height="1.25rem" />,
         name: t("home.editTableOfContents.title", "Edit Table of Contents"),
         component: EditTableOfContents,
         description: t(
@@ -482,7 +482,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Page Formatting
 
       crop: {
-        icon: <LocalIcon icon="crop-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:crop" width="1.25rem" height="1.25rem" />,
         name: t("home.crop.title", "Crop PDF"),
         component: Crop,
         description: t("home.crop.desc", "Crop a PDF to reduce its size (maintains text!)"),
@@ -494,7 +494,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: CropAutomationSettings,
       },
       rotate: {
-        icon: <LocalIcon icon="rotate-right-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:rotate-cw" width="1.25rem" height="1.25rem" />,
         name: t("home.rotate.title", "Rotate"),
         component: Rotate,
         description: t("home.rotate.desc", "Easily rotate your PDFs."),
@@ -507,7 +507,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "rotate")
       },
       split: {
-        icon: <LocalIcon icon="content-cut-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:scissors" width="1.25rem" height="1.25rem" />,
         name: t("home.split.title", "Split"),
         component: SplitPdfPanel,
         description: t("home.split.desc", "Split PDFs into multiple documents"),
@@ -519,7 +519,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "split")
       },
       reorganizePages: {
-        icon: <LocalIcon icon="move-down-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:arrow-down-up" width="1.25rem" height="1.25rem" />,
         name: t("home.reorganizePages.title", "Reorganize Pages"),
         component: ReorganizePages,
         description: t(
@@ -535,7 +535,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
 
       },
       scalePages: {
-        icon: <LocalIcon icon="crop-free-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:scaling" width="1.25rem" height="1.25rem" />,
         name: t("home.scalePages.title", "Adjust page size/scale"),
         component: AdjustPageScale,
         description: t("home.scalePages.desc", "Change the size/scale of a page and/or its contents."),
@@ -548,7 +548,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "scalePages")
       },
       addPageNumbers: {
-        icon: <LocalIcon icon="123-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:list-ordered" width="1.25rem" height="1.25rem" />,
         name: t("home.addPageNumbers.title", "Add Page Numbers"),
         component: AddPageNumbers,
         description: t("home.addPageNumbers.desc", "Add Page numbers throughout a document in a set location"),
@@ -561,7 +561,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "addPageNumbers")
       },
       pageLayout: {
-        icon: <LocalIcon icon="dashboard-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:grid-2x2" width="1.25rem" height="1.25rem" />,
         name: t("home.pageLayout.title", "Multi-Page Layout"),
         component: PageLayout,
         description: t("home.pageLayout.desc", "Merge multiple pages of a PDF document into a single page"),
@@ -573,7 +573,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "pageLayout")
       },
       bookletImposition: {
-        icon: <LocalIcon icon="menu-book-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:book-open" width="1.25rem" height="1.25rem" />,
         name: t("home.bookletImposition.title", "Booklet Imposition"),
         component: BookletImposition,
         operationConfig: bookletImpositionOperationConfig,
@@ -585,7 +585,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       },
       pdfToSinglePage: {
 
-        icon: <LocalIcon icon="looks-one-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:scroll-text" width="1.25rem" height="1.25rem" />,
         name: t("home.pdfToSinglePage.title", "PDF to Single Large Page"),
         component: SingleLargePage,
 
@@ -599,7 +599,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null,
       },
       addAttachments: {
-        icon: <LocalIcon icon="attachment-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:paperclip" width="1.25rem" height="1.25rem" />,
         name: t("home.addAttachments.title", "Add Attachments"),
         component: AddAttachments,
         description: t("home.addAttachments.desc", "Add or remove embedded files (attachments) to/from a PDF"),
@@ -615,7 +615,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Extraction
 
       extractPages: {
-        icon: <LocalIcon icon="upload-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:file-output" width="1.25rem" height="1.25rem" />,
         name: t("home.extractPages.title", "Extract Pages"),
         component: ExtractPages,
         description: t("home.extractPages.desc", "Extract specific pages from a PDF document"),
@@ -627,7 +627,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         endpoints: ["rearrange-pages"],
       },
       extractImages: {
-        icon: <LocalIcon icon="photo-library-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:images" width="1.25rem" height="1.25rem" />,
         name: t("home.extractImages.title", "Extract Images"),
         component: ExtractImages,
         description: t("home.extractImages.desc", "Extract images from PDF documents"),
@@ -643,7 +643,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Removal
 
       removePages: {
-        icon: <LocalIcon icon="delete-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:trash" width="1.25rem" height="1.25rem" />,
         name: t("home.removePages.title", "Remove Pages"),
         component: RemovePages,
         description: t("home.removePages.desc", "Remove specific pages from a PDF document"),
@@ -656,7 +656,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: RemovePagesSettings,
       },
       removeBlanks: {
-        icon: <LocalIcon icon="scan-delete-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:file-x" width="1.25rem" height="1.25rem" />,
         name: t("home.removeBlanks.title", "Remove Blank Pages"),
         component: RemoveBlanks,
         description: t("home.removeBlanks.desc", "Remove blank pages from PDF documents"),
@@ -669,7 +669,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: RemoveBlanksSettings,
       },
       removeAnnotations: {
-        icon: <LocalIcon icon="thread-unread-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:message-square-x" width="1.25rem" height="1.25rem" />,
         name: t("home.removeAnnotations.title", "Remove Annotations"),
         component: RemoveAnnotations,
         description: t("home.removeAnnotations.desc", "Remove annotations and comments from PDF documents"),
@@ -682,7 +682,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "removeAnnotations")
       },
       removeImage: {
-        icon: <LocalIcon icon="remove-selection-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:image-off" width="1.25rem" height="1.25rem" />,
         name: t("home.removeImage.title", "Remove Images"),
         component: RemoveImage,
         description: t("home.removeImage.desc", "Remove all images from a PDF document"),
@@ -695,7 +695,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null,
       },
       removePassword: {
-        icon: <LocalIcon icon="lock-open-right-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:lock-open" width="1.25rem" height="1.25rem" />,
         name: t("home.removePassword.title", "Remove Password"),
         component: RemovePassword,
         description: t("home.removePassword.desc", "Remove password protection from PDF documents"),
@@ -708,7 +708,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "removePassword")
       },
       removeCertSign: {
-        icon: <LocalIcon icon="remove-moderator-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:shield-off" width="1.25rem" height="1.25rem" />,
         name: t("home.removeCertSign.title", "Remove Certificate Sign"),
         component: RemoveCertificateSign,
         description: t("home.removeCertSign.desc", "Remove digital signature from PDF documents"),
@@ -724,7 +724,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Automation
 
       automate: {
-        icon: <LocalIcon icon="automation-outline" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:workflow" width="1.25rem" height="1.25rem" />,
         name: t("home.automate.title", "Automate"),
         component: Automate,
         description: t(
@@ -740,7 +740,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null,
       },
       autoRename: {
-        icon: <LocalIcon icon="match-word-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:file-pen" width="1.25rem" height="1.25rem" />,
         name: t("home.autoRename.title", "Auto Rename PDF File"),
         component: AutoRename,
         maxFiles: -1,
@@ -756,7 +756,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Advanced Formatting
 
       adjustContrast: {
-        icon: <LocalIcon icon="palette" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:contrast" width="1.25rem" height="1.25rem" />,
         name: t("home.adjustContrast.title", "Adjust Colors/Contrast"),
         component: AdjustContrast,
         description: t("home.adjustContrast.desc", "Adjust colors and contrast of PDF documents"),
@@ -769,7 +769,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "adjustContrast"),
       },
       repair: {
-        icon: <LocalIcon icon="build-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:wrench" width="1.25rem" height="1.25rem" />,
         name: t("home.repair.title", "Repair"),
         component: Repair,
         description: t("home.repair.desc", "Repair corrupted or damaged PDF files"),
@@ -782,7 +782,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       scannerImageSplit: {
-        icon: <LocalIcon icon="scanner-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:scan" width="1.25rem" height="1.25rem" />,
         name: t("home.scannerImageSplit.title", "Detect & Split Scanned Photos"),
         component: ScannerImageSplit,
         description: t("home.scannerImageSplit.desc", "Detect and split scanned photos into separate pages"),
@@ -795,7 +795,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "ScannerImageSplit"),
       },
       overlayPdfs: {
-        icon: <LocalIcon icon="layers-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:layers" width="1.25rem" height="1.25rem" />,
         name: t("home.overlay-pdfs.title", "Overlay PDFs"),
         component: OverlayPdfs,
         description: t("home.overlay-pdfs.desc", "Overlay one PDF on top of another"),
@@ -807,7 +807,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: OverlayPdfsSettings
       },
       replaceColor: {
-        icon: <LocalIcon icon="format-color-fill-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:paint-bucket" width="1.25rem" height="1.25rem" />,
         name: t("home.replaceColor.title", "Replace & Invert Color"),
         component: ReplaceColor,
         description: t("home.replaceColor.desc", "Replace or invert colors in PDF documents"),
@@ -820,7 +820,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "replaceColor"),
       },
       scannerEffect: {
-        icon: <LocalIcon icon="scanner-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:scan-line" width="1.25rem" height="1.25rem" />,
         name: t("home.scannerEffect.title", "Scanner Effect"),
         component: null,
         description: t("home.scannerEffect.desc", "Create a PDF that looks like it was scanned"),
@@ -834,7 +834,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       // Developer Tools
 
       showJS: {
-        icon: <LocalIcon icon="javascript-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:file-code" width="1.25rem" height="1.25rem" />,
         name: t("home.showJS.title", "Show JavaScript"),
         component: ShowJS,
         description: t("home.showJS.desc", "Extract and display JavaScript code from PDF documents"),
@@ -847,7 +847,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       devApi: {
-        icon: <LocalIcon icon="open-in-new-rounded" width="1.5rem" height="1.5rem" style={{ color: "#2F7BF6" }} />,
+        icon: <LocalIcon icon="lucide:external-link" width="1.25rem" height="1.25rem" />,
         name: t("home.devApi.title", "API"),
         component: null,
         description: t("home.devApi.desc", "Link to API documentation"),
@@ -860,7 +860,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       devFolderScanning: {
-        icon: <LocalIcon icon="open-in-new-rounded" width="1.5rem" height="1.5rem" style={{ color: "#2F7BF6" }} />,
+        icon: <LocalIcon icon="lucide:external-link" width="1.25rem" height="1.25rem" />,
         name: t("home.devFolderScanning.title", "Automated Folder Scanning"),
         component: null,
         description: t("home.devFolderScanning.desc", "Link to automated folder scanning guide"),
@@ -873,7 +873,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       devSsoGuide: {
-        icon: <LocalIcon icon="open-in-new-rounded" width="1.5rem" height="1.5rem" style={{ color: "#2F7BF6" }} />,
+        icon: <LocalIcon icon="lucide:external-link" width="1.25rem" height="1.25rem" />,
         name: t("home.devSsoGuide.title", "SSO Guide"),
         component: null,
         description: t("home.devSsoGuide.desc", "Link to SSO guide"),
@@ -886,7 +886,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null
       },
       devAirgapped: {
-        icon: <LocalIcon icon="open-in-new-rounded" width="1.5rem" height="1.5rem" style={{ color: "#2F7BF6" }} />,
+        icon: <LocalIcon icon="lucide:external-link" width="1.25rem" height="1.25rem" />,
         name: t("home.devAirgapped.title", "Air-gapped Setup"),
         component: null,
         description: t("home.devAirgapped.desc", "Link to air-gapped setup guide"),
@@ -901,7 +901,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
 
       // Recommended Tools
       compare: {
-        icon: <LocalIcon icon="compare-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:diff" width="1.25rem" height="1.25rem" />,
         name: t("home.compare.title", "Compare"),
         component: Compare,
         description: t("home.compare.desc", "Compare two PDF documents and highlight differences"),
@@ -915,7 +915,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         supportsAutomate: false
       },
       compress: {
-        icon: <LocalIcon icon="zoom-in-map-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:minimize-2" width="1.25rem" height="1.25rem" />,
         name: t("home.compress.title", "Compress"),
         component: CompressPdfPanel,
         description: t("home.compress.desc", "Compress PDFs to reduce their file size."),
@@ -928,7 +928,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "compress")
       },
       convert: {
-        icon: <LocalIcon icon="sync-alt-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:arrow-right-left" width="1.25rem" height="1.25rem" />,
         name: t("home.convert.title", "Convert"),
         component: ConvertPanel,
         description: t("home.convert.desc", "Convert files to and from PDF format"),
@@ -961,7 +961,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       },
 
       ocr: {
-        icon: <LocalIcon icon="quick-reference-all-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:scan-text" width="1.25rem" height="1.25rem" />,
         name: t("home.ocr.title", "OCR"),
         component: OCRPanel,
         description: t("home.ocr.desc", "Extract text from scanned PDFs using Optical Character Recognition"),
@@ -975,7 +975,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       },
       // MUC: Mask Data (confidential client data), in Redact's former place in Recommended
       maskData: {
-        icon: <LocalIcon icon="badge-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:id-card" width="1.25rem" height="1.25rem" />,
         name: t("home.maskData.title", "Mask Data"),
         component: MaskData,
         maxFiles: -1,

@@ -56,7 +56,7 @@ export function usePageEditorRightRailButtons(params: PageEditorRightRailButtons
     return [
       {
         id: 'page-select-all',
-        icon: <LocalIcon icon="select-all" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:check-check" width="1.25rem" height="1.25rem" />,
         tooltip: selectAllLabel,
         ariaLabel: selectAllLabel,
         section: 'top' as const,
@@ -67,7 +67,7 @@ export function usePageEditorRightRailButtons(params: PageEditorRightRailButtons
       },
       {
         id: 'page-deselect-all',
-        icon: <LocalIcon icon="crop-square-outline" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:square" width="1.25rem" height="1.25rem" />,
         tooltip: deselectAllLabel,
         ariaLabel: deselectAllLabel,
         section: 'top' as const,
@@ -99,7 +99,7 @@ export function usePageEditorRightRailButtons(params: PageEditorRightRailButtons
       },
       {
         id: 'page-delete-selected',
-        icon: <LocalIcon icon="delete-outline-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:trash" width="1.25rem" height="1.25rem" />,
         tooltip: deleteSelectedLabel,
         ariaLabel: deleteSelectedLabel,
         section: 'top' as const,
@@ -110,7 +110,7 @@ export function usePageEditorRightRailButtons(params: PageEditorRightRailButtons
       },
       {
         id: 'page-export-selected',
-        icon: <LocalIcon icon="download" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:download" width="1.25rem" height="1.25rem" />,
         tooltip: exportSelectedLabel,
         ariaLabel: exportSelectedLabel,
         section: 'top' as const,
@@ -121,7 +121,7 @@ export function usePageEditorRightRailButtons(params: PageEditorRightRailButtons
       },
       {
         id: 'page-save-changes',
-        icon: <LocalIcon icon="save" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:save" width="1.25rem" height="1.25rem" />,
         tooltip: saveChangesLabel,
         ariaLabel: saveChangesLabel,
         section: 'top' as const,
@@ -132,7 +132,7 @@ export function usePageEditorRightRailButtons(params: PageEditorRightRailButtons
       },
       {
         id: 'page-close-pdf',
-        icon: <LocalIcon icon="close-rounded" width="1.5rem" height="1.5rem" />,
+        icon: <LocalIcon icon="lucide:x" width="1.25rem" height="1.25rem" />,
         tooltip: closePdfLabel,
         ariaLabel: closePdfLabel,
         section: 'top' as const,

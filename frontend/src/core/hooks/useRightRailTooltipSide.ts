@@ -4,8 +4,8 @@ import { SidebarRefs } from '@app/types/sidebar';
 export function useRightRailTooltipSide(
   sidebarRefs?: SidebarRefs,
   defaultOffset: number = 16
-): { position: 'left' | 'right'; offset: number } {
-  const [position, setPosition] = useState<'left' | 'right'>('left');
+): { position: 'left' | 'right' | 'bottom'; offset: number } {
+  const [position, setPosition] = useState<'left' | 'right' | 'bottom'>('left');
 
   useEffect(() => {
     const computePosition = () => {
@@ -15,6 +15,12 @@ export function useRightRailTooltipSide(
       // Fallback to left if we can't measure
       if (!rail || typeof window === 'undefined') {
         setPosition(isRTL ? 'left' : 'left');
+        return;
+      }
+
+      // MUC: the desktop rail is a horizontal toolbar in the workbar, so tooltips open below it
+      if (rail.classList.contains('right-rail--horizontal')) {
+        setPosition('bottom');
         return;
       }
 
@@ -29,5 +35,5 @@ export function useRightRailTooltipSide(
     return () => window.removeEventListener('resize', computePosition);
   }, [sidebarRefs]);
 
-  return { position, offset: defaultOffset };
+  return { position, offset: position === 'bottom' ? 6 : defaultOffset };
 }

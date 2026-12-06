@@ -51,3 +51,11 @@ export function dispatchTourState(isOpen: boolean): void {
   );
 }
 
+
+// MUC: opens the All tools page (top bar Tools button, Ctrl+K, inspector expand button)
+export const OPEN_ALL_TOOLS_EVENT = 'muc:open-all-tools';
+
+export function requestOpenAllTools(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(OPEN_ALL_TOOLS_EVENT));
+}

@@ -226,7 +226,7 @@ const ToolButton: React.FC<ToolButtonProps> = ({ id, tool, isSelected, onSelect,
   return (
     <div className="tool-button-container">
       {star}
-      <Tooltip content={tooltipContent} position="right" arrow={true} delay={500}>
+      <Tooltip content={tooltipContent} position="left" arrow={true} delay={500}>
         {buttonElement}
       </Tooltip>
     </div>

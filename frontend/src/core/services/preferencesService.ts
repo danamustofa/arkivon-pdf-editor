@@ -44,6 +44,7 @@ const STORAGE_KEY = 'stirlingpdf_preferences';
 // MUC: removed and unavailable tools are always hidden, never shown greyed out, and the app is
 // light only (no dark mode). This wins over localStorage and over the server's settings.
 const MUC_LOCKED_PREFERENCES: Partial<UserPreferences> = {
+  defaultToolPanelMode: 'sidebar', // the fullscreen tool grid is replaced by the All tools page
   hideUnavailableTools: true,
   hideUnavailableConversions: true,
   theme: 'light',

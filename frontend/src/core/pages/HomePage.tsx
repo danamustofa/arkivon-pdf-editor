@@ -15,6 +15,7 @@ import { useViewer } from "@app/contexts/ViewerContext";
 import AppsIcon from '@mui/icons-material/AppsRounded';
 
 import ToolPanel from "@app/components/tools/ToolPanel";
+import AllToolsOverlay from "@app/components/tools/AllToolsOverlay";
 import Workbench from "@app/components/layout/Workbench";
 import QuickAccessBar from "@app/components/shared/QuickAccessBar";
 import RightRail from "@app/components/shared/RightRail";
@@ -219,6 +220,7 @@ export default function HomePage() {
   return (
     <div className="h-screen overflow-hidden">
       <HomePageExtensions />
+      <AllToolsOverlay />
       {isMobile ? (
         <div className="mobile-layout">
           <div className="mobile-toggle">

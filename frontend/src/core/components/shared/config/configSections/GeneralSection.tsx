@@ -18,7 +18,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { usePreferences } from "@app/contexts/PreferencesContext";
 import { useAppConfig } from "@app/contexts/AppConfigContext";
-import type { ToolPanelMode } from "@app/constants/toolPanel";
 import LocalIcon from "@app/components/shared/LocalIcon";
 import { updateService, UpdateSummary } from "@app/services/updateService";
 import UpdateModal from "@app/components/shared/UpdateModal";
@@ -278,27 +277,7 @@ const GeneralSection: React.FC<GeneralSectionProps> = ({ hideTitle = false, hide
 
       <Paper withBorder p="md" radius="md">
         <Stack gap="md">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div>
-              <Text fw={500} size="sm">
-                {t("settings.general.defaultToolPickerMode", "Default tool picker mode")}
-              </Text>
-              <Text size="xs" c="dimmed" mt={4}>
-                {t(
-                  "settings.general.defaultToolPickerModeDescription",
-                  "Choose whether the tool picker opens in fullscreen or sidebar by default",
-                )}
-              </Text>
-            </div>
-            <SegmentedControl
-              value={preferences.defaultToolPanelMode}
-              onChange={(val: string) => updatePreference("defaultToolPanelMode", val as ToolPanelMode)}
-              data={[
-                { label: t("settings.general.mode.sidebar", "Sidebar"), value: "sidebar" },
-                { label: t("settings.general.mode.fullscreen", "Fullscreen"), value: "fullscreen" },
-              ]}
-            />
-          </div>
+          {/* MUC: no tool picker mode choice; the inspector is the only tool list and All tools is a page */}
           {windowSize !== null && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div>
