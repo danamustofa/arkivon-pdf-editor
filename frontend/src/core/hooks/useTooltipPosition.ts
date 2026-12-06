@@ -11,7 +11,7 @@ interface PlacementResult {
 }
 
 interface PositionState {
-  coords: { top: number; left: number; arrowOffset: number | null };
+  coords: { top: number; left: number; arrowOffset: number | null; side?: Position };
   positionReady: boolean;
 }
 
@@ -65,7 +65,7 @@ export function useTooltipPosition({
   sidebarRefs?: SidebarRefs;
   sidebarState?: SidebarState;
 }): PositionState {
-  const [coords, setCoords] = useState<{ top: number; left: number; arrowOffset: number | null }>({
+  const [coords, setCoords] = useState<{ top: number; left: number; arrowOffset: number | null; side?: Position }>({
     top: 0,
     left: 0,
     arrowOffset: null
@@ -109,11 +109,11 @@ export function useTooltipPosition({
 
       const tooltipRect = tooltipRef.current?.getBoundingClientRect() || null;
 
-      // Position adjacent to sidebar; mirror for RTL
+      // MUC: the tool panel sits on the right, so the tooltip opens to its left (RTL mirrors the shell)
       if (isRTL) {
-        left = rect.left - (tooltipRect?.width || 0) - 20;
-      } else {
         left = rect.right + 20;
+      } else {
+        left = Math.max(4, rect.left - (tooltipRect?.width || 0) - 20);
       }
       top = triggerRect.top; // Align top of tooltip with trigger element
 
@@ -136,7 +136,16 @@ export function useTooltipPosition({
       if (!tooltipRef.current) return;
 
       const tooltipRect = tooltipRef.current.getBoundingClientRect();
-      const placement = place(triggerRect, tooltipRect, position, gap);
+      // MUC: a side without room gets clamped back over its own trigger and swallows the click
+      // (Undo under its tooltip in the right-hand panel), so take the first side that fits
+      const opposite: Record<Position, Position> = { right: 'left', left: 'right', top: 'bottom', bottom: 'top' };
+      const fits = (p: PlacementResult) =>
+        p.left >= 4 && p.top >= 4 &&
+        p.left + tooltipRect.width <= window.innerWidth - 4 &&
+        p.top + tooltipRect.height <= window.innerHeight - 4;
+      const sides = [position, opposite[position], 'top', 'bottom'] as Position[];
+      const side = sides.find((s) => fits(place(triggerRect, tooltipRect, s, gap))) ?? position;
+      const placement = place(triggerRect, tooltipRect, side, gap);
       top = placement.top;
       left = placement.left;
 
@@ -145,7 +154,7 @@ export function useTooltipPosition({
       left = clamp(left, 4, window.innerWidth - tooltipRect.width - 4);
 
       // Calculate arrow position to stay aligned with trigger
-      if (position === 'top' || position === 'bottom') {
+      if (side === 'top' || side === 'bottom') {
         // For top/bottom arrows, adjust horizontal position
         const triggerCenter = triggerRect.left + triggerRect.width / 2;
         const tooltipCenter = left + tooltipRect.width / 2;
@@ -163,7 +172,7 @@ export function useTooltipPosition({
         }
       }
 
-      setCoords({ top, left, arrowOffset });
+      setCoords({ top, left, arrowOffset, side });
       setPositionReady(true);
     }
   };

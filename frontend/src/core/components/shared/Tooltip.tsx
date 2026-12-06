@@ -166,8 +166,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
       left: 'tooltip-arrow-left',
       right: 'tooltip-arrow-right',
     };
-    return map[resolvedPosition] || map.right;
-  }, [resolvedPosition, sidebarTooltip]);
+    return map[coords.side ?? resolvedPosition] || map.right;
+  }, [coords.side, resolvedPosition, sidebarTooltip]);
 
   const getArrowStyleClass = useCallback(
     (key: string) =>
@@ -356,7 +356,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
           className={`${styles['tooltip-arrow']} ${getArrowStyleClass(arrowClass!)}`}
           style={
             coords.arrowOffset !== null
-              ? { [resolvedPosition === 'top' || resolvedPosition === 'bottom' ? 'left' : 'top']: coords.arrowOffset }
+              ? { [(coords.side ?? resolvedPosition) === 'top' || (coords.side ?? resolvedPosition) === 'bottom' ? 'left' : 'top']: coords.arrowOffset }
               : undefined
           }
         />

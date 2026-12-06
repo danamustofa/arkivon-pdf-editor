@@ -4675,7 +4675,7 @@ allTools = "This is the <strong>Tools</strong> panel, where you can browse and s
 cropSettings = "Now that we've selected the file we want crop, we can configure the Crop tool to choose the area that we want to crop the PDF to."
 fileCheckbox = "Clicking one of the files selects it for processing. You can select multiple files for batch operations."
 fileReplacement = "The modified file will replace the original file in the Workbench automatically, allowing you to easily run it through more tools."
-filesButton = "The <strong>Files</strong> button on the Quick Access bar allows you to upload PDFs to use the tools on."
+filesButton = "The <strong>Open</strong> button in the top bar lets you upload PDFs to use the tools on."
 fileSources = "You can upload new files or access recent files from here. For the tour, we'll just use a sample file."
 finish = "Finish"
 next = "Next"
@@ -4752,13 +4752,13 @@ body = "Stirling PDF is now ready for teams of all sizes. This update includes a
 title = "Welcome to Stirling"
 
 [onboarding.whatsNew]
-activeFilesView = "Use Active Files to see everything you have open and pick what to work on."
-fileUpload = "Use the <strong>Files</strong> button to upload or pick a recent PDF. We will load a sample so you can see the workspace."
-leftPanel = "The left <strong>Tools</strong> panel lists everything you can do. Browse categories or search to find a tool quickly."
-pageEditorView = "Switch to the Page Editor to reorder, rotate, or delete pages."
-quickAccess = "Start at the <strong>Quick Access</strong> rail to jump between Reader, Automate, your files, and all the tours."
-rightRail = "The <strong>Right Rail</strong> holds quick actions to select files, change the language, and download results."
-topBar = "The top bar lets you swap between <strong>Viewer</strong>, <strong>Page Editor</strong>, and <strong>Active Files</strong>."
+activeFilesView = "Use Files to see everything you have open and pick what to work on."
+fileUpload = "Use <strong>Open</strong> to upload or pick a recent PDF. We will load a sample so you can see the workspace."
+leftPanel = "The <strong>Tools</strong> panel on the right lists everything you can do. Search it, or open All tools to see every tool."
+pageEditorView = "Switch to Pages to reorder, rotate, or delete pages."
+quickAccess = "Start at the <strong>top bar</strong> to open files, switch to Reader or Automate, and replay the tours."
+rightRail = "The <strong>toolbar</strong> above the document holds quick actions to select files, change the language, and download results."
+topBar = "These tabs switch between <strong>View</strong>, <strong>Pages</strong>, and <strong>Files</strong>."
 wrapUp = "That's the layout. Open the <strong>Tours</strong> menu anytime to replay this tour or the Tools tour."
 
 [overlay-pdfs]

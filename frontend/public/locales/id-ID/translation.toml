@@ -4684,7 +4684,7 @@ allTools = "This is the <strong>All Tools</strong> panel, where you can browse a
 cropSettings = "Sekarang setelah kita memilih file yang ingin dipotong, kita dapat mengonfigurasi alat Crop untuk memilih area yang ingin kita potong pada PDF."
 fileCheckbox = "Mengklik salah satu file akan memilihnya untuk diproses. Anda dapat memilih beberapa file untuk operasi batch."
 fileReplacement = "File yang telah diubah akan menggantikan file asli di Workbench secara otomatis, sehingga Anda dapat dengan mudah menjalankannya melalui lebih banyak alat."
-filesButton = "Tombol <strong>Files</strong> pada bilah Akses Cepat memungkinkan Anda mengunggah PDF untuk menggunakan alat."
+filesButton = "Tombol <strong>Buka</strong> di bilah atas memungkinkan Anda mengunggah PDF untuk menggunakan tool."
 fileSources = "Anda dapat mengunggah file baru atau mengakses file terbaru dari sini. Untuk tur ini, kita akan menggunakan file contoh."
 finish = "Selesai"
 next = "Berikutnya"
@@ -4761,13 +4761,13 @@ body = "Stirling PDF kini siap untuk tim dari semua ukuran. Pembaruan ini mencak
 title = "Selamat datang di Stirling"
 
 [onboarding.whatsNew]
-activeFilesView = "Gunakan File Aktif untuk melihat semua yang Anda buka dan memilih yang akan dikerjakan."
-fileUpload = "Gunakan tombol <strong>Files</strong> untuk mengunggah atau memilih PDF terbaru. Kami akan memuat sampel agar Anda dapat melihat ruang kerja."
-leftPanel = "Panel <strong>Alat</strong> di kiri menampilkan semua yang bisa Anda lakukan. Jelajahi kategori atau cari untuk menemukan alat dengan cepat."
-pageEditorView = "Beralih ke Editor Halaman untuk mengurutkan ulang, memutar, atau menghapus halaman."
-quickAccess = "Mulai dari panel <strong>Akses Cepat</strong> untuk beralih antara Penampil, Automate, file Anda, dan semua tur."
-rightRail = "<strong>Panel Kanan</strong> berisi tindakan cepat untuk memilih file, mengubah bahasa, dan mengunduh hasil."
-topBar = "Bilah atas memungkinkan Anda beralih antara <strong>Penampil</strong>, <strong>Editor Halaman</strong>, dan <strong>File Aktif</strong>."
+activeFilesView = "Gunakan Berkas untuk melihat semua yang Anda buka dan memilih yang akan dikerjakan."
+fileUpload = "Gunakan tombol <strong>Buka</strong> untuk mengunggah atau memilih PDF terbaru. Kami akan memuat sampel agar Anda dapat melihat ruang kerja."
+leftPanel = "Panel <strong>Tool</strong> di kanan menampilkan semua yang bisa Anda lakukan. Cari di sana, atau buka Semua tool untuk melihat semuanya."
+pageEditorView = "Beralih ke Halaman untuk mengurutkan ulang, memutar, atau menghapus halaman."
+quickAccess = "Mulai dari <strong>bilah atas</strong> untuk membuka file, beralih ke Pembaca atau Otomasi, dan memutar ulang tur."
+rightRail = "<strong>Toolbar</strong> di atas dokumen berisi tindakan cepat untuk memilih file, mengubah bahasa, dan mengunduh hasil."
+topBar = "Tab ini beralih antara <strong>Lihat</strong>, <strong>Halaman</strong>, dan <strong>Berkas</strong>."
 wrapUp = "Itulah tata letaknya. Buka menu <strong>Tur</strong> kapan saja untuk memutar ulang tur ini atau tur Alat."
 
 [overlay-pdfs]

@@ -1,5 +1,6 @@
 import type { StepType } from '@reactour/tour';
 import type { TFunction } from 'i18next';
+import { belowTarget, leftOfTarget } from '@app/components/onboarding/tourPosition';
 
 export enum TourStep {
   ALL_TOOLS,
@@ -65,7 +66,7 @@ export function createUserStepsConfig({ t, actions }: CreateUserStepsConfigArgs)
     [TourStep.SELECT_CROP_TOOL]: {
       selector: '[data-tour="tool-button-crop"]',
       content: t('onboarding.selectCropTool', "Let's select the <strong>Crop</strong> tool to demonstrate how to use one of the tools."),
-      position: 'right',
+      position: leftOfTarget,
       padding: 0,
       actionAfter: () => selectCropTool(),
     },
@@ -77,8 +78,8 @@ export function createUserStepsConfig({ t, actions }: CreateUserStepsConfigArgs)
     },
     [TourStep.FILES_BUTTON]: {
       selector: '[data-tour="files-button"]',
-      content: t('onboarding.filesButton', "The <strong>Files</strong> button on the Quick Access bar allows you to upload PDFs to use the tools on."),
-      position: 'right',
+      content: t('onboarding.filesButton', "The <strong>Open</strong> button in the top bar lets you upload PDFs to use the tools on."),
+      position: belowTarget,
       padding: 10,
       action: () => openFilesModal(),
     },
@@ -114,7 +115,7 @@ export function createUserStepsConfig({ t, actions }: CreateUserStepsConfigArgs)
     [TourStep.CROP_SETTINGS]: {
       selector: '[data-tour="crop-settings"]',
       content: t('onboarding.cropSettings', "Now that we've selected the file we want crop, we can configure the <strong>Crop</strong> tool to choose the area that we want to crop the PDF to."),
-      position: 'left',
+      position: leftOfTarget,
       padding: 10,
       action: () => modifyCropSettings(),
     },
@@ -147,7 +148,7 @@ export function createUserStepsConfig({ t, actions }: CreateUserStepsConfigArgs)
     [TourStep.WRAP_UP]: {
       selector: '[data-tour="help-button"]',
       content: t('onboarding.wrapUp', "You're all set! You've learnt about the main areas of the app and how to use them. Open the <strong>Tours</strong> menu whenever you like to see this tour again."),
-      position: 'right',
+      position: belowTarget,
       padding: 10,
     },
   };

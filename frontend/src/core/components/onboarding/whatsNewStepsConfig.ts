@@ -1,5 +1,6 @@
 import type { StepType } from '@reactour/tour';
 import type { TFunction } from 'i18next';
+import { belowTarget } from '@app/components/onboarding/tourPosition';
 
 async function waitForElement(selector: string, timeoutMs = 7000, intervalMs = 100): Promise<void> {
   if (typeof document === 'undefined') return;
@@ -86,9 +87,9 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       selector: '[data-tour="quick-access-bar"]',
       content: t(
         'onboarding.whatsNew.quickAccess',
-        'Start at the <strong>Quick Access</strong> rail to jump between Reader, Automate, your files, and all the tours.'
+        'Start at the <strong>top bar</strong> to open files, switch to Reader or Automate, and replay the tours.'
       ),
-      position: 'right',
+      position: belowTarget,
       padding: 10,
       action: () => {
         saveWorkbenchState();
@@ -100,7 +101,7 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       selector: '[data-tour="tool-panel"]',
       content: t(
         'onboarding.whatsNew.leftPanel',
-        'The left <strong>Tools</strong> panel lists everything you can do. Browse categories or search to find a tool quickly.'
+        'The <strong>Tools</strong> panel on the right lists everything you can do. Search it, or open All tools to see every tool.'
       ),
       position: 'center',
       padding: 0,
@@ -109,9 +110,9 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       selector: '[data-tour="files-button"]',
       content: t(
         'onboarding.whatsNew.fileUpload',
-        'Use the <strong>Files</strong> button to upload or pick a recent PDF. We will load a sample so you can see the workspace.'
+        'Use <strong>Open</strong> to upload or pick a recent PDF. We will load a sample so you can see the workspace.'
       ),
-      position: 'right',
+      position: belowTarget,
       padding: 10,
       action: async () => {
         openFilesModal();
@@ -131,9 +132,9 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       highlightedSelectors: ['[data-tour="right-rail-controls"]', '[data-tour="right-rail-settings"]'],
       content: t(
         'onboarding.whatsNew.rightRail',
-        'The <strong>Right Rail</strong> holds quick actions to select files, change the language, and download results.'
+        'The <strong>toolbar</strong> above the document holds quick actions to select files, change the language, and download results.'
       ),
-      position: 'left',
+      position: belowTarget,
       padding: 10,
       action: async () => {
         await waitForElement('[data-tour="right-rail-controls"]', 7000, 100);
@@ -144,9 +145,9 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       selector: '[data-tour="view-switcher"]',
       content: t(
         'onboarding.whatsNew.topBar',
-        'The top bar lets you swap between <strong>Viewer</strong>, <strong>Page Editor</strong>, and <strong>Active Files</strong>.'
+        'These tabs switch between <strong>View</strong>, <strong>Pages</strong>, and <strong>Files</strong>.'
       ),
-      position: 'bottom',
+      position: belowTarget,
       padding: 8,
       // Ensure the switcher has mounted before this step renders
       action: async () => {
@@ -159,9 +160,9 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       selector: '[data-tour="view-switcher"]',
       content: t(
         'onboarding.whatsNew.pageEditorView',
-        'Switch to the Page Editor to reorder, rotate, or delete pages.'
+        'Switch to Pages to reorder, rotate, or delete pages.'
       ),
-      position: 'bottom',
+      position: belowTarget,
       padding: 8,
       action: async () => {
         switchToPageEditor();
@@ -173,9 +174,9 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
       selector: '[data-tour="view-switcher"]',
       content: t(
         'onboarding.whatsNew.activeFilesView',
-        'Use Active Files to see everything you have open and pick what to work on.'
+        'Use Files to see everything you have open and pick what to work on.'
       ),
-      position: 'bottom',
+      position: belowTarget,
       padding: 8,
       action: async () => {
         switchToActiveFiles();
@@ -189,7 +190,7 @@ export function createWhatsNewStepsConfig({ t, actions }: CreateWhatsNewStepsCon
         'onboarding.whatsNew.wrapUp',
         "That's the layout. Open the <strong>Tours</strong> menu anytime to replay this tour or the Tools tour."
       ),
-      position: 'right',
+      position: belowTarget,
       padding: 10,
     },
   };
