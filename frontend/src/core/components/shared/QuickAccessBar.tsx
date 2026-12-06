@@ -1,11 +1,10 @@
 import React, { useState, useRef, forwardRef, useEffect, useMemo, useCallback } from "react";
 import { createPortal } from 'react-dom';
-import { Stack, Divider, Menu, Indicator } from "@mantine/core";
+import { Menu, Indicator } from "@mantine/core";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LocalIcon from '@app/components/shared/LocalIcon';
 import SignPopout, { SIGN_REQUEST_WORKBENCH_TYPE, SESSION_DETAIL_WORKBENCH_TYPE } from '@app/components/shared/signing/SignPopout';
-import { useRainbowThemeContext } from "@app/components/shared/RainbowThemeProvider";
 import { useFilesModalContext } from '@app/contexts/FilesModalContext';
 import { useToolWorkflow } from '@app/contexts/ToolWorkflowContext';
 import { useFileSelection, useFileState } from '@app/contexts/file/fileHooks';
@@ -16,7 +15,7 @@ import { ButtonConfig } from '@app/types/sidebar';
 import '@app/components/shared/quickAccessBar/QuickAccessBar.css';
 import { Tooltip } from '@app/components/shared/Tooltip';
 import AllToolsNavButton from '@app/components/shared/AllToolsNavButton';
-import ActiveToolButton from "@app/components/shared/quickAccessBar/ActiveToolButton";
+import { useLogoAssets } from "@app/hooks/useLogoAssets";
 import AppConfigModal from '@app/components/shared/AppConfigModal';
 import { useAppConfig } from '@app/contexts/AppConfigContext';
 import { useGroupSigningEnabled } from '@app/hooks/useGroupSigningEnabled';
@@ -47,9 +46,9 @@ import { useConfigButtonIcon } from '@app/hooks/useConfigButtonIcon';
 
 const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
   const { t } = useTranslation();
+  const { wordmark } = useLogoAssets();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isRainbowMode } = useRainbowThemeContext();
   const { openFilesModal, isFilesModalOpen } = useFilesModalContext();
   const {
     handleReaderToggle,
@@ -75,7 +74,6 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
   const [accessInviteOpen, setAccessInviteOpen] = useState(false);
   const [selectedAccessFileId, setSelectedAccessFileId] = useState<string | null>(null);
   const [shareManageOpen, setShareManageOpen] = useState(false);
-  const scrollableRef = useRef<HTMLDivElement>(null);
   const accessButtonRef = useRef<HTMLDivElement>(null);
   const accessPopoverRef = useRef<HTMLDivElement>(null);
   const [accessPopoverPosition, setAccessPopoverPosition] = useState({ top: 160, left: 84 });
@@ -484,7 +482,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
   };
 
   // Helper function to render navigation buttons with URL support
-  const renderNavButton = (config: ButtonConfig, index: number, shouldGuardNavigation = false) => {
+  const renderNavButton = (config: ButtonConfig, _index: number, shouldGuardNavigation = false) => {
     const isActive = !isSignWorkbenchActive && isNavButtonActive(config, activeButton, isFilesModalOpen, configModalOpen, selectedToolKey, leftPanelView);
 
     // Check if this button has URL navigation support
@@ -514,10 +512,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
 
     // Render navigation button with conditional URL support
     return (
-      <div
-        key={config.id}
-        style={{ marginTop: index === 0 ? '0.5rem' : "0rem" }}
-      >
+      <div key={config.id}>
         <QuickAccessButton
           icon={config.icon}
           label={config.name}
@@ -539,7 +534,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
     {
       id: 'read',
       name: t("quickAccess.reader", "Reader"),
-      icon: <LocalIcon icon="menu-book-rounded" width="1.25rem" height="1.25rem" />,
+      icon: <LocalIcon icon="lucide:book-open" width="1.125rem" height="1.125rem" />,
       size: 'md' as const,
       isRound: false,
       type: 'navigation' as const,
@@ -551,7 +546,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
     {
       id: 'automate',
       name: t("quickAccess.automate", "Automate"),
-      icon: <LocalIcon icon="automation-outline" width="1.25rem" height="1.25rem" />,
+      icon: <LocalIcon icon="lucide:workflow" width="1.125rem" height="1.125rem" />,
       size: 'md' as const,
       isRound: false,
       type: 'navigation' as const,
@@ -577,8 +572,8 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
   const middleButtons: ButtonConfig[] = [
     {
       id: 'files',
-      name: t("quickAccess.files", "Files"),
-      icon: <LocalIcon icon="folder-rounded" width="1.25rem" height="1.25rem" />,
+      name: t("quickAccess.open", "Open"),
+      icon: <LocalIcon icon="lucide:folder-open" width="1.125rem" height="1.125rem" />,
       isRound: true,
       size: 'md',
       type: 'modal',
@@ -606,7 +601,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
     {
       id: 'help',
       name: t("quickAccess.tours", "Tours"),
-      icon: <LocalIcon icon="explore-rounded" width="1.25rem" height="1.25rem" />,
+      icon: <LocalIcon icon="lucide:compass" width="1.125rem" height="1.125rem" />,
       isRound: true,
       size: 'md',
       type: 'action',
@@ -617,7 +612,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
     ...(shouldHideSettingsButton ? [] : [{
       id: 'config',
       name: t("quickAccess.settings", "Settings"),
-      icon: configButtonIcon ?? <LocalIcon icon="settings-rounded" width="1.25rem" height="1.25rem" />,
+      icon: configButtonIcon ?? <LocalIcon icon="lucide:settings" width="1.125rem" height="1.125rem" />,
       size: 'md' as const,
       type: 'modal' as const,
       onClick: () => {
@@ -628,48 +623,32 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
   ];
 
 
+  // MUC: the former left rail is now a single top bar; buttons and their logic are unchanged
   return (
     <div
       ref={ref}
+      role="banner"
       data-sidebar="quick-access"
       data-tour="quick-access-bar"
-      className={`h-screen flex flex-col w-16 quick-access-bar-main ${isRainbowMode ? 'rainbow-mode' : ''}`}
+      className="muc-topbar"
     >
-      {/* Fixed header outside scrollable area */}
-      <div className="quick-access-header">
-        <ActiveToolButton activeButton={activeButton} setActiveButton={setActiveButton} />
-        <AllToolsNavButton activeButton={activeButton} setActiveButton={setActiveButton} />
-
+      <div className="muc-topbar__brand">
+        <img src={wordmark.black} alt="MUC Consulting" className="muc-topbar__logo" />
+        <span className="muc-topbar__product">PDF Editor</span>
       </div>
 
-
-      {/* Scrollable content area */}
-      <div
-        ref={scrollableRef}
-        className="quick-access-bar flex-1"
-        onWheel={(e) => {
-          // Prevent the wheel event from bubbling up to parent containers
-          e.stopPropagation();
-        }}
-      >
-        <div className="scrollable-content">
-          {/* Main navigation section */}
-          <Stack gap="lg" align="stretch">
+      <nav className="muc-topbar__nav" aria-label={t('quickAccess.navigation', 'Main')}>
+          <AllToolsNavButton activeButton={activeButton} setActiveButton={setActiveButton} />
             {mainButtons.map((config, index) => (
               <React.Fragment key={config.id}>
                 {renderNavButton(config, index, config.id === 'read' || config.id === 'automate')}
               </React.Fragment>
             ))}
-          </Stack>
 
           {/* Middle section */}
           {middleButtons.length > 0 && (
             <>
-              <Divider
-                size="xs"
-                className="content-divider"
-              />
-              <Stack gap="lg" align="stretch">
+              <span className="muc-topbar__sep" aria-hidden="true" />
                 {middleButtons.map((config, index) => (
                   <React.Fragment key={config.id}>
                     {renderNavButton(config, index)}
@@ -678,7 +657,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                 {hasSelectedFiles && sharingEnabled && (
                   <div ref={accessButtonRef}>
                     <QuickAccessButton
-                      icon={<LocalIcon icon="group-rounded" width="1.25rem" height="1.25rem" />}
+                      icon={<LocalIcon icon="lucide:users" width="1.125rem" height="1.125rem" />}
                       label={t('quickAccess.access', 'Access')}
                       isActive={!isSignWorkbenchActive && accessMenuOpen}
                       onClick={() => {
@@ -701,7 +680,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                         offset={4}
                       >
                         <QuickAccessButton
-                          icon={<LocalIcon icon="edit-square-rounded" width="1.15rem" height="1.15rem" />}
+                          icon={<LocalIcon icon="lucide:pen-line" width="1.125rem" height="1.125rem" />}
                           label={t('quickAccess.sign', 'Sign')}
                           isActive={signMenuOpen || isSignWorkbenchActive}
                           onClick={() => setSignMenuOpen((prev) => !prev)}
@@ -711,7 +690,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                       </Indicator>
                     ) : (
                       <QuickAccessButton
-                        icon={<LocalIcon icon="edit-square-rounded" width="1.15rem" height="1.15rem" />}
+                        icon={<LocalIcon icon="lucide:pen-line" width="1.125rem" height="1.125rem" />}
                         label={t('quickAccess.sign', 'Sign')}
                         isActive={signMenuOpen || isSignWorkbenchActive}
                         onClick={() => setSignMenuOpen((prev) => !prev)}
@@ -721,17 +700,12 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                     )}
                   </div>
                 )}
-              </Stack>
             </>
           )}
+      </nav>
 
-          {/* Spacer to push bottom buttons to bottom */}
-          <div className="spacer" />
-
+      <div className="muc-topbar__end">
           <QuickAccessBarFooterExtensions className="quick-access-footer" />
-
-          {/* Bottom section */}
-          <Stack gap="lg" align="stretch">
             {bottomButtons.map((buttonConfig, index) => {
               // Handle help button with menu or direct action
               if (buttonConfig.id === 'help') {
@@ -766,7 +740,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                 const helpButtonNode = (
                   <div data-tour="help-button">
                     <Menu
-                      position={isRTL ? 'left' : 'right'}
+                      position={isRTL ? 'bottom-start' : 'bottom-end'}
                       offset={10}
                       zIndex={Z_INDEX_OVER_FULLSCREEN_SURFACE}
                       opened={toursMenuOpen}
@@ -800,7 +774,7 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                 return (
                   <React.Fragment key={buttonConfig.id}>
                     <Tooltip
-                      position="right"
+                      position="bottom"
                       arrow
                       offset={8}
                       open={tooltipOpen}
@@ -841,8 +815,6 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                 </React.Fragment>
               );
             })}
-          </Stack>
-        </div>
       </div>
 
       <AppConfigModal

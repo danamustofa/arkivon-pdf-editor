@@ -12,6 +12,8 @@ import { FileId } from '@app/types/file';
 import styles from '@app/components/layout/Workbench.module.css';
 
 import TopControls from '@app/components/shared/TopControls';
+import RightRail from '@app/components/shared/RightRail';
+import { useIsMobile } from '@app/hooks/useIsMobile';
 import FileEditor from '@app/components/fileEditor/FileEditor';
 import PageEditor from '@app/components/pageEditor/PageEditor';
 import PageEditorControls from '@app/components/pageEditor/PageEditorControls';
@@ -24,6 +26,7 @@ import DismissAllErrorsButton from '@app/components/shared/DismissAllErrorsButto
 export default function Workbench() {
   const { isRainbowMode } = useRainbowThemeContext();
   const { config } = useAppConfig();
+  const isMobile = useIsMobile();
 
   // Use context-based hooks to eliminate all prop drilling
   const { selectors } = useFileState();
@@ -191,8 +194,14 @@ export default function Workbench() {
           : { backgroundColor: 'var(--bg-background)' }
       }
     >
-      {/* Top Controls */}
-      {activeFiles.length > 0 && !customWorkbenchViews.find(v => v.workbenchId === currentView)?.hideTopControls && (
+      {/* MUC: workbar = file tabs, viewer tools (right rail) and the view switch. On phones the
+          rail stays a separate column, rendered by HomePage. */}
+      {(() => {
+        const showTopControls = activeFiles.length > 0 && !customWorkbenchViews.find(v => v.workbenchId === currentView)?.hideTopControls;
+        if (!showTopControls && isMobile) return null;
+        return (
+          <div className="muc-workbar">
+            {showTopControls ? (
         <TopControls
           currentView={currentView}
           setCurrentView={setCurrentView}
@@ -205,7 +214,13 @@ export default function Workbench() {
           onFileSelect={handleFileSelect}
           onFileRemove={handleFileRemove}
         />
-      )}
+            ) : (
+              <div className="muc-workbar__files" />
+            )}
+            {!isMobile && <RightRail orientation="horizontal" />}
+          </div>
+        );
+      })()}
 
       {/* Dismiss All Errors Button */}
       <DismissAllErrorsButton />

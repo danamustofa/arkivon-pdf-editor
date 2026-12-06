@@ -1,6 +1,4 @@
 import React from 'react';
-import { ActionIcon } from '@mantine/core';
-import FitText from '@app/components/shared/FitText';
 
 interface QuickAccessButtonProps {
   icon: React.ReactNode;
@@ -20,6 +18,8 @@ interface QuickAccessButtonProps {
   disabled?: boolean;
 }
 
+// MUC: top bar button, icon and label side by side. backgroundColor, color, size and
+// textClassName are accepted for the callers but no longer used: the bar styles itself.
 const QuickAccessButton: React.FC<QuickAccessButtonProps> = ({
   icon,
   label,
@@ -27,68 +27,52 @@ const QuickAccessButton: React.FC<QuickAccessButtonProps> = ({
   onClick,
   href,
   ariaLabel,
-  textClassName = 'button-text',
-  backgroundColor,
-  color,
-  size,
   className,
   component = 'button',
   dataTestId,
   dataTour,
   disabled = false,
 }) => {
-  const buttonSize = size || (isActive ? 'lg' : 'md');
-  const bgColor = backgroundColor || (isActive ? 'var(--icon-tools-bg)' : 'var(--icon-inactive-bg)');
-  const textColor = color || (isActive ? 'var(--icon-tools-color)' : 'var(--icon-inactive-color)');
+  const classes = ['muc-topbar__btn', className].filter(Boolean).join(' ');
+  const content = (
+    <>
+      <span className="muc-topbar__btn-icon" aria-hidden="true">{icon}</span>
+      <span className="muc-topbar__btn-label">{label}</span>
+    </>
+  );
 
-  const actionIconProps = component === 'a' && href
-    ? {
-        component: 'a' as const,
-        href,
-        onClick,
-        'aria-label': ariaLabel,
-      }
-    : {
-        onClick,
-        'aria-label': ariaLabel,
-      };
+  if (component === 'a' && href) {
+    return (
+      <a
+        href={href}
+        onClick={disabled ? (e) => e.preventDefault() : onClick}
+        aria-label={ariaLabel}
+        aria-current={isActive ? 'page' : undefined}
+        aria-disabled={disabled || undefined}
+        data-active={isActive ? 'true' : 'false'}
+        data-testid={dataTestId}
+        data-tour={dataTour}
+        className={classes}
+      >
+        {content}
+      </a>
+    );
+  }
 
   return (
-    <div className="flex flex-col items-center gap-1" data-tour={dataTour}>
-      <ActionIcon
-        {...actionIconProps}
-        size={buttonSize}
-        variant="subtle"
-        disabled={disabled}
-        style={{
-          backgroundColor: bgColor,
-          color: textColor,
-          border: 'none',
-          borderRadius: '8px',
-          textDecoration: 'none',
-          opacity: disabled ? 0.5 : 1,
-          cursor: disabled ? 'not-allowed' : 'pointer',
-        }}
-        className={className || (isActive ? 'activeIconScale' : '')}
-        data-testid={dataTestId}
-      >
-        <span className="iconContainer">{icon}</span>
-      </ActionIcon>
-      <div style={{ width: '100%' }}>
-        <FitText
-          as="span"
-          text={label}
-          lines={2}
-          minimumFontScale={0.5}
-          className={`${textClassName} ${isActive ? 'active' : 'inactive'}`}
-          style={{
-            fontSize: '0.75rem',
-            textAlign: 'center',
-            display: 'block',
-          }}
-        />
-      </div>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      aria-pressed={isActive}
+      disabled={disabled}
+      data-active={isActive ? 'true' : 'false'}
+      data-testid={dataTestId}
+      data-tour={dataTour}
+      className={classes}
+    >
+      {content}
+    </button>
   );
 };
 

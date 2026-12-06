@@ -91,7 +91,7 @@ export default function ToolPanel() {
       return '0';
     }
 
-    return '18.5rem';
+    return 'var(--muc-ui-inspector-w)';
   };
 
   const matchedTextMap = useMemo(() => {
@@ -109,9 +109,9 @@ export default function ToolPanel() {
       ref={toolPanelRef}
       data-sidebar="tool-panel"
       data-tour={fullscreenExpanded ? undefined : "tool-panel"}
-      className={`tool-panel flex flex-col ${fullscreenExpanded ? 'tool-panel--fullscreen-active' : 'overflow-hidden'} bg-[var(--bg-toolbar)] border-r border-[var(--border-subtle)] transition-all duration-300 ease-out ${
+      className={`tool-panel flex flex-col ${fullscreenExpanded ? 'tool-panel--fullscreen-active' : 'overflow-hidden'} bg-[var(--bg-toolbar)] border-l border-[var(--border-default)] transition-all duration-300 ease-out ${
         isRainbowMode ? rainbowStyles.rainbowPaper : ''
-      } ${isMobile ? 'h-full border-r-0' : 'h-screen'} ${fullscreenExpanded ? 'tool-panel--fullscreen' : ''}`}
+      } ${isMobile ? 'h-full border-l-0' : 'h-full'} ${fullscreenExpanded ? 'tool-panel--fullscreen' : ''}`}
       style={{
         width: computedWidth(),
         padding: '0'

@@ -26,7 +26,7 @@ const SECTION_ORDER: RightRailSection[] = ['top', 'middle', 'bottom'];
 function renderWithTooltip(
   node: React.ReactNode,
   tooltip: React.ReactNode | undefined,
-  position: 'left' | 'right',
+  position: 'left' | 'right' | 'bottom',
   offset: number
 ) {
   if (!tooltip) return node;
@@ -40,9 +40,13 @@ function renderWithTooltip(
   );
 }
 
-export default function RightRail() {
+// MUC: 'horizontal' is the toolbar in the desktop workbar; phones keep the vertical rail
+export default function RightRail({ orientation = 'vertical' }: { orientation?: 'vertical' | 'horizontal' } = {}) {
   const { sidebarRefs } = useSidebarContext();
-  const { position: tooltipPosition, offset: tooltipOffset } = useRightRailTooltipSide(sidebarRefs);
+  const railSide = useRightRailTooltipSide(sidebarRefs);
+  const isHorizontal = orientation === 'horizontal';
+  const tooltipPosition = isHorizontal ? 'bottom' as const : railSide.position;
+  const tooltipOffset = isHorizontal ? 6 : railSide.offset;
   const { t } = useTranslation();
   const terminology = useFileActionTerminology();
   const icons = useFileActionIcons();
@@ -210,7 +214,13 @@ export default function RightRail() {
   }, [currentView, selectedCount, t, terminology]);
 
   return (
-    <div ref={sidebarRefs.rightRailRef} className="right-rail" data-sidebar="right-rail">
+    <div
+      ref={sidebarRefs.rightRailRef}
+      className={`right-rail${isHorizontal ? ' right-rail--horizontal' : ''}`}
+      data-sidebar="right-rail"
+      role={isHorizontal ? 'toolbar' : undefined}
+      aria-label={isHorizontal ? t('rightRail.toolbar', 'Document tools') : undefined}
+    >
       <div className="right-rail-inner">
         {sectionsWithButtons.map(({ section, buttons: sectionButtons }) => (
           <React.Fragment key={section}>
@@ -232,10 +242,10 @@ export default function RightRail() {
             <Divider className="right-rail-divider" />
           </React.Fragment>
         ))}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }} data-tour="right-rail-settings">
+        <div className="right-rail-settings" data-tour="right-rail-settings">
           {/* MUC: light only, so no theme toggle */}
           <LanguageSelector
-            position="left-start"
+            position={isHorizontal ? 'bottom-end' : 'left-start'}
             offset={6}
             compact
             tooltip={t('rightRail.language', 'Language')}

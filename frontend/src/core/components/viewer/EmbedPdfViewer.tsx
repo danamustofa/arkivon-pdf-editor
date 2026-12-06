@@ -985,8 +985,9 @@ const EmbedPdfViewerContent = ({
 
   const sidebarWidthRem = 15;
   const commentsSidebarWidthRem = 18;
+  // MUC: page thumbnails sit on the left of the document; the other panels stay on the right
+  const totalLeftMargin = isThumbnailSidebarVisible ? sidebarWidthRem : 0;
   const totalRightMargin =
-    (isThumbnailSidebarVisible ? sidebarWidthRem : 0) +
     (isBookmarkSidebarVisible ? sidebarWidthRem : 0) +
     (isAttachmentSidebarVisible ? sidebarWidthRem : 0) +
     (isLayerSidebarVisible ? sidebarWidthRem : 0) +
@@ -1034,7 +1035,8 @@ const EmbedPdfViewerContent = ({
               minHeight: 0,
               minWidth: 0,
               marginRight: `${totalRightMargin}rem`,
-              transition: 'margin-right 0.3s ease'
+              marginLeft: `${totalLeftMargin}rem`,
+              transition: 'margin-right 0.3s ease, margin-left 0.3s ease'
             }}>
             <LocalEmbedPDF
               key={currentFileId || 'no-file'}
@@ -1058,7 +1060,7 @@ const EmbedPdfViewerContent = ({
               redactionTrackerRef={redactionTrackerRef as React.RefObject<RedactionPendingTrackerAPI>}
               fileId={currentFileId}
               isCommentsSidebarVisible={isCommentsSidebarVisible}
-              commentsSidebarRightOffset={`${(isThumbnailSidebarVisible ? sidebarWidthRem : 0) + (isBookmarkSidebarVisible ? sidebarWidthRem : 0) + (isAttachmentSidebarVisible ? sidebarWidthRem : 0) + (isLayerSidebarVisible ? sidebarWidthRem : 0)}rem`}
+              commentsSidebarRightOffset={`${(isBookmarkSidebarVisible ? sidebarWidthRem : 0) + (isAttachmentSidebarVisible ? sidebarWidthRem : 0) + (isLayerSidebarVisible ? sidebarWidthRem : 0)}rem`}
               onSignatureAdded={() => {
                 // Handle signature added - for debugging, enable console logs as needed
                 // Future: Handle signature completion
@@ -1117,13 +1119,13 @@ const EmbedPdfViewerContent = ({
       />
       <BookmarkSidebar
         visible={isBookmarkSidebarVisible}
-        thumbnailVisible={isThumbnailSidebarVisible}
+        thumbnailVisible={false}
         documentCacheKey={bookmarkCacheKey}
         preloadCacheKeys={allBookmarkCacheKeys}
       />
       <AttachmentSidebar
         visible={isAttachmentSidebarVisible}
-        thumbnailVisible={isThumbnailSidebarVisible}
+        thumbnailVisible={false}
         bookmarkVisible={isBookmarkSidebarVisible}
         documentCacheKey={bookmarkCacheKey}
         preloadCacheKeys={allBookmarkCacheKeys}
@@ -1131,7 +1133,6 @@ const EmbedPdfViewerContent = ({
       <LayerSidebar
         visible={isLayerSidebarVisible}
         rightOffset={
-          (isThumbnailSidebarVisible ? sidebarWidthRem : 0) +
           (isBookmarkSidebarVisible ? sidebarWidthRem : 0) +
           (isAttachmentSidebarVisible ? sidebarWidthRem : 0)
         }

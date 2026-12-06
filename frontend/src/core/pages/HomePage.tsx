@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToolWorkflow } from "@app/contexts/ToolWorkflowContext";
-import { Group, useMantineColorScheme } from "@mantine/core";
+import { useMantineColorScheme } from "@mantine/core";
 import { useSidebarContext } from "@app/contexts/SidebarContext";
 import { useDocumentMeta } from "@app/hooks/useDocumentMeta";
 import { useBaseUrl } from "@app/hooks/useBaseUrl";
@@ -320,18 +320,15 @@ export default function HomePage() {
           />
         </div>
       ) : (
-        <Group
-          align="flex-start"
-          gap={0}
-          h="100%"
-          className="flex-nowrap flex"
-        >
+        // MUC: top bar, then the document area with the tool inspector on its right
+        <div className="muc-shell">
           <QuickAccessBar ref={quickAccessRef} />
-          {!hideToolPanel && <ToolPanel />}
-          <Workbench />
-          <RightRail />
+          <div className="muc-shell__main">
+            <Workbench />
+            {!hideToolPanel && <ToolPanel />}
+          </div>
           <FileManager selectedTool={selectedTool as any /* FIX ME */} />
-        </Group>
+        </div>
       )}
     </div>
   );

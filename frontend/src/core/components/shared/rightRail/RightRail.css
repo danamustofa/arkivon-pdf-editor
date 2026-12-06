@@ -92,6 +92,14 @@
   flex: 1;
 }
 
+/* MUC: column layout of the download / language group in the vertical rail */
+.right-rail-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
 /* Animated grow-down slot for buttons (mirrors current-tool-slot behavior) */
 .right-rail-slot {
   overflow: hidden;

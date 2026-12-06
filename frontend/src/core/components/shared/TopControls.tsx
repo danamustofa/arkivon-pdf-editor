@@ -1,130 +1,20 @@
-import React, { useState, useCallback, useMemo } from "react";
-import { SegmentedControl, Loader } from "@mantine/core";
-import { useRainbowThemeContext } from '@app/components/shared/RainbowThemeProvider';
-import rainbowStyles from '@app/styles/rainbow.module.css';
-import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
-import GridViewIcon from "@mui/icons-material/GridView";
-import FolderIcon from "@mui/icons-material/Folder";
-import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import React, { useState, useCallback } from "react";
+import { Loader } from "@mantine/core";
+import { useTranslation } from "react-i18next";
 import { WorkbenchType, isValidWorkbench } from '@app/types/workbench';
 import { PageEditorFileDropdown } from '@app/components/shared/PageEditorFileDropdown';
 import type { CustomWorkbenchViewInstance } from '@app/contexts/ToolWorkflowContext';
-import { FileDropdownMenu } from '@app/components/shared/FileDropdownMenu';
-import { usePageEditorDropdownState, PageEditorDropdownState } from '@app/components/pageEditor/hooks/usePageEditorDropdownState';
+import { usePageEditorDropdownState } from '@app/components/pageEditor/hooks/usePageEditorDropdownState';
 import { FileId } from '@app/types/file';
+import LocalIcon from '@app/components/shared/LocalIcon';
+import { PrivateContent } from '@app/components/shared/PrivateContent';
+import { truncateCenter } from '@app/utils/textUtils';
 
-
-const viewOptionStyle: React.CSSProperties = {
+const pageEditorPillStyle: React.CSSProperties = {
   display: 'inline-flex',
-  flexDirection: 'row',
   alignItems: 'center',
   gap: '0.5rem',
-  justifyContent: 'center',
-  padding: '2px 1rem',
-};
-
-// Helper function to create view options for SegmentedControl
-const createViewOptions = (
-  currentView: WorkbenchType,
-  switchingTo: WorkbenchType | null,
-  activeFiles: Array<{ fileId: string; name: string; versionNumber?: number }>,
-  currentFileIndex: number,
-  onFileSelect?: (index: number) => void,
-  onFileRemove?: (fileId: FileId) => void,
-  pageEditorState?: PageEditorDropdownState,
-  customViews?: CustomWorkbenchViewInstance[]
-) => {
-  // Viewer dropdown logic
-  const currentFile = activeFiles[currentFileIndex];
-  const isInViewer = currentView === 'viewer';
-  const fileName = currentFile?.name || '';
-  const viewerDisplayName = isInViewer && fileName ? fileName : 'Viewer';
-  const showViewerDropdown = isInViewer;
-
-  const viewerOption = {
-    label: showViewerDropdown ? (
-      <FileDropdownMenu
-        displayName={viewerDisplayName}
-        activeFiles={activeFiles}
-        currentFileIndex={currentFileIndex}
-        onFileSelect={onFileSelect}
-        onFileRemove={onFileRemove}
-        switchingTo={switchingTo}
-        viewOptionStyle={viewOptionStyle}
-      />
-    ) : (
-      <div style={viewOptionStyle}>
-        {switchingTo === "viewer" ? (
-          <Loader size="sm" />
-        ) : (
-          <InsertDriveFileIcon fontSize="medium" />
-        )}
-      </div>
-    ),
-    value: "viewer",
-  };
-
-  // Page Editor dropdown logic
-  const isInPageEditor = currentView === 'pageEditor';
-  const hasPageEditorFiles = pageEditorState && pageEditorState.totalCount > 0;
-  const showPageEditorDropdown = isInPageEditor && hasPageEditorFiles;
-
-  const pageEditorOption = {
-    label: showPageEditorDropdown ? (
-      <PageEditorFileDropdown
-        files={pageEditorState!.files}
-        onToggleSelection={pageEditorState!.onToggleSelection}
-        onReorder={pageEditorState!.onReorder}
-        switchingTo={switchingTo}
-        viewOptionStyle={viewOptionStyle}
-        fileColorMap={pageEditorState!.fileColorMap}
-        selectedCount={pageEditorState!.selectedCount}
-        totalCount={pageEditorState!.totalCount}
-      />
-    ) : (
-      <div style={viewOptionStyle}>
-        {switchingTo === "pageEditor" ? (
-          <Loader size="sm" />
-        ) : (
-          <GridViewIcon fontSize="medium" />
-        )}
-      </div>
-    ),
-    value: "pageEditor",
-  };
-
-  const fileEditorOption = {
-    label: (
-      <div style={viewOptionStyle}>
-        {switchingTo === "fileEditor" ? <Loader size="sm" /> : <FolderIcon fontSize="medium" />}
-      </div>
-    ),
-    value: "fileEditor",
-  };
-
-  const baseOptions = [
-    viewerOption,
-    pageEditorOption,
-    fileEditorOption,
-  ];
-
-  const customOptions = (customViews ?? [])
-    .filter((view) => view.data != null)
-    .map((view) => ({
-      label: (
-        <div style={viewOptionStyle as React.CSSProperties}>
-          {switchingTo === view.workbenchId ? (
-            <Loader size="sm" />
-          ) : (
-            view.icon || <PictureAsPdfIcon fontSize="medium" />
-          )}
-          <span>{view.label}</span>
-        </div>
-      ),
-      value: view.workbenchId,
-    }));
-
-  return [...baseOptions, ...customOptions];
+  padding: '0 0.75rem',
 };
 
 interface TopControlsProps {
@@ -137,6 +27,10 @@ interface TopControlsProps {
   onFileRemove?: (fileId: FileId) => void;
 }
 
+/**
+ * MUC: workbar controls. Open files as tabs on the left and the View / Pages / Files switch on
+ * the right; both are direct children of .muc-workbar so the right rail can sit between them.
+ */
 const TopControls = ({
   currentView,
   setCurrentView,
@@ -146,13 +40,12 @@ const TopControls = ({
   onFileSelect,
   onFileRemove,
 }: TopControlsProps) => {
-  const { isRainbowMode } = useRainbowThemeContext();
+  const { t } = useTranslation();
   const [switchingTo, setSwitchingTo] = useState<WorkbenchType | null>(null);
-
   const pageEditorState = usePageEditorDropdownState();
 
   const handleViewChange = useCallback((view: string) => {
-    if (!isValidWorkbench(view)) {
+    if (!isValidWorkbench(view) || view === currentView) {
       return;
     }
 
@@ -171,71 +64,109 @@ const TopControls = ({
         setTimeout(() => setSwitchingTo(null), 300);
       });
     });
-  }, [setCurrentView]);
+  }, [currentView, setCurrentView]);
 
-  // Memoize view options to prevent SegmentedControl re-renders
-  const viewOptions = useMemo(() => createViewOptions(
-    currentView,
-    switchingTo,
-    activeFiles,
-    currentFileIndex,
-    onFileSelect,
-    onFileRemove,
-    pageEditorState,
-    customViews
-  ), [currentView, switchingTo, activeFiles, currentFileIndex, onFileSelect, onFileRemove, pageEditorState, customViews]);
+  const openFile = (index: number) => {
+    onFileSelect?.(index);
+    if (currentView !== 'viewer') {
+      handleViewChange('viewer');
+    }
+  };
+
+  const views: Array<{ value: string; label: string; icon: React.ReactNode }> = [
+    { value: 'viewer', label: t('workbench.view', 'View'), icon: <LocalIcon icon="lucide:file-text" width="1rem" height="1rem" /> },
+    { value: 'pageEditor', label: t('workbench.pages', 'Pages'), icon: <LocalIcon icon="lucide:copy" width="1rem" height="1rem" /> },
+    { value: 'fileEditor', label: t('workbench.files', 'Files'), icon: <LocalIcon icon="lucide:folder" width="1rem" height="1rem" /> },
+    ...customViews
+      .filter((view) => view.data != null)
+      .map((view) => ({
+        value: view.workbenchId,
+        label: view.label,
+        icon: view.icon || <LocalIcon icon="lucide:file" width="1rem" height="1rem" />,
+      })),
+  ];
+
+  const showPageEditorFiles = currentView === 'pageEditor' && pageEditorState.totalCount > 0;
 
   return (
-    <div className="absolute left-0 w-full top-0 z-[100] pointer-events-none">
-      <div className="flex justify-center">
-
-        <SegmentedControl
-          data-tour="view-switcher"
-          data={viewOptions}
-
-          value={currentView}
-          onChange={handleViewChange}
-          color="blue"
-          fullWidth
-          className={isRainbowMode ? rainbowStyles.rainbowSegmentedControl : ''}
-          style={{
-            transition: 'all 0.2s ease',
-            opacity: switchingTo ? 0.8 : 1,
-            pointerEvents: 'auto'
-          }}
-          styles={{
-            root: {
-              borderRadius: '0 0 16px 16px',
-              height: '1.8rem',
-              backgroundColor: 'var(--bg-toolbar)',
-              border: '1px solid var(--border-default)',
-              borderTop: 'none',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              outline: '1px solid rgba(0, 0, 0, 0.1)',
-              outlineOffset: '-1px',
-              padding: '0 0',
-              gap: '0',
-            },
-            control: {
-              borderRadius: '0 0 16px 16px',
-              padding: '0',
-              border: 'none',
-            },
-            indicator: {
-              borderRadius: '0 0 16px 16px',
-              height: '100%',
-              top: '0rem',
-              margin: '0',
-              border: 'none',
-            },
-            label: {
-              paddingTop: '0',
-              paddingBottom: '0',
-            }
-          }}
-        />
+    <>
+      <div className="muc-workbar__files">
+        {showPageEditorFiles ? (
+          <div className="muc-workbar__pagefiles">
+            <PageEditorFileDropdown
+              files={pageEditorState.files}
+              onToggleSelection={pageEditorState.onToggleSelection}
+              onReorder={pageEditorState.onReorder}
+              switchingTo={switchingTo}
+              viewOptionStyle={pageEditorPillStyle}
+              fileColorMap={pageEditorState.fileColorMap}
+              selectedCount={pageEditorState.selectedCount}
+              totalCount={pageEditorState.totalCount}
+            />
+          </div>
+        ) : (
+          <div className="muc-filetabs" aria-label={t('workbench.openFiles', 'Open files')}>
+            {activeFiles.map((file, index) => {
+              const name = file?.name || 'Untitled';
+              const isActive = currentView === 'viewer' && index === currentFileIndex;
+              return (
+                <div key={file.fileId} className="muc-filetab" data-active={isActive ? 'true' : 'false'}>
+                  <button
+                    type="button"
+                    className="muc-filetab__open"
+                    onClick={() => openFile(index)}
+                    aria-current={isActive ? 'true' : undefined}
+                    title={name}
+                  >
+                    <LocalIcon icon="lucide:file-text" width="0.95rem" height="0.95rem" />
+                    <PrivateContent>
+                      <span className="muc-filetab__name">{truncateCenter(name, 32)}</span>
+                    </PrivateContent>
+                    {file.versionNumber && file.versionNumber > 1 && (
+                      <span className="muc-filetab__ver">v{file.versionNumber}</span>
+                    )}
+                  </button>
+                  {onFileRemove && (
+                    <button
+                      type="button"
+                      className="muc-filetab__close"
+                      onClick={() => onFileRemove(file.fileId as FileId)}
+                      aria-label={t('workbench.closeFile', 'Close {{name}}', { name })}
+                    >
+                      <LocalIcon icon="lucide:x" width="0.85rem" height="0.85rem" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
-    </div>
+
+      <div
+        className="muc-segmented muc-segmented--auto muc-viewswitch"
+        role="group"
+        aria-label={t('workbench.viewSwitcher', 'Workspace view')}
+        data-tour="view-switcher"
+      >
+        {views.map((view) => {
+          const isActive = currentView === view.value;
+          return (
+            <button
+              key={view.value}
+              type="button"
+              className="muc-segmented__option muc-viewswitch__option"
+              data-active={isActive ? 'true' : 'false'}
+              aria-pressed={isActive}
+              onClick={() => handleViewChange(view.value)}
+            >
+              {switchingTo === view.value ? <Loader size={14} /> : view.icon}
+              <span>{view.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 };
 

@@ -140,16 +140,15 @@ export function ThumbnailSidebar({ visible, onToggle: _onToggle, activeFileIndex
         <Box
           style={{
             position: 'fixed',
-            right: 0,
+            left: 0, // MUC: thumbnails on the left of the document
             top: 0,
             bottom: 0,
             width: '15rem',
             backgroundColor: 'var(--bg-surface)',
-            borderLeft: '1px solid var(--border-subtle)',
+            borderRight: '1px solid var(--border-default)',
             zIndex: 998,
             display: 'flex',
             flexDirection: 'column',
-            boxShadow: '-2px 0 8px rgba(0, 0, 0, 0.1)'
           }}
         >
           {/* Thumbnails Container */}

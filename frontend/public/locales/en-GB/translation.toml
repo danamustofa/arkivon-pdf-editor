@@ -4883,7 +4883,16 @@ textStats = "{{lines}} lines · {{size}}"
 lineNumbers = "Line numbers"
 renderMarkdown = "Render markdown"
 
+[workbench]
+closeFile = "Close {{name}}"
+files = "Files"
+openFiles = "Open files"
+pages = "Pages"
+view = "View"
+viewSwitcher = "Workspace view"
+
 [rightRail]
+toolbar = "Document tools"
 closeSelected = "Close Selected Files"
 selectAll = "Select All"
 deselectAll = "Deselect All"
@@ -5778,6 +5787,8 @@ title = "Print File"
 2 = "Enter Printer Name"
 
 [quickAccess]
+navigation = "Main"
+open = "Open"
 access = "Access"
 accessAddPerson = "Add another person"
 accessBack = "Back"
