@@ -15,6 +15,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
+# Puppeteer (frontend devDependency, only for scripts/sample-pdf) would download Chrome during
+# npm install; the installer never needs it, and a half-finished download breaks the build.
+$env:PUPPETEER_SKIP_DOWNLOAD = 'true'
 
 # The build cleans app\*\build. A running dev.ps1 (gradle bootRun) uses those folders and breaks
 # when they are deleted under it, so refuse to build while it runs.
