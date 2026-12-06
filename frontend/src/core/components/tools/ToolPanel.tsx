@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useToolWorkflow } from '@app/contexts/ToolWorkflowContext';
 import ToolPicker from '@app/components/tools/ToolPicker';
 import SearchResults from '@app/components/tools/SearchResults';
@@ -37,7 +38,13 @@ export default function ToolPanel() {
     handleBackToTools,
     handleToolSelect,
     setPreviewFile,
+    setSidebarsVisible,
   } = useToolWorkflow();
+
+  // a tool chosen while the panel is folded away (All tools, Ctrl+K, a link) opens it again
+  useEffect(() => {
+    if (selectedToolKey) setSidebarsVisible(true);
+  }, [selectedToolKey, setSidebarsVisible]);
 
   const computedWidth = () => {
     if (isMobile) {
@@ -59,6 +66,7 @@ export default function ToolPanel() {
       ref={toolPanelRef}
       data-sidebar="tool-panel"
       data-tour="tool-panel"
+      data-open={isPanelVisible ? 'true' : 'false'}
       className={`tool-panel flex flex-col overflow-hidden bg-[var(--bg-toolbar)] border-l border-[var(--border-default)] transition-all duration-300 ease-out ${isMobile ? 'h-full border-l-0' : 'h-full'}`}
       style={{
         width: computedWidth(),

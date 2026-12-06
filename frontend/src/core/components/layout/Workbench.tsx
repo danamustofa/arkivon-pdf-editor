@@ -14,6 +14,9 @@ import styles from '@app/components/layout/Workbench.module.css';
 import TopControls from '@app/components/shared/TopControls';
 import RightRail from '@app/components/shared/RightRail';
 import { useIsMobile } from '@app/hooks/useIsMobile';
+import { useTranslation } from 'react-i18next';
+import LocalIcon from '@app/components/shared/LocalIcon';
+import { Tooltip } from '@app/components/shared/Tooltip';
 import FileEditor from '@app/components/fileEditor/FileEditor';
 import PageEditor from '@app/components/pageEditor/PageEditor';
 import PageEditorControls from '@app/components/pageEditor/PageEditorControls';
@@ -43,7 +46,28 @@ export default function Workbench() {
     setPageEditorFunctions,
     setSidebarsVisible,
     customWorkbenchViews,
+    isPanelVisible,
+    readerMode,
+    setReaderMode,
+    leftPanelView,
+    setLeftPanelView,
   } = useToolWorkflow();
+  const { t } = useTranslation();
+
+  // MUC: fold the tool inspector away to give the document the full width (small windows)
+  const showPanelToggle = !isMobile && !customWorkbenchViews.find(v => v.workbenchId === currentView)?.hideToolPanel;
+  const togglePanel = () => {
+    if (isPanelVisible) {
+      setSidebarsVisible(false);
+      return;
+    }
+    setSidebarsVisible(true);
+    if (readerMode) setReaderMode(false);
+    if (leftPanelView === 'hidden') setLeftPanelView('toolPicker');
+  };
+  const panelToggleLabel = isPanelVisible
+    ? t('toolPanel.hide', 'Hide tool panel')
+    : t('toolPanel.show', 'Show tool panel');
 
   const { handleToolSelect } = useToolWorkflow();
 
@@ -218,6 +242,19 @@ export default function Workbench() {
               <div className="muc-workbar__files" />
             )}
             {!isMobile && <RightRail orientation="horizontal" />}
+            {showPanelToggle && (
+              <Tooltip content={panelToggleLabel} position="bottom" arrow openOnFocus={false}>
+                <button
+                  type="button"
+                  className="muc-workbar__panel-toggle"
+                  onClick={togglePanel}
+                  aria-label={panelToggleLabel}
+                  aria-pressed={isPanelVisible}
+                >
+                  <LocalIcon icon={isPanelVisible ? 'lucide:panel-right-close' : 'lucide:panel-right-open'} width="1.15rem" height="1.15rem" />
+                </button>
+              </Tooltip>
+            )}
           </div>
         );
       })()}

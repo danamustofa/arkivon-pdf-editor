@@ -7573,6 +7573,8 @@ view = "Lihat"
 viewSwitcher = "Tampilan ruang kerja"
 
 [toolPanel]
+hide = "Sembunyikan panel tool"
+show = "Tampilkan panel tool"
 backToTools = "Semua tool"
 alpha = "Alpha"
 comingSoon = "Segera hadir:"

@@ -193,8 +193,12 @@
 .muc-shell__main {
   flex: 1;
   min-height: 0;
+  min-width: 0;
   display: flex;
 }
+/* the document area must be able to shrink below its workbar's content (Tailwind's min-w-0 on
+   it does not apply), or the inspector is pushed past the right edge of the window */
+.muc-shell__main > [data-tour="workbench"] { min-width: 0; }
 
 /* ---------- top bar (QuickAccessBar) ---------- */
 .muc-topbar {
@@ -605,3 +609,51 @@
   .muc-alltools__tile, .muc-alltools__star { transition: none; }
 }
 .tool-panel .tool-button-icon { transform: none !important; color: var(--muc-submarine) !important; margin-right: 0 !important; display: inline-flex; }
+
+/* ---------- nothing floats over buttons ---------- */
+/* Toasts sit above the viewer's bottom toolbar and, while the inspector is open, left of it:
+   its bottom holds the run, Undo and Download buttons. */
+.toast-container.toast-container--bottom-right,
+.toast-container.toast-container--bottom-center { bottom: 5.5rem; }
+body:has(.muc-shell__main > .tool-panel[data-open="true"]) .toast-container.toast-container--bottom-right {
+  right: calc(var(--muc-ui-inspector-w) + 16px);
+}
+
+/* narrow windows (down to the 800px minimum): the toolbar scrolls instead of pushing buttons out */
+.muc-workbar__files { min-width: 7rem; }
+.muc-workbar > .right-rail.right-rail--horizontal {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.muc-workbar__panel-toggle {
+  order: 3;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: var(--muc-ui-control-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.muc-workbar__panel-toggle:hover { background: var(--bg-muted); color: var(--text-primary); }
+.muc-workbar__panel-toggle:focus-visible { outline: none; box-shadow: var(--muc-ui-focus); }
+.muc-workbar__panel-toggle[aria-pressed="false"] { color: var(--muc-submarine); background: var(--muc-submarine-050); }
+
+/* viewer bottom toolbar (fixed 30rem wide): smaller in a narrow document area, and it scrolls
+   sideways instead of cutting off the first-page or zoom buttons when even that is too wide */
+.muc-viewer-dock {
+  container-type: inline-size;
+  justify-content: safe center !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.muc-viewer-dock > div { flex: none; }
+@container (max-width: 34rem) {
+  .muc-viewer-dock > div { zoom: 0.75; }
+}

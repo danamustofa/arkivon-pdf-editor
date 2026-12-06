@@ -37,7 +37,7 @@ const DismissAllErrorsButton: React.FC<DismissAllErrorsButtonProps> = ({ classNa
         onClick={handleDismissAllErrors}
         style={{
           position: 'absolute',
-          top: '1rem',
+          top: 'calc(var(--muc-ui-workbar-h) + 0.75rem)', // MUC: below the workbar, not over the view switch
           right: '1rem',
           zIndex: Z_INDEX_TOAST,
           pointerEvents: 'auto'

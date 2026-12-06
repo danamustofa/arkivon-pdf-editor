@@ -1089,12 +1089,15 @@ const EmbedPdfViewerContent = ({
       {/* Bottom Toolbar Overlay */}
       {effectiveFile && (
         <div
+          className="muc-viewer-dock"
           style={{
             position: "fixed",
             bottom: 0,
-            left: 0,
-            right: 0,
-            zIndex: 50,
+            // MUC: centred on the document between the open side panels, and above them (z 998):
+            // when the toolbar is wider than the gap, page and zoom buttons stay clickable
+            left: `${totalLeftMargin}rem`,
+            right: `${totalRightMargin}rem`,
+            zIndex: 999,
             display: "flex",
             justifyContent: "center",
             pointerEvents: "none",

@@ -5,7 +5,9 @@ import { useMediaQuery } from '@mantine/hooks';
  * Uses a consistent breakpoint across the application
  */
 export const useIsMobile = (): boolean => {
-  return useMediaQuery('(max-width: 1024px)') ?? false;
+  // MUC: 768px, not 1024px: desktop windows go down to 800px wide and keep the desktop layout,
+  // with a foldable tool panel instead of the swipe layout
+  return useMediaQuery('(max-width: 768px)') ?? false;
 };
 
 /**

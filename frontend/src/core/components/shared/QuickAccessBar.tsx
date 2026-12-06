@@ -632,10 +632,13 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
       data-tour="quick-access-bar"
       className="muc-topbar"
     >
-      <div className="muc-topbar__brand">
-        <img src={wordmark.black} alt="MUC Consulting" className="muc-topbar__logo" />
-        <span className="muc-topbar__product">PDF Editor</span>
-      </div>
+      {/* the desktop app shows the logo in its window strip (desktop/titlebar.html) */}
+      {!window.mucDesktop && (
+        <div className="muc-topbar__brand">
+          <img src={wordmark.black} alt="MUC Consulting" className="muc-topbar__logo" />
+          <span className="muc-topbar__product">PDF Editor</span>
+        </div>
+      )}
 
       <nav className="muc-topbar__nav" aria-label={t('quickAccess.navigation', 'Main')}>
           <AllToolsNavButton activeButton={activeButton} setActiveButton={setActiveButton} />
@@ -774,7 +777,9 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
                 return (
                   <React.Fragment key={buttonConfig.id}>
                     <Tooltip
-                      position="bottom"
+                      // left of Tours, inside the top bar: below it, the hint covered the workbar buttons
+                      position="left"
+                      maxWidth="15rem"
                       arrow
                       offset={8}
                       open={tooltipOpen}

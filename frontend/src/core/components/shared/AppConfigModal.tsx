@@ -6,7 +6,7 @@ import { useConfigNavSections } from '@app/components/shared/config/configNavSec
 import { NavKey, VALID_NAV_KEYS } from '@app/components/shared/config/types';
 import { useAppConfig } from '@app/contexts/AppConfigContext';
 import '@app/components/shared/AppConfigModal.css';
-import { useIsMobile } from '@app/hooks/useIsMobile';
+import { useMediaQuery } from '@mantine/hooks';
 import { Z_INDEX_CONFIG_MODAL, Z_INDEX_OVER_CONFIG_MODAL } from '@app/styles/zIndex';
 import { useLicenseAlert } from '@app/hooks/useLicenseAlert';
 import { UnsavedChangesProvider, useUnsavedChanges } from '@app/contexts/UnsavedChangesContext';
@@ -19,7 +19,8 @@ interface AppConfigModalProps {
 
 const AppConfigModalInner: React.FC<AppConfigModalProps> = ({ opened, onClose }) => {
   const [active, setActive] = useState<NavKey>('general');
-  const isMobile = useIsMobile();
+  // compact settings below 1024px, matching the rules in AppConfigModal.css
+  const isMobile = useMediaQuery('(max-width: 1024px)') ?? false;
   const navigate = useNavigate();
   const location = useLocation();
   const { config } = useAppConfig();

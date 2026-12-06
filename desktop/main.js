@@ -8,7 +8,7 @@ const { spawn, execFile } = require('child_process');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { presetBounds } = require('./windowSize');
+const { presetBounds, defaultBounds, MIN_SIZE } = require('./windowSize');
 const license = require('./license');
 const { autoUpdater } = require('electron-updater');
 
@@ -41,13 +41,13 @@ let quitting = false;
 const TITLEBAR_HEIGHT = 32;
 const WINDOW_SIZES = ['4:3', '16:9', 'full'];
 const stateFile = () => path.join(app.getPath('userData'), 'window-state.json');
-let windowState = { size: '4:3' };
+let windowState = { size: 'custom' }; // first launch: defaultBounds (1280x800 or 1280x720)
 
 function readWindowState() {
   try {
     const saved = JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
     if (saved && [...WINDOW_SIZES, 'custom'].includes(saved.size)) windowState = saved;
-  } catch { /* first launch or unreadable: the 4:3 default */ }
+  } catch { /* first launch or unreadable: the default size */ }
 }
 
 function saveWindowState() {
@@ -261,14 +261,14 @@ function createSplash() {
 
 function createMainWindow() {
   readWindowState();
-  const startSize = windowState.size === 'custom' ? '4:3' : windowState.size;
-  const bounds = windowState.bounds && isOnScreen(windowState.bounds)
-    ? windowState.bounds
-    : presetBounds(startSize, screen.getPrimaryDisplay().workArea);
+  const area = screen.getPrimaryDisplay().workArea;
+  let bounds = defaultBounds(area);
+  if (windowState.bounds && isOnScreen(windowState.bounds)) bounds = windowState.bounds;
+  else if (windowState.size === '4:3' || windowState.size === '16:9') bounds = presetBounds(windowState.size, area);
   mainWindow = new BrowserWindow({
     ...bounds,
-    minWidth: 960,
-    minHeight: 640,
+    minWidth: MIN_SIZE.width,
+    minHeight: MIN_SIZE.height,
     show: false,
     title: 'Arkivon PDF Editor',
     backgroundColor: '#f4f7fb', // the window and taskbar use the exe icon set by electron-builder
@@ -294,16 +294,10 @@ function createMainWindow() {
   // the user dragged the edges: remember that size (a preset in Settings replaces it again)
   mainWindow.on('resized', () => { if (!mainWindow.isMaximized()) windowState.size = 'custom'; });
   mainWindow.on('focus', () => appView && appView.webContents.focus());
-  // logo and name in the strip only in the 4:3 and 16:9 sizes, not when maximised
-  const syncTitlebar = () => mainWindow && mainWindow.webContents
-    .executeJavaScript(`document.body.classList.toggle('full', ${mainWindow.isMaximized()})`)
-    .catch(() => {});
-  mainWindow.on('maximize', syncTitlebar);
-  mainWindow.on('unmaximize', syncTitlebar);
-  mainWindow.webContents.on('did-finish-load', syncTitlebar);
+  // remember maximised and the last normal size and position, also when closed maximised
   mainWindow.on('close', () => {
     windowState.maximized = mainWindow.isMaximized();
-    if (!windowState.maximized) windowState.bounds = mainWindow.getBounds();
+    windowState.bounds = mainWindow.getNormalBounds();
     saveWindowState();
   });
   const showApp = () => {

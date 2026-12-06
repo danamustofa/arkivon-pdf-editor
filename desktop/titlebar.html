@@ -6,8 +6,8 @@
     <title>Arkivon PDF Editor</title>
     <style>
       /* MUC: the strip above the app. It moves the window; Windows draws the minimize, maximize and
-         close buttons over its right end (titleBarOverlay in main.js). The logo and name show only
-         in the 4:3 and 16:9 window sizes, not in full screen (main.js toggles .full). */
+         close buttons over its right end (titleBarOverlay in main.js). It holds the only logo in
+         the desktop app: the app's top bar hides its own there. */
       @font-face { font-family: 'Plus Jakarta Sans'; src: url('plus-jakarta-sans-600.woff2') format('woff2'); font-weight: 600; }
       html, body { margin: 0; height: 100%; background: #f4f7fb; }
       body {
@@ -21,7 +21,6 @@
       }
       img { height: 20px; width: auto; -webkit-user-drag: none; }
       span { font-size: 13px; font-weight: 600; color: #0d2648; }
-      body.full img, body.full span { display: none; }
     </style>
   </head>
   <body>

@@ -7524,6 +7524,8 @@ searchPlaceholder = "Search tools, for example \"smaller\" or \"password\""
 title = "All tools"
 
 [toolPanel]
+hide = "Hide tool panel"
+show = "Show tool panel"
 alpha = "Alpha"
 backToTools = "All tools"
 comingSoon = "Coming soon:"
