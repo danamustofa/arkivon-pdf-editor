@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text, Tooltip } from "@mantine/core";
+import { Stack, Text, Tooltip } from "@mantine/core";
 import FitText from "@app/components/shared/FitText";
 
 export interface ButtonOption<T> {
@@ -38,49 +38,48 @@ const ButtonSelector = <T extends string | number>({
         fontWeight: "var(--font-weight-medium)",
       }}>{label}</Text>}
 
-      {/* Buttons */}
-      <Group gap='4px'>
+      {/* MUC: one segmented track instead of separate outline buttons */}
+      <div
+        className={`muc-segmented${fullWidth ? '' : ' muc-segmented--auto'}`}
+        role="group"
+        aria-label={label}
+      >
         {options.map((option) => {
           const isDisabled = disabled || option.disabled;
+          const isActive = value === option.value;
           const button = (
-            <Button
-              variant={value === option.value ? 'filled' : 'outline'}
-              color={value === option.value ? 'var(--color-primary-500)' : 'var(--text-muted)'}
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={isActive}
+              data-active={isActive ? 'true' : 'false'}
+              data-variant={isActive ? 'filled' : 'outline'}
               onClick={() => onChange(option.value)}
               disabled={isDisabled}
-              className={buttonClassName}
-              style={{
-                flex: fullWidth ? 1 : undefined,
-                height: 'auto',
-                minHeight: '2.5rem',
-                fontSize: 'var(--mantine-font-size-sm)',
-                lineHeight: '1.4',
-                paddingTop: '0.5rem',
-                paddingBottom: '0.5rem'
-              }}
+              className={['muc-segmented__option', buttonClassName].filter(Boolean).join(' ')}
             >
               <FitText
                 text={option.label}
                 lines={1}
-                minimumFontScale={0.5}
-                fontSize={10}
+                minimumFontScale={0.7}
+                fontSize={13}
                 className={textClassName}
               />
-            </Button>
+            </button>
           );
 
           // Wrap with tooltip if provided (useful for disabled state explanations)
           if (option.tooltip && isDisabled) {
             return (
               <Tooltip key={option.value} label={option.tooltip} position="top" withArrow>
-                <span style={{ flex: fullWidth ? 1 : undefined, display: 'flex' }}>{button}</span>
+                <span style={{ flex: fullWidth ? '1 1 0' : undefined, display: 'flex', minWidth: 0 }}>{button}</span>
               </Tooltip>
             );
           }
 
-          return <span key={option.value} style={{ flex: fullWidth ? 1 : undefined, display: 'flex' }}>{button}</span>;
+          return button;
         })}
-      </Group>
+      </div>
     </Stack>
   );
 };

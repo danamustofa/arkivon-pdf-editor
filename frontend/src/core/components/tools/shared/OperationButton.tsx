@@ -65,8 +65,8 @@ const OperationButton = ({
       type={type}
       onClick={onClick}
       fullWidth={fullWidth || !!tooltipLabel}
-      mr={tooltipLabel ? 0 : 'md'}
-      ml={tooltipLabel ? 0 : 'md'}
+      mr={tooltipLabel || fullWidth ? 0 : 'md'}
+      ml={tooltipLabel || fullWidth ? 0 : 'md'}
       mt={tooltipLabel ? 0 : mt}
       loading={isLoading}
       disabled={combinedDisabled}
@@ -75,6 +75,7 @@ const OperationButton = ({
       data-testid={dataTestId}
       data-tour={dataTour}
       style={{ minHeight: '2.5rem', position: 'relative' }}
+      size="md"
     >
       {isLoading
         ? (loadingText || t("loading", "Loading..."))
@@ -97,8 +98,8 @@ const OperationButton = ({
     return (
       <Tooltip content={tooltipLabel} position="top" arrow>
         <Box
-          mr="md"
-          ml="md"
+          mr={fullWidth ? 0 : 'md'}
+          ml={fullWidth ? 0 : 'md'}
           mt={mt}
           style={{ display: 'block', cursor: boxClickHandler ? 'pointer' : undefined }}
           onClick={boxClickHandler}

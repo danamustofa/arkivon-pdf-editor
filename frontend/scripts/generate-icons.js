@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 const { icons } = require('@iconify-json/material-symbols');
+// MUC: Lucide set for icons written as 'lucide:<name>'
+const { icons: lucideIcons } = require('@iconify-json/lucide');
 const fs = require('fs');
 const path = require('path');
 
@@ -94,7 +96,7 @@ function scanForUsedIcons() {
         const iconExprMatches = content.match(/icon=\{[^}]*\}/g);
         if (iconExprMatches) {
           iconExprMatches.forEach(expr => {
-            (expr.match(/(['"])[a-z][a-z0-9-]*\1/g) || []).forEach(lit => {
+            (expr.match(/(['"])(?:lucide:)?[a-z][a-z0-9-]*\1/g) || []).forEach(lit => {
               const name = lit.slice(1, -1);
               usedIcons.add(name);
               debug(`  Found (expression): ${name} in ${path.relative(srcDir, filePath)}`);
@@ -103,10 +105,10 @@ function scanForUsedIcons() {
         }
 
         // Match icon config usage: icon: 'icon-name' or icon: "icon-name"
-        const iconPropertyMatches = content.match(/icon:\s*(['"])([a-z0-9-]+)\1/g);
+        const iconPropertyMatches = content.match(/icon:\s*(['"])((?:lucide:)?[a-z0-9-]+)\1/g);
         if (iconPropertyMatches) {
           iconPropertyMatches.forEach(match => {
-            const iconMatch = match.match(/icon:\s*(['"])([a-z0-9-]+)\1/);
+            const iconMatch = match.match(/icon:\s*(['"])((?:lucide:)?[a-z0-9-]+)\1/);
             if (iconMatch) {
               usedIcons.add(iconMatch[2]);
               debug(`  Found (config): ${iconMatch[2]} in ${path.relative(srcDir, filePath)}`);
@@ -126,9 +128,26 @@ function scanForUsedIcons() {
 }
 
 // Main async function
+// MUC: bundle the used Lucide icons into src/assets/lucide-icons.json. A missing name fails the
+// build, because Iconify's online API is disabled and the icon would render empty.
+async function writeLucideBundle(names) {
+  const { getIcons } = await import('@iconify/utils');
+  const extracted = getIcons(lucideIcons, names) || { prefix: 'lucide', icons: {} };
+  const missing = names.filter(name => !extracted.icons[name]);
+  if (missing.length > 0) {
+    console.error(`❌ Unknown Lucide icons: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+  const outPath = path.join(__dirname, '..', 'src', 'assets', 'lucide-icons.json');
+  fs.writeFileSync(outPath, JSON.stringify(extracted, null, 2));
+  info(`✅ Lucide: ${names.length} icons saved to ${outPath}`);
+}
+
 async function main() {
   // Auto-detect used icons
-  const usedIcons = scanForUsedIcons();
+  const scannedIcons = scanForUsedIcons();
+  await writeLucideBundle(scannedIcons.filter(n => n.startsWith('lucide:')).map(n => n.slice('lucide:'.length)));
+  const usedIcons = scannedIcons.filter(n => !n.startsWith('lucide:'));
 
   // Check if we need to regenerate (compare with existing)
   const outputPath = path.join(__dirname, '..', 'src', 'assets', 'material-symbols-icons.json');

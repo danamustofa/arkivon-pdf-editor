@@ -1,6 +1,7 @@
 import React from 'react';
 import { addCollection, Icon, _api } from '@iconify/react';
 import iconSet from '../../../assets/material-symbols-icons.json'; // eslint-disable-line no-restricted-imports -- Outside app paths
+import lucideSet from '../../../assets/lucide-icons.json'; // eslint-disable-line no-restricted-imports -- Outside app paths
 
 // MUC: never fetch icons from the Iconify online API. An icon missing from the local bundle
 // renders empty instead of leaking a request to api.iconify.design.
@@ -12,6 +13,7 @@ let iconsLoaded = false;
 try {
   if (iconSet) {
     addCollection(iconSet);
+    addCollection(lucideSet); // MUC: Lucide is the brand icon set; used as icon="lucide:<name>"
     iconsLoaded = true;
     const localIconCount = Object.keys(iconSet.icons || {}).length;
     console.info(`✅ Local icons loaded: ${localIconCount} icons (${Math.round(JSON.stringify(iconSet).length / 1024)}KB)`);
@@ -34,7 +36,7 @@ interface LocalIconProps {
  */
 export const LocalIcon: React.FC<LocalIconProps> = ({ icon, width, height, style, ...props }) => {
   // Convert our icon naming convention to the local collection format
-  const iconName = icon.startsWith('material-symbols:')
+  const iconName = icon.includes(':')
     ? icon
     : `material-symbols:${icon}`;
 

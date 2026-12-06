@@ -7468,6 +7468,7 @@ toggle = "Toggle Theme"
 
 [toolPanel]
 alpha = "Alpha"
+backToTools = "All tools"
 comingSoon = "Coming soon:"
 placeholder = "Choose a tool to get started"
 premiumFeature = "Premium feature:"

@@ -8,7 +8,8 @@ import ToolRenderer from '@app/components/tools/ToolRenderer';
 import ToolSearch from '@app/components/tools/toolPicker/ToolSearch';
 import { useSidebarContext } from "@app/contexts/SidebarContext";
 import rainbowStyles from '@app/styles/rainbow.module.css';
-import { ActionIcon, ScrollArea } from '@mantine/core';
+import { ActionIcon } from '@mantine/core';
+import LocalIcon from '@app/components/shared/LocalIcon';
 import { ToolId } from '@app/types/toolId';
 import { useIsMobile } from '@app/hooks/useIsMobile';
 import DoubleArrowIcon from '@mui/icons-material/DoubleArrow';
@@ -37,6 +38,8 @@ export default function ToolPanel() {
     toolRegistry,
     setSearchQuery,
     selectedToolKey,
+    selectedTool,
+    handleBackToTools,
     handleToolSelect,
     setPreviewFile,
     toolPanelMode,
@@ -181,19 +184,37 @@ export default function ToolPanel() {
                   </div>
           ) : (
             <div className="flex-1 flex flex-col overflow-hidden">
-              <div className="flex-1 min-h-0 overflow-hidden">
-                <ScrollArea h="100%">
-                  {selectedToolKey ? (
-                    <ToolRenderer
-                      selectedToolKey={selectedToolKey}
-                      onPreviewFile={setPreviewFile}
-                    />
-                  ) : (
-                    <div className="tool-panel__placeholder">
-                      {t('toolPanel.placeholder', 'Choose a tool to get started')}
-                    </div>
+              {selectedTool && (
+                <div className="muc-inspector__head">
+                  <button
+                    type="button"
+                    className="muc-inspector__back"
+                    onClick={handleBackToTools}
+                  >
+                    <LocalIcon icon="lucide:chevron-left" width="0.9rem" height="0.9rem" />
+                    {t('toolPanel.backToTools', 'All tools')}
+                  </button>
+                  <div className="muc-inspector__title">
+                    <span className="muc-inspector__icon" aria-hidden="true">{selectedTool.icon}</span>
+                    <h2>{selectedTool.name}</h2>
+                  </div>
+                  {selectedTool.description && (
+                    <p className="muc-inspector__desc">{selectedTool.description}</p>
                   )}
-                </ScrollArea>
+                </div>
+              )}
+              {/* MUC: a plain scroller (not ScrollArea) so the run button can stick to its bottom */}
+              <div className="flex-1 min-h-0 muc-inspector__body" style={{ overflow: 'auto' }}>
+                {selectedToolKey ? (
+                  <ToolRenderer
+                    selectedToolKey={selectedToolKey}
+                    onPreviewFile={setPreviewFile}
+                  />
+                ) : (
+                  <div className="tool-panel__placeholder">
+                    {t('toolPanel.placeholder', 'Choose a tool to get started')}
+                  </div>
+                )}
               </div>
             </div>
           )}

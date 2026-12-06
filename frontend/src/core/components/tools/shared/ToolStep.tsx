@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { Text, Stack, Flex, Divider } from '@mantine/core';
+import { Text, Stack } from '@mantine/core';
 import LocalIcon from '@app/components/shared/LocalIcon';
 import { Tooltip } from '@app/components/shared/Tooltip';
 import { TooltipTip } from '@app/types/tips';
@@ -50,21 +50,15 @@ const renderTooltipTitle = (
         sidebarTooltip={true}
         pinOnClick={true}
       >
-        <Flex align="center" gap="xs" onClick={(e) => e.stopPropagation()}>
-          <Text fw={400} size="sm">
-            {title}
-          </Text>
-          <LocalIcon icon="info-outline-rounded" width="1.25rem" height="1.25rem" style={{ color: 'var(--icon-files-color)' }} />
-        </Flex>
+        <span className="muc-step__title" onClick={(e) => e.stopPropagation()}>
+          {title}
+          <LocalIcon icon="lucide:info" width="0.95rem" height="0.95rem" className="muc-step__info" />
+        </span>
       </Tooltip>
     );
   }
 
-  return (
-    <Text fw={500} size="sm">
-      {title}
-    </Text>
-  );
+  return <span className="muc-step__title">{title}</span>;
 };
 
 const ToolStep = ({
@@ -82,61 +76,52 @@ const ToolStep = ({
 }: ToolStepProps) => {
   const parent = useContext(ToolStepContext);
 
-  // Auto-detect if we should show numbers based on sibling count or force option
+  // MUC: numbers only when a tool asks for them; short forms read better without
   const shouldShowNumber = useMemo(() => {
     if (showNumber !== undefined) return showNumber; // Individual step override
-    if (parent?.forceStepNumbers) return true; // Flow-level force
-    return parent ? parent.visibleStepCount >= 3 : false; // Auto-detect
+    return Boolean(parent?.forceStepNumbers);
   }, [showNumber, parent]);
 
   if (!isVisible) return null;
 
   const stepNumber = _stepNumber;
+  const clickable = Boolean(onCollapsedClick);
 
   return (
-    <div>
+    <section
+      className="muc-step"
+      data-collapsed={isCollapsed ? 'true' : 'false'}
+      data-clickable={clickable ? 'true' : 'false'}
+    >
       <div
-        style={{
-          padding: '0.5rem',
-          opacity: isCollapsed ? 0.8 : 1,
-          color: isCollapsed ? 'var(--mantine-color-dimmed)' : 'inherit',
-          transition: 'opacity 0.2s ease, color 0.2s ease'
-        }}
-      >
-      {/* Chevron icon to collapse/expand the step */}
-      <Flex
-        align="center"
-        justify="space-between"
-        mb="sm"
-        style={{
-          cursor: onCollapsedClick ? 'pointer' : 'default'
-        }}
+        className="muc-step__head"
         onClick={onCollapsedClick}
+        role={clickable ? 'button' : undefined}
+        tabIndex={clickable ? 0 : undefined}
+        aria-expanded={clickable ? !isCollapsed : undefined}
+        onKeyDown={clickable ? (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onCollapsedClick?.();
+          }
+        } : undefined}
       >
-        <Flex align="center" gap="sm">
-          {shouldShowNumber && (
-            <Text fw={500} size="sm" c="dimmed" mr="0.5rem">
-              {stepNumber}
-            </Text>
-          )}
-          {renderTooltipTitle(title, tooltip, isCollapsed, alwaysShowTooltip)}
-        </Flex>
-
-        {isCollapsed ? (
-          <LocalIcon icon="chevron-right-rounded" width="1.2rem" height="1.2rem" style={{
-            color: 'var(--mantine-color-dimmed)',
-            opacity: onCollapsedClick ? 1 : 0.5
-          }} />
-        ) : (
-          <LocalIcon icon="expand-more-rounded" width="1.2rem" height="1.2rem" style={{
-            color: 'var(--mantine-color-dimmed)',
-            opacity: onCollapsedClick ? 1 : 0.5
-          }} />
+        {shouldShowNumber && stepNumber !== undefined && (
+          <span className="muc-step__num">{stepNumber}</span>
         )}
-      </Flex>
+        {renderTooltipTitle(title, tooltip, isCollapsed, alwaysShowTooltip)}
+        {clickable && (
+          <LocalIcon
+            icon={isCollapsed ? 'lucide:chevron-right' : 'lucide:chevron-down'}
+            width="1rem"
+            height="1rem"
+            className="muc-step__chevron"
+          />
+        )}
+      </div>
 
       {!isCollapsed && (
-        <Stack gap="sm" pl={_noPadding ? 0 : "sm"}>
+        <Stack gap="sm" className={`muc-step__body${_noPadding ? ' muc-step__body--flush' : ''}`}>
           {helpText && (
             <Text size="sm" c="dimmed">
               {helpText}
@@ -145,9 +130,7 @@ const ToolStep = ({
           {children}
         </Stack>
       )}
-      </div>
-      <Divider style={{ color: '#E2E8F0', marginLeft: '1rem', marginRight: '-0.5rem' }} />
-    </div>
+    </section>
   );
 };
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Stack } from '@mantine/core';
 import { createToolSteps, ToolStepProvider } from '@app/components/tools/shared/ToolStep';
 import { ScopedOperationButton } from '@app/components/tools/shared/ScopedOperationButton';
 import { ToolOperationHook } from '@app/hooks/tools/shared/useToolOperation';
@@ -93,8 +92,7 @@ export function createToolFlow<TParams = unknown>(config: ToolFlowConfig<TParams
   const steps = createToolSteps();
 
   return (
-    <Stack gap="sm" p="sm" >
-    {/* <Stack gap="sm" p="sm" h="100%" w="100%" style={{ overflow: 'auto' }}> */}
+    <div className="muc-flow">
       <ToolStepProvider forceStepNumbers={config.forceStepNumbers}>
         {config.title && <ToolWorkflowTitle {...config.title} />}
 
@@ -132,7 +130,8 @@ export function createToolFlow<TParams = unknown>(config: ToolFlowConfig<TParams
             : eb.paramsValid === false       ? 'invalidParams'
             : null;
           return (
-            <>
+            // MUC: the run button sticks to the bottom of the inspector while settings scroll
+            <div className="muc-flow__run">
               <ScopedOperationButton
                 selectedFiles={config.files.selectedFiles ?? []}
                 disableScopeHints={eb.disableScopeHints}
@@ -145,9 +144,11 @@ export function createToolFlow<TParams = unknown>(config: ToolFlowConfig<TParams
                 showCloudBadge={eb.showCloudBadge ?? config.review.operation.willUseCloud ?? false}
                 data-testid={eb.testId}
                 data-tour="run-button"
+                fullWidth
+                mt="0"
               />
               {config.belowExecuteButton}
-            </>
+            </div>
           );
         })()}
 
@@ -160,6 +161,6 @@ export function createToolFlow<TParams = unknown>(config: ToolFlowConfig<TParams
           onUndo: config.review.onUndo
         })}
       </ToolStepProvider>
-    </Stack>
+    </div>
   );
 }

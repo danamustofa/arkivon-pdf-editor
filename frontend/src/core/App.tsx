@@ -14,6 +14,7 @@ import "@app/styles/tailwind.css";
 import "@app/styles/cookieconsent.css";
 import "@app/styles/index.css";
 import "@app/styles/arkivon-brand.css"; // Arkivon: brand colours, Plus Jakarta Sans, radius, shadows
+import "@app/styles/muc-ui.css"; // MUC: redesigned layout and components
 
 // Import file ID debugging helpers (development only)
 import "@app/utils/fileIdSafety";

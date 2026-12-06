@@ -64,6 +64,8 @@ export const mantineTheme = createTheme({
   // Color palette
   colors: {
     primary,
+    // MUC: many components pass color="blue"; map it to the brand palette instead of Mantine's default blue
+    blue: primary,
     green,
     yellow,
     gray,
