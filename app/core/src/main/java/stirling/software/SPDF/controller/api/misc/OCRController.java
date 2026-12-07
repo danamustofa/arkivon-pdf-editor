@@ -387,6 +387,10 @@ public class OCRController {
                                                 String.format(Locale.ROOT, "page_%d", pageNum))
                                         .toString();
                         command.add(outputBase);
+                        // MUC: ImageIO writes no DPI into the PNG, so Tesseract assumed 70 DPI and the
+                        // OCR'd page came out 300/70 times its real size
+                        command.add("--dpi");
+                        command.add(String.valueOf(dpi));
                         command.add("--tessdata-dir");
                         command.add(runtimePathConfig.getTessDataPath());
                         command.add("-l");
