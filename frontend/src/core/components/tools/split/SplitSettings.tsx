@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { SPLIT_METHODS } from '@app/constants/splitConstants';
 import { SplitParameters } from '@app/hooks/tools/split/useSplitParameters';
 import { Z_INDEX_AUTOMATE_DROPDOWN } from "@app/styles/zIndex";
+import { withBasePath } from '@app/constants/app';
 
 export interface SplitSettingsProps {
   parameters: SplitParameters;
@@ -141,9 +142,10 @@ const SplitSettings = ({
 
   const renderByPageDividerForm = () => (
     <Stack gap="sm">
+      {/* MUC: the divider sheet ships with the app (static/files), not from stirlingpdf.io */}
       <Anchor
-        href="https://stirlingpdf.io/files/Auto%20Splitter%20Divider%20(with%20instructions).pdf"
-        target="_blank"
+        href={withBasePath("/files/Auto%20Splitter%20Divider%20(with%20instructions).pdf")}
+        download
         size="sm"
         style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
       >

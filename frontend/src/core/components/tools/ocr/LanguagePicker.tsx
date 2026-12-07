@@ -120,28 +120,6 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({
     );
   }
 
-  const footer = (
-    <>
-    <div className="flex flex-col items-center gap-1 text-center">
-      <Text size="xs" c="dimmed" className="text-center">
-        {t('ocr.languagePicker.additionalLanguages', 'Looking for additional languages?')}
-      </Text>
-      <Text 
-        size="xs" 
-        style={{ 
-          color: '#3b82f6', 
-          cursor: 'pointer',
-          textDecoration: 'underline',
-          textAlign: 'center'
-        }}
-        onClick={() => window.open('https://docs.stirlingpdf.com/Configuration/OCR', '_blank')}
-      >
-        {t('ocr.languagePicker.viewSetupGuide', 'View setup guide →')}
-      </Text>
-    </div>
-    </>
-  );
-
   return (
     <DropdownListWithFooter
       value={value}
@@ -150,7 +128,6 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({
       placeholder={placeholder}
       disabled={disabled}
       label={label}
-      footer={footer}
       multiSelect={true}
       maxHeight={300}
       searchable={true}
