@@ -1,4 +1,4 @@
-// MUC: node desktop/windowSize.test.js (run by scripts/muc/package.ps1)
+// MUC: node desktop/windowSize.test.js (run by scripts/arkivon/package.ps1)
 const assert = require('node:assert');
 const { presetBounds, defaultBounds, MIN_SIZE } = require('./windowSize');
 

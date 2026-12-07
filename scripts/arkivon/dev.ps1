@@ -4,7 +4,7 @@
 # Press Ctrl+C to stop both.
 #
 # Usage (PowerShell, from the repo root):
-#   .\scripts\muc\dev.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+#   .\scripts\arkivon\dev.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
 param(
     [string]$JavaHome = $env:JAVA_HOME
 )

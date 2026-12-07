@@ -1,5 +1,5 @@
 // MUC: verify the Electron fuses of a packaged "Arkivon PDF Editor.exe" (adapted from the MUC Tad build).
-//   node scripts/muc/check-fuses.js "C:\Program Files\Arkivon PDF Editor\Arkivon PDF Editor.exe"
+//   node scripts/arkivon/check-fuses.js "C:\Program Files\Arkivon PDF Editor\Arkivon PDF Editor.exe"
 // Exit code 1 if any fuse is not as expected.
 const path = require('path');
 const fuses = require(require.resolve('@electron/fuses', { paths: [path.join(__dirname, '..', '..', 'desktop')] }));

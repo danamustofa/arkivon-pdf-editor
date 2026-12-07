@@ -1,14 +1,14 @@
 # MUC: build the Windows installer of "Arkivon PDF Editor". The GitHub Actions workflow runs this same
 # script, so a local run gives the same result as CI.
 #
-# Output in build\muc\:
+# Output in build\arkivon\:
 #   Arkivon-PDF-Editor-Setup-<version>.exe     Windows installer (desktop window + PDF engine + Tesseract OCR)
 #   SHA256SUMS.txt
 #   Arkivon Engine\                  the engine alone (Java runtime, Tesseract), used by runtime-test.ps1
 #   desktop\win-unpacked\            the installed layout, unpacked
 #
 # Usage (PowerShell, from the repo root):
-#   .\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+#   .\scripts\arkivon\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
 param(
     [string]$JavaHome = $env:JAVA_HOME,
     [string]$MucBuild = 'arkivon.1'
@@ -70,7 +70,7 @@ Write-Host "JAR checks passed: no commercial code, frontend and CSP present."
 # 3. PDF engine: folder with its own Java runtime. It runs without a browser; the desktop
 # window (step 5) shows it.
 $version = (Select-String -Path "$root\build.gradle" -Pattern "^\s*version = '([0-9.]+)'").Matches[0].Groups[1].Value
-$out = "$root\build\muc"
+$out = "$root\build\arkivon"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force "$out\input" | Out-Null
 Copy-Item $jar.FullName "$out\input\mucpdf.jar"

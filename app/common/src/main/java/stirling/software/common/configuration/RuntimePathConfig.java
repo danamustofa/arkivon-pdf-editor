@@ -116,7 +116,7 @@ public class RuntimePathConfig {
                 resolvePath(
                         defaultSOfficePath, operations != null ? operations.getSoffice() : null);
 
-        // MUC: Tesseract shipped with the app (see scripts/muc/package.ps1). Priority:
+        // MUC: Tesseract shipped with the app (see scripts/arkivon/package.ps1). Priority:
         // config setting > bundled copy > "tesseract" on PATH
         Path bundledTesseract = bundledTesseractDir();
         String defaultTesseractPath = "tesseract";

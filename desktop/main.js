@@ -1,5 +1,5 @@
 // Arkivon PDF Editor desktop shell (Electron). Starts the bundled PDF engine (Java + Tesseract, see
-// scripts/muc/package.ps1) on 127.0.0.1 and shows it in the app's own window, so users get an
+// scripts/arkivon/package.ps1) on 127.0.0.1 and shows it in the app's own window, so users get an
 // installed program instead of a browser tab. Hardening follows the MUC Tad build: no Node.js in
 // the page, sandboxed renderer, no navigation away, no permissions, no spell-check downloads, and
 // every request that is not to this laptop is cancelled.

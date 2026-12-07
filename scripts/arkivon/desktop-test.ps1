@@ -1,6 +1,6 @@
 # MUC: check the desktop app (Electron window + engine) as installed. Used by CI after
 # runtime-test.ps1; can also be run locally after package.ps1:
-#   .\scripts\muc\desktop-test.ps1 -DesktopExe "build\muc\desktop\win-unpacked\Arkivon PDF Editor.exe"
+#   .\scripts\arkivon\desktop-test.ps1 -DesktopExe "build\arkivon\desktop\win-unpacked\Arkivon PDF Editor.exe"
 param(
     [Parameter(Mandatory = $true)][string]$DesktopExe,
     [int]$Port = 8766,

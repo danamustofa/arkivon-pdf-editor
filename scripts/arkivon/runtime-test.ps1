@@ -1,6 +1,6 @@
 # MUC: start the packaged app and check that it is locked down. Used by CI; can also be run
 # locally after package.ps1:
-#   .\scripts\muc\runtime-test.ps1 -AppExe "build\muc\Arkivon Engine\Arkivon Engine.exe"
+#   .\scripts\arkivon\runtime-test.ps1 -AppExe "build\arkivon\Arkivon Engine\Arkivon Engine.exe"
 param(
     [Parameter(Mandatory = $true)][string]$AppExe,
     [int]$Port = 8766,

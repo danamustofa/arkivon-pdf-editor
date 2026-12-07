@@ -2,7 +2,7 @@
 #
 # Runs only on demand (Actions -> Run workflow), never on push.
 # After every test passed, the release files can be uploaded to the server's staging folder
-# (scripts/muc/upload-release.ps1, secrets ARKIVON_DEPLOY_KEY and ARKIVON_KNOWN_HOSTS).
+# (scripts/arkivon/upload-release.ps1, secrets ARKIVON_DEPLOY_KEY and ARKIVON_KNOWN_HOSTS).
 # Publishing stays a manual step on the server: php artisan arkivon:release:publish <version>
 # The installer is also kept as a workflow artifact. The upstream Stirling-PDF workflows were
 # removed from this fork.
@@ -73,28 +73,28 @@ jobs:
       - name: Build the installer (JAR checks, engine with Java + Tesseract, desktop window, fuses)
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
-        run: ./scripts/muc/package.ps1 -JavaHome $env:JAVA_HOME -MucBuild $env:RELEASE
+        run: ./scripts/arkivon/package.ps1 -JavaHome $env:JAVA_HOME -MucBuild $env:RELEASE
 
       - name: Runtime test of the engine (read-only without a licence, filter, listen address, no outbound traffic)
-        run: ./scripts/muc/runtime-test.ps1 -AppExe "build/muc/Arkivon Engine/Arkivon Engine.exe"
+        run: ./scripts/arkivon/runtime-test.ps1 -AppExe "build/arkivon/Arkivon Engine/Arkivon Engine.exe"
 
       - name: Desktop test (own window, engine started and stopped with it, no outbound traffic)
-        run: ./scripts/muc/desktop-test.ps1 -DesktopExe "build/muc/desktop/win-unpacked/Arkivon PDF Editor.exe"
+        run: ./scripts/arkivon/desktop-test.ps1 -DesktopExe "build/arkivon/desktop/win-unpacked/Arkivon PDF Editor.exe"
 
       - name: Upload to the server's staging folder
         if: ${{ inputs.upload }}
         env:
           DEPLOY_KEY: ${{ secrets.ARKIVON_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.ARKIVON_KNOWN_HOSTS }}
-        run: ./scripts/muc/upload-release.ps1
+        run: ./scripts/arkivon/upload-release.ps1
 
       - name: Summary
         run: |
-          $version = (Select-String -Path build/muc/latest.yml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+          $version = (Select-String -Path build/arkivon/latest.yml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
           "### Arkivon PDF Editor $version for Windows" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           "Commit: ``$env:GITHUB_SHA``" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
-          Get-Content build/muc/SHA256SUMS.txt | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          Get-Content build/arkivon/SHA256SUMS.txt | Out-File -Append $env:GITHUB_STEP_SUMMARY
           '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
           if ('${{ inputs.upload }}' -eq 'true') {
             "Uploaded to the server's staging folder. Publish it there with: ``php artisan arkivon:release:publish $version``" | Out-File -Append $env:GITHUB_STEP_SUMMARY
@@ -106,8 +106,8 @@ jobs:
         with:
           name: runtime-test-${{ github.sha }}
           path: |
-            build/muc/runtime-test/
-            build/muc/desktop-test/
+            build/arkivon/runtime-test/
+            build/arkivon/desktop-test/
           if-no-files-found: ignore
           retention-days: 30
 
@@ -116,9 +116,9 @@ jobs:
         with:
           name: arkivon-pdf-editor-${{ inputs.release }}
           path: |
-            build/muc/Arkivon-PDF-Editor-Setup-*.exe
-            build/muc/Arkivon-PDF-Editor-Setup-*.exe.blockmap
-            build/muc/latest.yml
-            build/muc/SHA256SUMS.txt
+            build/arkivon/Arkivon-PDF-Editor-Setup-*.exe
+            build/arkivon/Arkivon-PDF-Editor-Setup-*.exe.blockmap
+            build/arkivon/latest.yml
+            build/arkivon/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30

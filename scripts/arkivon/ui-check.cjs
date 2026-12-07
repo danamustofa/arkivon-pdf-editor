@@ -1,6 +1,6 @@
 // MUC: open the app in headless Edge, upload a PDF, and report CSP violations, page errors and
 // every host the page tried to reach. Called by runtime-test.ps1; prints one JSON object.
-//   node scripts/muc/ui-check.cjs <url> <pdf> <screenshot dir>
+//   node scripts/arkivon/ui-check.cjs <url> <pdf> <screenshot dir>
 const path = require('path');
 const { createRequire } = require('module');
 // playwright-core comes with the frontend's dev dependencies; Edge is already on Windows

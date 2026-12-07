@@ -106,15 +106,15 @@ Requirements: JDK 25, Node.js 22 or later, Git, 7-Zip.
 
 ```powershell
 # local run (like npm start): open http://127.0.0.1:5173
-.\scripts\muc\dev.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+.\scripts\arkivon\dev.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
 
 # desktop window against the dev server above (second terminal)
 cd desktop; npm install; $env:ARKIVON_URL = "http://127.0.0.1:5173"; npm start
 
 # build the installer, then test the engine and the desktop app
-.\scripts\muc\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
-.\scripts\muc\runtime-test.ps1 -AppExe "build\muc\Arkivon Engine\Arkivon Engine.exe"
-.\scripts\muc\desktop-test.ps1 -DesktopExe "build\muc\desktop\win-unpacked\Arkivon PDF Editor.exe"
+.\scripts\arkivon\package.ps1 -JavaHome "D:\Dana\tools\jdk-25.0.5.1+2"
+.\scripts\arkivon\runtime-test.ps1 -AppExe "build\arkivon\Arkivon Engine\Arkivon Engine.exe"
+.\scripts\arkivon\desktop-test.ps1 -DesktopExe "build\arkivon\desktop\win-unpacked\Arkivon PDF Editor.exe"
 ```
 
 If `npm ci` fails while downloading Chrome for Puppeteer, set `PUPPETEER_SKIP_DOWNLOAD=true`; that browser is not needed to run or test the app.

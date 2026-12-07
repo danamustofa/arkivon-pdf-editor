@@ -1,4 +1,4 @@
-# Arkivon: upload the release files of build\muc\ to the server's staging folder over SFTP.
+# Arkivon: upload the release files of build\arkivon\ to the server's staging folder over SFTP.
 # The "deploy" account on the server can only reach /releases (chrooted SFTP, no shell). Files go
 # to /releases/<version>.partial first and the folder is renamed at the end, so the server never
 # sees half an upload and an existing version is never overwritten. Publishing stays a separate,
@@ -6,7 +6,7 @@
 #
 # GitHub Actions: DEPLOY_KEY (private key) and KNOWN_HOSTS (the server's host key line) come from
 # repository secrets. Local run:
-#   .\scripts\muc\upload-release.ps1 -KeyFile "$env:USERPROFILE\.ssh\arkivon_deploy" -KnownHostsFile "$env:USERPROFILE\.ssh\arkivon_known_hosts"
+#   .\scripts\arkivon\upload-release.ps1 -KeyFile "$env:USERPROFILE\.ssh\arkivon_deploy" -KnownHostsFile "$env:USERPROFILE\.ssh\arkivon_known_hosts"
 param(
     [string]$KeyFile,
     [string]$KnownHostsFile,
@@ -15,7 +15,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
-$out = Join-Path $root 'build\muc'
+$out = Join-Path $root 'build\arkivon'
 . "$PSScriptRoot\server-ip.ps1"
 $server = Get-ArkivonServerIp
 

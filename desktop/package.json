@@ -34,7 +34,7 @@
     ],
     "afterPack": "./afterPack.js",
     "directories": {
-      "output": "../build/muc/desktop",
+      "output": "../build/arkivon/desktop",
       "buildResources": "build-res"
     },
     "files": [
@@ -51,13 +51,13 @@
     ],
     "extraFiles": [
       {
-        "from": "../build/muc/licenses",
+        "from": "../build/arkivon/licenses",
         "to": "licenses"
       }
     ],
     "extraResources": [
       {
-        "from": "../build/muc/Arkivon Engine",
+        "from": "../build/arkivon/Arkivon Engine",
         "to": "engine"
       }
     ],
