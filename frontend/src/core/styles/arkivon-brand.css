@@ -75,6 +75,13 @@
   --radius-md: 10px;
   --radius-lg: 16px;
   --radius-xl: 24px;
+
+  /* Names the shared redesign (muc-ui.css) uses, mapped to Arkivon colours, so that file stays
+     identical to the MUC build and later syncs merge cleanly. Active selection is blue. */
+  --muc-submarine: var(--ark-blue-600);
+  --muc-submarine-050: var(--ark-blue-50);
+  --muc-light-blue: var(--ark-blue-500);
+  --muc-ink-3: var(--ark-slate-400);
 }
 
 /* Light mode. The :not() keeps these values out of dark mode: this file loads after theme.css,

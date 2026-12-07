@@ -635,8 +635,8 @@ const QuickAccessBar = forwardRef<HTMLDivElement>((_, ref) => {
       {/* the desktop app shows the logo in its window strip (desktop/titlebar.html) */}
       {!window.mucDesktop && (
         <div className="muc-topbar__brand">
-          <img src={wordmark.black} alt="MUC Consulting" className="muc-topbar__logo" />
-          <span className="muc-topbar__product">PDF Editor</span>
+          {/* Arkivon: the wordmark already reads "PDF Editor", so no product label beside it */}
+          <img src={wordmark.black} alt="Arkivon PDF Editor" className="muc-topbar__logo" />
         </div>
       )}
 
